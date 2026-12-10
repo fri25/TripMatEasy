@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* Jetons de design issus de la maquette « Mission&Séjour » */
+@theme {
+  --color-forest: #14382b;
+  --color-forest-dark: #0e281f;
+  --color-clay: #b5522b;
+  --color-clay-dark: #8a3a1c;
+  --color-sand: #f4efe6;
+  --color-sand-deep: #e3d6c2;
+  --color-line: #efe9de;
+  --color-ink: #1d1a16;
+  --color-muted: #6b655c;
+  --color-mint: #e2ece6;
+  --color-mint-ink: #bfd3c7;
+  --color-amber: #8a4a1e;
+  --color-blush: #f3ded3;
+  --color-zigzag: #d98a5f;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), sans-serif;
+
+  --radius-card: 18px;
+  --shadow-float: 0 6px 20px rgb(20 56 43 / 0.12);
+}
+
+html {
+  background: var(--color-sand);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:hover {
+  color: inherit;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: var(--color-clay);
+}
+
+/* Sur PC : aligne le contenu des bandeaux sur la colonne de 72rem (max-w-6xl) */
+@utility px-page {
+  padding-inline: max(2rem, calc((100% - 72rem) / 2 + 2rem));
+}

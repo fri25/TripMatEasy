@@ -1,0 +1,114 @@
+import type { City, Partner } from "./types";
+
+/**
+ * Client de l'API Laravel. Côté serveur (Server Components) : appels publics du catalogue.
+ * Côté navigateur : `apiFetch` ajoute le jeton Sanctum stocké après connexion OTP.
+ */
+const SERVER_BASE = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+    public errors: Record<string, string[]> = {},
+  ) {
+    super(message);
+  }
+}
+
+async function parse<T>(res: Response): Promise<T> {
+  const body = res.headers.get("content-type")?.includes("json") ? await res.json() : null;
+  if (!res.ok) throw new ApiError(res.status, body?.message ?? `Erreur ${res.status}`, body?.errors);
+  return body as T;
+}
+
+// --- Serveur : catalogue public --------------------------------------------
+
+async function serverGet<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(`${SERVER_BASE}${path}`, { headers: { Accept: "application/json" } });
+    if (res.status === 404) return null;
+    return await parse<T>(res);
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+    return null; // API injoignable : la page affiche un état vide
+  }
+}
+
+export const catalog = {
+  hotels: (city: string, checkIn?: string, checkOut?: string) => {
+    const q = new URLSearchParams({ city });
+    if (checkIn && checkOut) {
+      q.set("check_in", checkIn);
+      q.set("check_out", checkOut);
+    }
+    return serverGet<Partner[]>(`/hotels?${q}`);
+  },
+  eateries: (city: string) => serverGet<Partner[]>(`/eateries?city=${encodeURIComponent(city)}`),
+  partner: (slug: string) => serverGet<Partner>(`/partners/${encodeURIComponent(slug)}`),
+  cities: () => serverGet<City[]>("/cities"),
+};
+
+/** Nom d'une ville à partir de son slug (titres de page). */
+export async function cityName(slug: string): Promise<string> {
+  return (await catalog.cities())?.find((c) => c.slug === slug)?.name ?? "l'Atacora";
+}
+
+// --- Navigateur : appels authentifiés --------------------------------------
+
+const TOKEN_KEY = "ms_token";
+
+export const session = {
+  token: () => (typeof window === "undefined" ? null : localStorage.getItem(TOKEN_KEY)),
+  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => {
+    localStorage.removeItem(TOKEN_KEY);
+    // Efface aussi les données personnelles gardées hors ligne par le service worker
+    navigator.serviceWorker?.controller?.postMessage({ type: "logout" });
+  },
+};
+
+/** Réseau faible : délai maximal par tentative, et nouvelles tentatives pour les lectures. */
+const TIMEOUT_MS = 20_000;
+const RETRY_DELAYS = [1_500, 4_000];
+export const NETWORK_ERROR = "Connexion trop lente ou coupée. Réessayez dans un instant : rien n'a été perdu.";
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function apiFetch<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  const token = session.token();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  let body = init.body;
+  if (init.json !== undefined) {
+    headers.set("Content-Type", "application/json");
+    body = JSON.stringify(init.json);
+  }
+  const method = (init.method ?? "GET").toUpperCase();
+  // Seules les lectures sont rejouées : un paiement ou une commande n'est jamais envoyé deux fois
+  const attempts = method === "GET" ? RETRY_DELAYS.length + 1 : 1;
+
+  for (let attempt = 0; ; attempt++) {
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}${path}`, { ...init, method, headers, body, signal: init.signal ?? AbortSignal.timeout(TIMEOUT_MS) });
+    } catch {
+      if (attempt + 1 < attempts) {
+        await wait(RETRY_DELAYS[attempt]);
+        continue;
+      }
+      throw new ApiError(0, NETWORK_ERROR);
+    }
+    if ([502, 503, 504].includes(res.status) && attempt + 1 < attempts) {
+      await wait(RETRY_DELAYS[attempt]);
+      continue;
+    }
+    if (res.status === 401) session.clear();
+    return parse<T>(res);
+  }
+}
+
+export const photoUrl = (path: string) =>
+  path.startsWith("http") ? path : `${API_BASE.replace(/\/api\/v1$/, "")}/storage/${path}`;

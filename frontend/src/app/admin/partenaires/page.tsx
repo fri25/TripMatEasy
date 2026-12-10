@@ -1,0 +1,272 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useState } from "react";
+import { Button, Empty, Field, inputCls, Loading, PageTitle, Pager, Panel, StatusBadge, Table, Tabs } from "@/components/dashboard/ui";
+import { apiFetch } from "@/lib/api";
+import { errorMessage, useResource, when, type Paginated } from "@/lib/dashboard";
+import { rating } from "@/lib/format";
+import { PARTNER_STATUS, PARTNER_TYPE } from "@/lib/labels";
+import { useQueryStatus } from "../useQueryStatus";
+
+interface AdminPartner {
+  id: number;
+  name: string;
+  slug: string;
+  type: string;
+  status: string;
+  district: string | null;
+  phone: string;
+  payout_phone: string;
+  payout_method: string;
+  commission_rate: string | null;
+  rating_avg: string;
+  reviews_count: number;
+  verified_at: string | null;
+  owner: { id: number; name: string | null; phone: string };
+  city: { id: number; name: string };
+}
+
+/** Compte provisoire des fiches de prospection (AtacoraProspectsSeeder) : aucun gérant ne s'y connecte. */
+const PROSPECT_OWNER_PHONE = "+22990000099";
+
+type Filter = "" | "pending" | "active" | "suspended";
+
+/** Partenaires : inscription accompagnée, validation après visite, suspension (CDC 4.3.1 et 4.4.1). */
+export default function AdminPartnersPage() {
+  const [status, setStatus] = useQueryStatus<Filter>("");
+  const [page, setPage] = useState(1);
+  const [creating, setCreating] = useState(false);
+  const [assigning, setAssigning] = useState<AdminPartner | null>(null);
+  const { data, reload } = useResource(useCallback(() => apiFetch<Paginated<AdminPartner>>(`/admin/partners?page=${page}${status ? `&status=${status}` : ""}`), [page, status]));
+
+  const [error, setError] = useState<string | null>(null);
+
+  async function update(p: AdminPartner, change: { status?: string; verified?: boolean }) {
+    if (change.status && change.status !== "active" && p.status === "active"
+      && !confirm(`${change.status === "suspended" ? "Suspendre" : "Remettre en attente"} ${p.name} ? L'établissement ne sera plus visible des agents.`)) return;
+    if (change.verified === false && !confirm(`Retirer la mention « vérifié sur place » de ${p.name} ?`)) return;
+    setError(null);
+    try {
+      await apiFetch(`/admin/partners/${p.id}/status`, { method: "PUT", json: change });
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+    reload();
+  }
+
+  return (
+    <>
+      <PageTitle title="Partenaires" subtitle="Hôtels, restaurants et maquis. Un établissement n'est visible qu'après vérification sur place." action={<Button onClick={() => (setAssigning(null), setCreating(true))}>+ Inscrire un partenaire</Button>} />
+
+      {assigning && <OwnerForm key={assigning.id} partner={assigning} onDone={() => (setAssigning(null), reload())} onCancel={() => setAssigning(null)} />}
+      {creating && <NewPartnerForm onDone={() => (setCreating(false), setStatus("pending"), reload())} onCancel={() => setCreating(false)} />}
+
+      {error && <p role="alert" className="mb-3 text-sm font-medium text-clay-dark">{error}</p>}
+      <Tabs value={status} onChange={(v) => (setStatus(v), setPage(1))} options={[["", "Tous"], ["pending", "À vérifier"], ["active", "Actifs"], ["suspended", "Suspendus"]]} />
+      <Panel>
+        {!data ? <Loading /> : data.data.length === 0 ? <Empty>Aucun partenaire dans cette liste.</Empty> : (
+          <>
+            <Table head={["Établissement", "Propriétaire", "Versements", "Commission", "Avis", "Statut", ""]}>
+              {data.data.map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    <span className="flex flex-col">
+                      <Link href={`/${p.type === "hotel" ? "hotels" : "restaurants"}/${p.slug}`} className="font-semibold text-ink hover:underline">{p.name}</Link>
+                      <span className="text-xs text-muted">{PARTNER_TYPE[p.type]} · {p.city.name}{p.district ? ` · ${p.district}` : ""}</span>
+                    </span>
+                  </td>
+                  <td>
+                    {p.owner.phone === PROSPECT_OWNER_PHONE ? (
+                      <span className="flex flex-col items-start gap-1">
+                        <span className="rounded-lg bg-blush px-2 py-0.5 text-xs font-semibold text-clay-dark">Aucun gérant</span>
+                        <button type="button" onClick={() => (setCreating(false), setAssigning(p))} className="text-xs font-semibold text-clay hover:underline">Rattacher au gérant</button>
+                      </span>
+                    ) : (
+                      <span className="flex flex-col">
+                        <span>{p.owner.name ?? "—"}</span>
+                        <span className="text-xs text-muted">{p.owner.phone}</span>
+                        <button type="button" onClick={() => (setCreating(false), setAssigning(p))} className="self-start text-xs text-muted hover:text-clay hover:underline">Changer</button>
+                      </span>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap text-muted">{p.payout_phone ? <>{p.payout_phone}<br /><span className="text-xs">{p.payout_method === "moov_money" ? "Moov" : "MTN"}</span></> : "—"}</td>
+                  <td className="whitespace-nowrap">{p.commission_rate !== null ? `${Number(p.commission_rate)} %` : <span className="text-muted">taux global</span>}</td>
+                  <td className="whitespace-nowrap">{p.reviews_count ? `★ ${rating(p.rating_avg)} (${p.reviews_count})` : <span className="text-muted">—</span>}</td>
+                  <td>
+                    <StatusBadge status={p.status} map={PARTNER_STATUS} />
+                    {p.verified_at ? (
+                      <span className="flex items-center gap-1.5 pt-1 text-xs text-muted">
+                        ✓ vérifié le {when(p.verified_at)}
+                        <button type="button" onClick={() => update(p, { verified: false })} className="font-semibold text-clay hover:underline">Retirer</button>
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-1.5 pt-1 text-xs text-muted">
+                        Pas encore visité
+                        <button type="button" onClick={() => update(p, { verified: true })} className="font-semibold text-clay hover:underline">Marquer vérifié</button>
+                      </span>
+                    )}
+                  </td>
+                  <td className="text-right whitespace-nowrap">
+                    <span className="flex items-center justify-end gap-2">
+                      {p.status === "pending" && (
+                        <Button size="sm" variant="secondary" onClick={() => update(p, { status: "active", verified: true })}>Valider après visite</Button>
+                      )}
+                      <select
+                        aria-label={`Statut de ${p.name}`}
+                        value={p.status}
+                        onChange={(e) => update(p, { status: e.target.value })}
+                        className="h-9 rounded-xl border-2 border-sand-deep bg-white px-2 text-sm outline-none focus:border-clay"
+                      >
+                        <option value="pending">En attente</option>
+                        <option value="active">Actif (visible)</option>
+                        <option value="suspended">Suspendu</option>
+                      </select>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </Table>
+            <Pager page={data.current_page} last={data.last_page} onPage={setPage} />
+          </>
+        )}
+      </Panel>
+    </>
+  );
+}
+
+/** Rattache un établissement existant à son gérant, qui se connecte ensuite avec son numéro. */
+function OwnerForm({ partner, onDone, onCancel }: { partner: AdminPartner; onDone: () => void; onCancel: () => void }) {
+  const prospect = partner.owner.phone === PROSPECT_OWNER_PHONE;
+  const [form, setForm] = useState({
+    owner_name: prospect ? "" : partner.owner.name ?? "",
+    owner_phone: prospect ? "+229" : partner.owner.phone,
+    phone: partner.phone || "+229",
+    whatsapp: "+229",
+    payout_phone: partner.payout_phone || "+229",
+    payout_method: partner.payout_method || "mtn_momo",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
+  const clean = (v: string) => v.replace(/\s/g, "");
+  const optional = (v: string) => (clean(v).length > 4 ? clean(v) : null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await apiFetch(`/admin/partners/${partner.id}/owner`, {
+        method: "PUT",
+        json: {
+          owner_name: form.owner_name,
+          owner_phone: clean(form.owner_phone),
+          phone: optional(form.phone),
+          whatsapp: optional(form.whatsapp),
+          payout_phone: clean(form.payout_phone),
+          payout_method: form.payout_method,
+        },
+      });
+      onDone();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Panel title={`${prospect ? "Rattacher au gérant" : "Changer de gérant"} : ${partner.name}`} className="mb-5">
+      <form onSubmit={submit} className="grid gap-4 p-4 lg:grid-cols-3 lg:p-5">
+        <p className="text-sm text-muted lg:col-span-3">
+          Le gérant se connectera à l&apos;espace partenaire avec son numéro (code SMS), puis complétera ses chambres, tarifs et photos.
+          Le statut de la fiche ne change pas.
+        </p>
+        <Field label="Nom du gérant"><input required className={inputCls} value={form.owner_name} onChange={set("owner_name")} /></Field>
+        <Field label="Téléphone du gérant" hint="Sert à se connecter (code SMS)."><input required className={inputCls} value={form.owner_phone} onChange={set("owner_phone")} /></Field>
+        <Field label="Téléphone de l'établissement"><input className={inputCls} value={form.phone} onChange={set("phone")} /></Field>
+        <Field label="WhatsApp (notifications)"><input className={inputCls} value={form.whatsapp} onChange={set("whatsapp")} /></Field>
+        <Field label="Numéro Mobile Money de versement"><input required className={inputCls} value={form.payout_phone} onChange={set("payout_phone")} /></Field>
+        <Field label="Opérateur">
+          <select className={inputCls} value={form.payout_method} onChange={set("payout_method")}>
+            <option value="mtn_momo">MTN MoMo</option>
+            <option value="moov_money">Moov Money</option>
+          </select>
+        </Field>
+        {error && <p role="alert" className="text-sm font-medium text-clay-dark lg:col-span-3">{error}</p>}
+        <div className="flex gap-2 lg:col-span-3">
+          <Button type="submit" disabled={busy}>{busy ? "Un instant…" : "Rattacher"}</Button>
+          <Button type="button" variant="ghost" onClick={onCancel}>Annuler</Button>
+        </div>
+      </form>
+    </Panel>
+  );
+}
+
+function NewPartnerForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+  const cities = useResource(useCallback(() => apiFetch<{ id: number; name: string; is_active: boolean }[]>("/admin/cities"), []));
+  const [form, setForm] = useState({
+    owner_name: "", owner_phone: "+229", type: "hotel", name: "", city_id: "", district: "",
+    phone: "+229", whatsapp: "+229", payout_phone: "+229", payout_method: "mtn_momo", commission_rate: "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      await apiFetch("/admin/partners", {
+        method: "POST",
+        json: {
+          ...form,
+          city_id: Number(form.city_id || cities.data?.[0]?.id),
+          whatsapp: form.whatsapp.length > 4 ? form.whatsapp : null,
+          commission_rate: form.commission_rate === "" ? null : Number(form.commission_rate),
+        },
+      });
+      onDone();
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
+  return (
+    <Panel title="Inscrire un partenaire" className="mb-5">
+      <form onSubmit={submit} className="grid gap-4 p-4 lg:grid-cols-3 lg:p-5">
+        <Field label="Nom de l'établissement"><input required className={inputCls} value={form.name} onChange={set("name")} /></Field>
+        <Field label="Type">
+          <select className={inputCls} value={form.type} onChange={set("type")}>
+            {Object.entries(PARTNER_TYPE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </Field>
+        <Field label="Commune">
+          <select className={inputCls} value={form.city_id} onChange={set("city_id")}>
+            {cities.data?.map((c) => <option key={c.id} value={c.id}>{c.name}{c.is_active ? "" : " (pas encore ouverte)"}</option>)}
+          </select>
+        </Field>
+        <Field label="Quartier"><input className={inputCls} value={form.district} onChange={set("district")} /></Field>
+        <Field label="Propriétaire"><input required className={inputCls} value={form.owner_name} onChange={set("owner_name")} /></Field>
+        <Field label="Téléphone du propriétaire" hint="Sert à se connecter (code SMS)."><input required className={inputCls} value={form.owner_phone} onChange={set("owner_phone")} /></Field>
+        <Field label="Téléphone de l'établissement"><input required className={inputCls} value={form.phone} onChange={set("phone")} /></Field>
+        <Field label="WhatsApp (notifications)"><input className={inputCls} value={form.whatsapp} onChange={set("whatsapp")} /></Field>
+        <Field label="Commission spécifique (%)" hint="Vide = taux global. 0 pour les premiers partenaires.">
+          <input type="number" min={0} max={50} step={0.5} className={inputCls} value={form.commission_rate} onChange={set("commission_rate")} />
+        </Field>
+        <Field label="Numéro Mobile Money de versement"><input required className={inputCls} value={form.payout_phone} onChange={set("payout_phone")} /></Field>
+        <Field label="Opérateur">
+          <select className={inputCls} value={form.payout_method} onChange={set("payout_method")}>
+            <option value="mtn_momo">MTN MoMo</option>
+            <option value="moov_money">Moov Money</option>
+          </select>
+        </Field>
+        {error && <p role="alert" className="text-sm font-medium text-clay-dark lg:col-span-3">{error}</p>}
+        <div className="flex gap-2 lg:col-span-3">
+          <Button type="submit">Inscrire (en attente de visite)</Button>
+          <Button type="button" variant="ghost" onClick={onCancel}>Annuler</Button>
+        </div>
+      </form>
+    </Panel>
+  );
+}

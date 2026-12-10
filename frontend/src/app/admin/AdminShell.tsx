@@ -1,0 +1,22 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { DashboardIcon, SettingsIcon, StarIcon, StoreIcon, TransferIcon, WalletIcon } from "@/components/icons";
+
+const NAV = [
+  { href: "/admin", label: "Vue d'ensemble", Icon: DashboardIcon },
+  { href: "/admin/partenaires", label: "Partenaires", Icon: StoreIcon },
+  { href: "/admin/transactions", label: "Transactions", Icon: WalletIcon },
+  { href: "/admin/reversements", label: "Reversements", Icon: TransferIcon },
+  { href: "/admin/avis", label: "Avis", Icon: StarIcon },
+  { href: "/admin/parametres", label: "Paramètres", Icon: SettingsIcon },
+];
+
+export function AdminShell({ children }: { children: ReactNode }) {
+  return (
+    <DashboardShell space="Back-office" roles={["admin"]} nav={NAV}>
+      {children}
+    </DashboardShell>
+  );
+}
