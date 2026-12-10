@@ -2,13 +2,18 @@
 #
 # Premier démarrage :
 #   cp backend/.env.example backend/.env
-#   docker compose up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build  (local)
 #   docker compose exec api php artisan key:generate
 #   docker compose exec api php artisan migrate --seed
 
 x-api: &api
   build: ./backend
-  env_file: ./backend/.env
+  # Variables : backend/.env en local, .env racine généré par EFLEX en production
+  env_file:
+    - path: ./backend/.env
+      required: false
+    - path: ./.env
+      required: false
   environment:
     DB_CONNECTION: pgsql
     DB_HOST: postgres
@@ -40,7 +45,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U missions"]
       interval: 5s
       retries: 10
-    ports: ["5432:5432"]
+    # Pas de port publié : la base n'est joignable que par les autres services
     restart: unless-stopped
 
   redis:
@@ -50,7 +55,20 @@ services:
   # API REST : réservations, commandes, paiements, répartition 10 % / 90 %
   api:
     <<: *api
-    ports: ["8000:8000"]
+    expose: ["8000"]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.tripmateasy-api.rule=Host(`tripmateasy.eflex.app`) && (PathPrefix(`/api`) || PathPrefix(`/storage`))
+      - traefik.http.routers.tripmateasy-api.entrypoints=websecure
+      - traefik.http.routers.tripmateasy-api.tls=true
+      - traefik.http.routers.tripmateasy-api.priority=100
+      - traefik.http.services.tripmateasy-api.loadbalancer.server.port=8000
+
+  # Migrations à chaque déploiement (service ponctuel)
+  migrate:
+    <<: *api
+    command: php artisan migrate --force
+    restart: "no"
 
   # Reversements aux partenaires (file prioritaire), notifications, reçus PDF
   worker:
@@ -67,11 +85,18 @@ services:
     build:
       context: ./frontend
       args:
-        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-https://tripmateasy.eflex.app/api/v1}
         NEXT_PUBLIC_SUPPORT_WHATSAPP: ${SUPPORT_WHATSAPP:-}
     environment:
       API_URL: http://api:8000/api/v1
-    ports: ["3000:3000"]
+    expose: ["3000"]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.tripmateasy-web.rule=Host(`tripmateasy.eflex.app`)
+      - traefik.http.routers.tripmateasy-web.entrypoints=websecure
+      - traefik.http.routers.tripmateasy-web.tls=true
+      - traefik.http.routers.tripmateasy-web.priority=10
+      - traefik.http.services.tripmateasy-web.loadbalancer.server.port=3000
     depends_on: [api]
     restart: unless-stopped
 

@@ -1,0 +1,13 @@
+# Développement local uniquement :
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+# republie les ports sur la machine de développement.
+services:
+  postgres:
+    ports: ["5432:5432"]
+  api:
+    ports: ["8000:8000"]
+  web:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    ports: ["3000:3000"]
