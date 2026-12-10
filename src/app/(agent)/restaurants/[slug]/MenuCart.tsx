@@ -1,0 +1,157 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { MinusIcon, PlusIcon } from "@/components/icons";
+import { PhotoSlot } from "@/components/ui";
+import { ApiError, apiFetch } from "@/lib/api";
+import { money } from "@/lib/format";
+import type { MenuCategory, Order } from "@/lib/types";
+import { ensureLoggedIn } from "@/lib/useSession";
+
+/** Menu par catégorie, panier, mode de retrait et commande (écran 3). */
+export function MenuCart({ partnerId, categories, delivers, deliveryFee }: { partnerId: number; categories: MenuCategory[]; delivers: boolean; deliveryFee: number }) {
+  const router = useRouter();
+  const [tab, setTab] = useState(categories[0]?.id);
+  const [cart, setCart] = useState<Record<number, number>>({});
+  const [mode, setMode] = useState<"delivery" | "pickup">(delivers ? "delivery" : "pickup");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const items = useMemo(() => categories.flatMap((c) => c.items), [categories]);
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  const subtotal = items.reduce((sum, i) => sum + (cart[i.id] ?? 0) * i.price, 0);
+  const total = subtotal + (mode === "delivery" && count ? deliveryFee : 0);
+  const visible = categories.find((c) => c.id === tab)?.items ?? [];
+
+  const change = (id: number, delta: number) =>
+    setCart((c) => {
+      const next = { ...c, [id]: Math.max(0, (c[id] ?? 0) + delta) };
+      if (!next[id]) delete next[id];
+      return next;
+    });
+
+  async function order() {
+    if (!count) return;
+    if (!ensureLoggedIn(router, window.location.pathname)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      // Livraison à l'hôtel : rattachée à la réservation en cours de l'agent
+      const bookings = mode === "delivery" ? await apiFetch<{ id: number; status: string }[]>("/bookings") : [];
+      const current = bookings.find((b) => b.status === "paid" || b.status === "confirmed");
+      if (mode === "delivery" && !current) throw new Error("La livraison à l'hôtel nécessite une réservation payée. Choisissez « À emporter ».");
+
+      const created = await apiFetch<Order>("/orders", {
+        method: "POST",
+        json: {
+          partner_id: partnerId,
+          fulfillment: mode,
+          delivery_booking_id: current?.id,
+          items: Object.entries(cart).map(([id, quantity]) => ({ menu_item_id: Number(id), quantity })),
+        },
+      });
+      router.push(`/paiement?type=order&id=${created.id}`);
+    } catch (e) {
+      setError(e instanceof ApiError ? Object.values(e.errors)[0]?.[0] ?? e.message : (e as Error).message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10 lg:pt-6">
+      <div className="flex flex-col">
+      <div role="tablist" className="flex gap-1.5 overflow-x-auto px-5 pt-4 pb-1 lg:px-0 lg:pt-0">
+        {categories.map((c) => (
+          <button
+            key={c.id}
+            role="tab"
+            aria-selected={c.id === tab}
+            onClick={() => setTab(c.id)}
+            className={`h-10 shrink-0 rounded-xl px-4 text-[13px] font-semibold ${c.id === tab ? "bg-forest text-white" : "bg-white text-ink"}`}
+          >
+            {c.name}
+          </button>
+        ))}
+      </div>
+
+      <ul className="flex flex-col gap-2.5 px-5 py-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:px-0 lg:py-4">
+        {visible.length === 0 && <li className="rounded-2xl bg-white p-4 text-center text-sm text-muted">Rien dans cette catégorie pour le moment.</li>}
+        {visible.map((item) => {
+          const qty = cart[item.id] ?? 0;
+          return (
+            <li key={item.id} className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-2.5 ${qty ? "border-clay" : "border-transparent"}`}>
+              <PhotoSlot alt={item.name} label="Plat" className="size-[60px] shrink-0 rounded-xl text-[10px]" />
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-[15px] font-semibold">{item.name}</span>
+                {item.description && <span className="text-xs text-muted">{item.description}</span>}
+                <span className="font-display text-[13px] font-bold">{money(item.price)} FCFA</span>
+              </div>
+              {qty ? (
+                <div className="flex items-center gap-2 rounded-xl bg-sand p-1">
+                  <button aria-label={`Retirer ${item.name}`} onClick={() => change(item.id, -1)} className="flex size-8 items-center justify-center rounded-[10px] bg-white">
+                    <MinusIcon size={16} />
+                  </button>
+                  <span className="min-w-2.5 text-center font-semibold">{qty}</span>
+                  <button aria-label={`Ajouter ${item.name}`} onClick={() => change(item.id, 1)} className="flex size-8 items-center justify-center rounded-[10px] bg-clay text-white">
+                    <PlusIcon size={16} />
+                  </button>
+                </div>
+              ) : (
+                <button aria-label={`Ajouter ${item.name}`} onClick={() => change(item.id, 1)} className="flex size-10 items-center justify-center rounded-xl bg-forest text-white">
+                  <PlusIcon size={18} />
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      </div>
+
+      <aside className="flex flex-1 flex-col lg:sticky lg:top-24 lg:flex-none lg:rounded-3xl lg:bg-white lg:p-5 lg:shadow-float">
+      <h2 className="hidden pb-3 font-display text-lg font-semibold lg:block">Votre commande</h2>
+      {count > 0 ? (
+        <ul className="hidden flex-col gap-1.5 pb-4 text-sm lg:flex">
+          {items.filter((i) => cart[i.id]).map((i) => (
+            <li key={i.id} className="flex justify-between gap-3">
+              <span>{cart[i.id]} × {i.name}</span>
+              <span className="shrink-0 font-semibold">{money(cart[i.id] * i.price)}</span>
+            </li>
+          ))}
+          {mode === "delivery" && deliveryFee > 0 && (
+            <li className="flex justify-between text-muted"><span>Livraison</span><span>{money(deliveryFee)}</span></li>
+          )}
+        </ul>
+      ) : (
+        <p className="hidden pb-4 text-sm text-muted lg:block">Ajoutez des plats depuis le menu.</p>
+      )}
+
+      <div className="grid grid-cols-2 gap-2 px-5 pt-1.5 lg:px-0 lg:pt-0">
+        {(["delivery", "pickup"] as const).map((m) => (
+          <label key={m} className={`flex cursor-pointer items-center gap-2.5 rounded-[14px] border-2 bg-white p-3 lg:bg-sand text-[13px] font-semibold ${mode === m ? "border-clay" : "border-transparent"} ${m === "delivery" && !delivers ? "opacity-50" : ""}`}>
+            <input type="radio" name="mode" disabled={m === "delivery" && !delivers} checked={mode === m} onChange={() => setMode(m)} className="m-0 size-[18px]" />
+            {m === "delivery" ? "Livré à l'hôtel" : "À emporter"}
+          </label>
+        ))}
+      </div>
+
+      {error && <p role="alert" className="mx-5 mt-3 lg:mx-0 text-sm font-medium text-clay-dark">{error}</p>}
+
+      <div className="flex-1" />
+      <div className="sticky bottom-0 px-5 pt-3.5 pb-5 lg:static lg:px-0 lg:pb-0">
+        <button
+          onClick={order}
+          disabled={!count || busy}
+          className="flex h-14 w-full items-center justify-between rounded-[18px] bg-clay pr-2 pl-5 text-white disabled:opacity-60"
+        >
+          <span className="flex items-center gap-2.5 text-[15px] font-semibold">
+            <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[13px]">{count}</span>
+            {busy ? "Un instant…" : "Commander"}
+          </span>
+          <span className="rounded-xl bg-white px-3.5 py-2.5 font-display text-sm font-bold text-clay-dark">{money(total)} FCFA</span>
+        </button>
+      </div>
+      </aside>
+    </div>
+  );
+}

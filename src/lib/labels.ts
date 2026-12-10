@@ -1,0 +1,58 @@
+// Libellés français et ton visuel des statuts renvoyés par l'API
+
+export type Tone = "good" | "warning" | "critical" | "neutral" | "info";
+
+type StatusMap = Record<string, [label: string, tone: Tone]>;
+
+export const BOOKING_STATUS: StatusMap = {
+  pending_payment: ["À payer", "neutral"],
+  paid: ["À confirmer", "warning"],
+  confirmed: ["Confirmée", "good"],
+  completed: ["Séjour terminé", "info"],
+  cancelled: ["Annulée", "critical"],
+  refunded: ["Remboursée", "neutral"],
+};
+
+export const ORDER_STATUS: StatusMap = {
+  pending_payment: ["À payer", "neutral"],
+  received: ["Reçue", "warning"],
+  preparing: ["En préparation", "info"],
+  ready: ["Prête", "info"],
+  delivered: ["Livrée", "good"],
+  cancelled: ["Annulée", "critical"],
+  refunded: ["Remboursée", "neutral"],
+};
+
+export const PAYMENT_STATUS: StatusMap = {
+  pending: ["En attente", "neutral"],
+  approved: ["Approuvé", "good"],
+  declined: ["Refusé", "critical"],
+  cancelled: ["Annulé", "neutral"],
+  refunded: ["Remboursé", "neutral"],
+};
+
+export const PAYOUT_STATUS: StatusMap = {
+  pending: ["En attente", "neutral"],
+  processing: ["En cours", "info"],
+  sent: ["Versé", "good"],
+  failed: ["Échec", "critical"],
+};
+
+export const PARTNER_STATUS: StatusMap = {
+  pending: ["En attente de vérification", "warning"],
+  active: ["Actif", "good"],
+  suspended: ["Suspendu", "critical"],
+};
+
+export const REVIEW_STATUS: StatusMap = {
+  published: ["Publié", "good"],
+  hidden: ["Masqué", "neutral"],
+};
+
+export const PARTNER_TYPE: Record<string, string> = { hotel: "Hôtel", restaurant: "Restaurant", maquis: "Maquis" };
+
+export const PAYMENT_METHOD: Record<string, string> = { mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Virement" };
+
+export const MEAL_PLAN: Record<string, string> = { breakfast: "Petit-déjeuner", lunch: "Déjeuner", dinner: "Dîner" };
+
+export const PAYABLE_TYPE: Record<string, string> = { booking: "Réservation", order: "Commande", group_booking: "Mission de groupe" };

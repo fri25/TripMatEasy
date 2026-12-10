@@ -1,0 +1,128 @@
+// Types partagés avec l'API Laravel (/api/v1). Montants en FCFA, entiers.
+
+export type PartnerType = "hotel" | "restaurant" | "maquis";
+
+export interface Amenity {
+  id: number;
+  code: "air_conditioning" | "generator" | "wifi" | "parking" | string;
+  label: string;
+}
+
+export interface Photo {
+  id: number;
+  path: string;
+  alt: string | null;
+}
+
+export interface RoomType {
+  id: number;
+  name: string;
+  description: string | null;
+  capacity: number;
+  price_per_night: number;
+  available_rooms?: number;
+}
+
+export interface MenuItem {
+  id: number;
+  name: string;
+  description: string | null;
+  price: number;
+  menu_category_id: number | null;
+}
+
+export interface MenuCategory {
+  id: number;
+  name: string;
+  items: MenuItem[];
+}
+
+export interface Review {
+  id: number;
+  rating: number;
+  comment: string | null;
+  user: { id: number; name: string | null } | null;
+  created_at: string;
+}
+
+export interface Partner {
+  id: number;
+  slug: string;
+  type: PartnerType;
+  name: string;
+  description: string | null;
+  district: string | null;
+  phone: string;
+  whatsapp: string | null;
+  opening_hours: Record<string, [string, string][]> | null;
+  delivers_to_hotel: boolean;
+  delivery_fee: number;
+  rating_avg: string;
+  reviews_count: number;
+  verified_at: string | null;
+  amenities?: Amenity[];
+  photos?: Photo[];
+  room_types?: RoomType[];
+  menu_categories?: MenuCategory[];
+  reviews?: Review[];
+  price_from?: number;
+  city?: City;
+}
+
+export interface City {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export type BookingStatus = "pending_payment" | "paid" | "confirmed" | "cancelled" | "completed" | "refunded";
+export type OrderStatus = "pending_payment" | "received" | "preparing" | "ready" | "delivered" | "cancelled" | "refunded";
+
+export interface Booking {
+  id: number;
+  reference: string;
+  check_in: string;
+  check_out: string;
+  nights: number;
+  rooms: number;
+  total_amount: number;
+  status: BookingStatus;
+  partner: Pick<Partner, "id" | "name" | "slug"> & Partial<Partner>;
+  room_type: Pick<RoomType, "id" | "name">;
+}
+
+export interface Order {
+  id: number;
+  reference: string;
+  fulfillment: "delivery" | "pickup";
+  total_amount: number;
+  status: OrderStatus;
+  partner: Pick<Partner, "id" | "name" | "slug">;
+  items: { id: number; name: string; quantity: number; total: number }[];
+}
+
+export type PaymentMethod = "mtn_momo" | "moov_money";
+
+export interface Payment {
+  reference: string;
+  status: "pending" | "approved" | "declined" | "cancelled" | "refunded";
+  amount: number;
+  paid_at: string | null;
+}
+
+export interface User {
+  id: number;
+  name: string | null;
+  phone: string;
+  role: "agent" | "partner" | "structure_manager" | "admin";
+  job_title: string | null;
+  structure: { id: number; name: string } | null;
+}
+
+export interface DocumentItem {
+  id: number;
+  number: string;
+  type: "receipt" | "quote" | "invoice";
+  amount: number;
+  issued_at: string;
+}
