@@ -1,0 +1,124 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Partner;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+/** Rattachement d'une fiche de prospection à son gérant, puis ajout de ses photos. */
+class PartnerOnboardingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Partner $hotel;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+        Storage::fake('public');
+
+        $this->hotel = Partner::hotels()->first();
+        $this->hotel->photos()->create(['path' => 'illustrations/room-1.jpg', 'alt' => 'Illustration', 'position' => 0]);
+    }
+
+    public function test_admin_assigns_existing_establishment_to_its_real_owner(): void
+    {
+        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+
+        $this->putJson("/api/v1/admin/partners/{$this->hotel->id}/owner", [
+            'owner_name' => 'Moussa', 'owner_phone' => '+22997112233',
+            'payout_phone' => '+22997112233', 'payout_method' => 'moov_money',
+        ])->assertOk()
+            ->assertJsonPath('owner.phone', '+22997112233')
+            ->assertJsonPath('payout_method', 'moov_money');
+
+        $owner = User::where('phone', '+22997112233')->first();
+        $this->assertSame('partner', $owner->role->value);
+        $this->assertSame($owner->id, $this->hotel->fresh()->owner_id);
+        $this->assertSame(1, Partner::where('name', $this->hotel->name)->count(), 'pas de doublon');
+
+        // Le gérant voit désormais l'établissement dans son espace
+        Sanctum::actingAs($owner);
+        $this->getJson('/api/v1/partner/establishments')->assertOk()->assertJsonPath('0.id', $this->hotel->id);
+    }
+
+    public function test_admin_sets_status_and_verification_independently(): void
+    {
+        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        $url = "/api/v1/admin/partners/{$this->hotel->id}/status";
+
+        // Publié sans visite : visible, sans badge
+        $this->putJson($url, ['status' => 'active', 'verified' => false])->assertOk()->assertJsonPath('verified_at', null);
+        $this->getJson("/api/v1/partners/{$this->hotel->slug}")->assertOk();
+
+        // Visite faite : badge, sans toucher au statut
+        $this->putJson($url, ['verified' => true])->assertOk()->assertJsonPath('status', 'active');
+        $this->assertNotNull($this->hotel->fresh()->verified_at);
+
+        // Remis en attente : plus visible, le badge reste acquis
+        $this->putJson($url, ['status' => 'pending'])->assertOk();
+        $this->getJson("/api/v1/partners/{$this->hotel->slug}")->assertNotFound();
+        $this->assertNotNull($this->hotel->fresh()->verified_at);
+
+        $this->putJson($url, [])->assertUnprocessable();
+    }
+
+    public function test_assign_owner_is_admin_only_and_validates_phones(): void
+    {
+        Sanctum::actingAs($this->hotel->owner);
+        $this->putJson("/api/v1/admin/partners/{$this->hotel->id}/owner", [])->assertForbidden();
+
+        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        $this->putJson("/api/v1/admin/partners/{$this->hotel->id}/owner", [
+            'owner_name' => 'X', 'owner_phone' => '97112233', 'payout_phone' => '+22997112233', 'payout_method' => 'mtn_momo',
+        ])->assertUnprocessable()->assertJsonValidationErrors('owner_phone');
+    }
+
+    public function test_first_real_photo_replaces_illustrations_and_is_compressed(): void
+    {
+        Sanctum::actingAs($this->hotel->owner);
+        $headers = ['X-Partner-Id' => $this->hotel->id];
+
+        $this->post('/api/v1/partner/photos', ['photo' => UploadedFile::fake()->image('facade.png', 3200, 2400)], $headers + ['Accept' => 'application/json'])
+            ->assertCreated();
+
+        $photos = $this->hotel->photos()->get();
+        $this->assertCount(1, $photos, 'les illustrations ont disparu');
+        $path = $photos[0]->path;
+        $this->assertStringStartsWith("partners/{$this->hotel->id}/", $path);
+        Storage::disk('public')->assertExists($path);
+        [$w, $h] = getimagesizefromstring(Storage::disk('public')->get($path));
+        $this->assertSame([1280, 960], [$w, $h]);
+
+        // Deuxième photo, mise en couverture, puis suppression de la première
+        $second = $this->post('/api/v1/partner/photos', ['photo' => UploadedFile::fake()->image('chambre.jpg', 800, 600)], $headers + ['Accept' => 'application/json'])
+            ->assertCreated()->json('id');
+        $this->putJson("/api/v1/partner/photos/{$second}/cover", [], $headers)->assertOk()->assertJsonPath('0.id', $second);
+        $this->deleteJson("/api/v1/partner/photos/{$photos[0]->id}", [], $headers)->assertOk()->assertJsonCount(1);
+        Storage::disk('public')->assertMissing($path);
+    }
+
+    public function test_partner_cannot_touch_another_establishments_photos(): void
+    {
+        $photo = $this->hotel->photos()->first();
+        Sanctum::actingAs(User::create(['phone' => '+22997000000', 'name' => 'Autre', 'role' => 'partner']));
+
+        $this->deleteJson("/api/v1/partner/photos/{$photo->id}")->assertNotFound();
+        $this->assertNotNull($photo->fresh());
+    }
+
+    public function test_rejects_non_images(): void
+    {
+        Sanctum::actingAs($this->hotel->owner);
+        $this->post('/api/v1/partner/photos', ['photo' => UploadedFile::fake()->create('devis.pdf', 100, 'application/pdf')], ['X-Partner-Id' => $this->hotel->id, 'Accept' => 'application/json'])
+            ->assertUnprocessable()->assertJsonValidationErrors('photo');
+        $this->assertSame('illustrations/room-1.jpg', $this->hotel->photos()->value('path'));
+    }
+}

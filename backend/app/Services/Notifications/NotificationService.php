@@ -1,0 +1,251 @@
+<?php
+
+namespace App\Services\Notifications;
+
+use App\Enums\NotificationChannel;
+use App\Jobs\DeliverMessage;
+use App\Models\Booking;
+use App\Models\GroupBooking;
+use App\Models\GroupBookingMember;
+use App\Models\NotificationLog;
+use App\Models\Order;
+use App\Models\Partner;
+use App\Models\Payment;
+use App\Models\Payout;
+use App\Services\Notifications\Channels\MessageChannel;
+use Illuminate\Support\Facades\URL;
+use Throwable;
+
+/**
+ * Point d'entrée unique des notifications (CDC 7) : WhatsApp d'abord, SMS en secours
+ * pour les zones à réseau instable. Chaque envoi part en file (nouvelles tentatives)
+ * et est journalisé dans notification_logs.
+ *
+ * Les messages aux partenaires portent un bouton WhatsApp (« Confirmer »…) et un lien
+ * signé : le partenaire agit sans se connecter ni installer quoi que ce soit (CDC 6).
+ */
+class NotificationService
+{
+    public function __construct(
+        private readonly MessageChannel $whatsapp,
+        private readonly MessageChannel $sms,
+    ) {}
+
+    // --- Agents ----------------------------------------------------------------
+
+    public function otp(string $phone, string $code): void
+    {
+        // SMS et envoi immédiat : l'agent attend le code à l'écran
+        $this->send($phone, Message::make('otp', "Votre code Mission&Séjour : {$code}. Valable 10 minutes.", params: [$code]), preferSms: true, now: true);
+    }
+
+    public function bookingPaid(Booking $booking): void
+    {
+        $b = $booking->loadMissing('partner', 'roomType', 'user');
+        if ($to = $b->guest_phone ?? $b->user?->phone) {
+            $this->send($to, Message::make(
+                'booking_paid',
+                "Réservation {$b->reference} payée : {$b->partner->name}, {$b->roomType->name}, du {$b->check_in->format('d/m')} au {$b->check_out->format('d/m')}. L'hôtel va la confirmer.",
+                $b,
+                [$b->reference, $b->partner->name, $b->roomType->name, $b->check_in->format('d/m'), $b->check_out->format('d/m')],
+            ));
+        }
+        if (! $b->group_booking_id) {
+            $this->partnerNewBooking($b);
+        }
+    }
+
+    public function bookingConfirmed(Booking $booking): void
+    {
+        $b = $booking->loadMissing('partner', 'user');
+        if ($to = $b->guest_phone ?? $b->user?->phone) {
+            $this->send($to, Message::make(
+                'booking_confirmed',
+                "{$b->partner->name} a confirmé votre réservation {$b->reference} (arrivée le {$b->check_in->format('d/m')}). Contact : {$b->partner->phone}.",
+                $b,
+                [$b->partner->name, $b->reference, $b->check_in->format('d/m'), $b->partner->phone],
+            ));
+        }
+    }
+
+    public function orderStatusChanged(Order $order): void
+    {
+        $order->loadMissing('user', 'partner');
+        if ($order->user?->phone) {
+            $this->send($order->user->phone, Message::make(
+                'order_status',
+                "Commande {$order->reference} ({$order->partner->name}) : {$order->status->label()}.",
+                $order,
+                [$order->reference, $order->partner->name, $order->status->label()],
+            ));
+        }
+    }
+
+    public function groupMemberAllocated(GroupBookingMember $member): void
+    {
+        $member->loadMissing('booking.partner', 'booking.roomType', 'groupBooking');
+        $b = $member->booking;
+        if ($b) {
+            $this->send($member->phone, Message::make(
+                'group_member_allocated',
+                "Mission « {$member->groupBooking->title} » : vous logez à {$b->partner->name} ({$b->roomType->name}) du {$b->check_in->format('d/m')} au {$b->check_out->format('d/m')}. Contact : {$b->partner->phone}.",
+                $member,
+                [$member->groupBooking->title, $b->partner->name, $b->roomType->name, $b->check_in->format('d/m'), $b->check_out->format('d/m'), $b->partner->phone],
+            ));
+        }
+    }
+
+    public function paymentReceipt(Payment $payment, string $url): void
+    {
+        if ($payment->payer_phone) {
+            $this->send($payment->payer_phone, Message::make(
+                'payment_receipt',
+                "Paiement {$payment->reference} de {$this->fcfa($payment->amount)} reçu. Votre reçu pour le remboursement de mission :",
+                $payment,
+                [$payment->reference, $this->fcfa($payment->amount)],
+                link: $url,
+            ));
+        }
+    }
+
+    // --- Partenaires : chaque nouvelle réservation / commande arrive sur WhatsApp ----
+
+    public function partnerNewBooking(Booking $b): void
+    {
+        $b->loadMissing('partner', 'roomType');
+        $this->send($this->partnerPhone($b->partner), Message::make(
+            'partner_new_booking',
+            "Nouvelle réservation {$b->reference} : {$b->guest_name}, {$b->roomType->name} × {$b->rooms}, {$b->nights} nuit(s) du {$b->check_in->format('d/m')} au {$b->check_out->format('d/m')}. Déjà payée : {$this->fcfa($b->total_amount)}. Touchez « Confirmer » ou répondez OK.",
+            $b,
+            [$b->reference, (string) $b->guest_name, "{$b->roomType->name} × {$b->rooms}", $b->check_in->format('d/m'), $b->check_out->format('d/m'), $this->fcfa($b->total_amount)],
+            [["booking.confirm:{$b->id}", 'Confirmer']],
+            $this->signed('partner.booking.confirm', ['booking' => $b->id]),
+        ));
+    }
+
+    /** Mission de groupe : un seul message par hôtel, pour toutes ses chambres. */
+    public function partnerNewGroup(GroupBooking $mission, Partner $partner): void
+    {
+        $bookings = $mission->bookings()->where('partner_id', $partner->id)->with('roomType')->get();
+        if ($bookings->isEmpty()) {
+            return;
+        }
+        $rooms = $bookings->groupBy('roomType.name')->map(fn ($g, $name) => count($g)." × {$name}")->implode(', ');
+        $first = $bookings->first();
+        $this->send($this->partnerPhone($partner), Message::make(
+            'partner_new_group',
+            "Mission de groupe {$mission->reference} ({$mission->structure->name}) : {$rooms}, du {$first->check_in->format('d/m')} au {$first->check_out->format('d/m')}. Déjà payée : {$this->fcfa((int) $bookings->sum('total_amount'))}. Touchez « Confirmer » ou répondez OK.",
+            $mission,
+            [$mission->reference, $mission->structure->name, $rooms, $first->check_in->format('d/m'), $first->check_out->format('d/m'), $this->fcfa((int) $bookings->sum('total_amount'))],
+            [["group.confirm:{$mission->id}:{$partner->id}", 'Confirmer']],
+            $this->signed('partner.group.confirm', ['mission' => $mission->id, 'partner' => $partner->id]),
+        ));
+    }
+
+    public function orderPaid(Order $order): void
+    {
+        $o = $order->loadMissing('partner', 'items', 'deliveryBooking.partner');
+        $lines = $o->items->map(fn ($i) => "{$i->quantity}× {$i->name}")->implode(', ');
+        $where = $o->fulfillment->value === 'delivery'
+            ? 'à livrer'.($o->deliveryBooking ? " à {$o->deliveryBooking->partner->name}" : ($o->note ? " ({$o->note})" : ''))
+            : 'à emporter';
+        $this->send($this->partnerPhone($o->partner), Message::make(
+            'partner_new_order',
+            "Nouvelle commande {$o->reference}, {$where} : {$lines}. Déjà payée : {$this->fcfa($o->total_amount)}. Touchez « En préparation » ou répondez OK.",
+            $o,
+            [$o->reference, $where, $lines, $this->fcfa($o->total_amount)],
+            [["order.advance:{$o->id}", 'En préparation']],
+            $this->signed('partner.order.advance', ['order' => $o->id]),
+        ));
+    }
+
+    public function payoutSent(Payout $payout): void
+    {
+        $this->send($payout->payout_phone, Message::make(
+            'payout_sent',
+            "Mission&Séjour vous a versé {$this->fcfa($payout->net_amount)} (commission {$this->fcfa($payout->commission_amount)} retenue).",
+            $payout,
+            [$this->fcfa($payout->net_amount), $this->fcfa($payout->commission_amount)],
+        ));
+    }
+
+    public function partnerReminder(Booking $b): void
+    {
+        $b->loadMissing('partner');
+        $this->send($this->partnerPhone($b->partner), Message::make(
+            'partner_reminder',
+            "Rappel : la réservation {$b->reference} ({$b->guest_name}, arrivée le {$b->check_in->format('d/m')}) attend votre confirmation.",
+            $b,
+            [$b->reference, (string) $b->guest_name, $b->check_in->format('d/m')],
+            [["booking.confirm:{$b->id}", 'Confirmer']],
+            $this->signed('partner.booking.confirm', ['booking' => $b->id]),
+        ));
+    }
+
+    /** Réponse libre dans la conversation WhatsApp (fenêtre de 24 h ouverte par le partenaire). */
+    public function reply(string $to, string $text): void
+    {
+        $this->send($to, Message::make('reply', $text), now: true);
+    }
+
+    public function alertAdmin(string $message): void
+    {
+        if ($phone = config('platform.admin_alert_phone')) {
+            $this->send($phone, Message::make('admin_alert', "[ALERTE] {$message}", params: [$message]));
+        }
+    }
+
+    // --- Envoi -----------------------------------------------------------------
+
+    public function send(string $to, Message $message, bool $preferSms = false, bool $now = false): void
+    {
+        $now ? DeliverMessage::dispatchSync($to, $message, $preferSms) : DeliverMessage::dispatch($to, $message, $preferSms);
+    }
+
+    /** Envoi effectif, appelé par la tâche DeliverMessage. */
+    public function deliver(string $to, Message $message, bool $preferSms = false): void
+    {
+        $order = $preferSms
+            ? [[NotificationChannel::Sms, $this->sms], [NotificationChannel::WhatsApp, $this->whatsapp]]
+            : [[NotificationChannel::WhatsApp, $this->whatsapp], [NotificationChannel::Sms, $this->sms]];
+        $last = null;
+
+        foreach ($order as [$channel, $driver]) {
+            $log = NotificationLog::create([
+                'channel' => $channel,
+                'to' => $to,
+                'template' => $message->template,
+                'notifiable_type' => $message->notifiableType,
+                'notifiable_id' => $message->notifiableId,
+                'body' => $message->text(),
+            ]);
+
+            try {
+                $log->update(['status' => 'sent', 'provider_message_id' => $driver->send($to, $message)]);
+
+                return;
+            } catch (Throwable $e) {
+                $log->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 1000)]);
+                $last = $e;
+            }
+        }
+
+        throw $last; // les deux canaux ont échoué : la file réessaiera
+    }
+
+    private function partnerPhone(Partner $partner): string
+    {
+        return $partner->whatsapp ?: $partner->phone;
+    }
+
+    /** Lien signé valable 7 jours : agit sans connexion, falsification impossible. */
+    private function signed(string $route, array $params): string
+    {
+        return URL::temporarySignedRoute($route, now()->addDays(7), $params);
+    }
+
+    private function fcfa(int $amount): string
+    {
+        return number_format($amount, 0, ',', ' ').' FCFA';
+    }
+}

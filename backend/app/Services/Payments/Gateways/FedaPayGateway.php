@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Services\Payments\Gateways;
+
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
+use App\Exceptions\PaymentGatewayException;
+use App\Models\Payment;
+use App\Models\Payout;
+use App\Services\Payments\Contracts\PaymentGateway;
+use App\Services\Payments\WebhookPayload;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Intégration FedaPay (MTN MoMo, Moov Money).
+ *
+ * À valider avec FedaPay avant la mise en production (CDC 5, « À vérifier ») :
+ * disponibilité des payouts par API sur le compte, frais par transaction et par
+ * transfert, délais de versement, format exact de la signature des webhooks.
+ */
+class FedaPayGateway implements PaymentGateway
+{
+    public function __construct(private readonly array $config) {}
+
+    public function name(): string
+    {
+        return 'fedapay';
+    }
+
+    public function initiate(Payment $payment): string
+    {
+        $response = $this->http()->post('/transactions', [
+            'description' => "Paiement {$payment->reference}",
+            'amount' => $payment->amount,
+            'currency' => ['iso' => $payment->currency],
+            'callback_url' => $this->config['callback_url'],
+            'merchant_reference' => $payment->reference,
+            'customer' => [
+                'firstname' => $payment->payer?->name ?? 'Client',
+                'phone_number' => ['number' => $payment->payer_phone, 'country' => 'bj'],
+            ],
+        ]);
+
+        $transaction = $response->throw()->json('v1/transaction') ?? $response->json('transaction');
+        if (! isset($transaction['id'])) {
+            throw new PaymentGatewayException('Réponse FedaPay inattendue à la création de transaction.');
+        }
+
+        // Paiement « sans redirection » : la demande arrive directement sur le téléphone
+        $token = $this->http()->post("/transactions/{$transaction['id']}/token")->throw()->json('token');
+        $this->http()->post('/'.$this->mode($payment->method), [
+            'token' => $token,
+            'phone_number' => ['number' => $payment->payer_phone, 'country' => 'bj'],
+        ])->throw();
+
+        return (string) $transaction['id'];
+    }
+
+    public function verifyWebhookSignature(Request $request): bool
+    {
+        // En-tête au format « t=<timestamp>,s=<hmac> », HMAC-SHA256 de "<t>.<corps brut>"
+        $header = (string) $request->header('X-FEDAPAY-SIGNATURE', '');
+        $parts = collect(explode(',', $header))
+            ->mapWithKeys(function (string $part) {
+                [$k, $v] = array_pad(explode('=', $part, 2), 2, null);
+
+                return [trim((string) $k) => $v];
+            });
+
+        $timestamp = $parts->get('t');
+        $signature = $parts->get('s');
+        $secret = $this->config['webhook_secret'] ?? null;
+
+        if (! $timestamp || ! $signature || ! $secret) {
+            return false;
+        }
+        // Refuse les rejeux trop anciens (5 minutes)
+        if (abs(time() - (int) $timestamp) > 300) {
+            return false;
+        }
+
+        $expected = hash_hmac('sha256', $timestamp.'.'.$request->getContent(), $secret);
+
+        return hash_equals($expected, $signature);
+    }
+
+    public function parseWebhook(Request $request): WebhookPayload
+    {
+        $event = $request->json()->all();
+        $entity = $event['entity'] ?? [];
+
+        $status = match ($entity['status'] ?? null) {
+            'approved', 'transferred' => PaymentStatus::Approved,
+            'declined' => PaymentStatus::Declined,
+            'canceled', 'cancelled' => PaymentStatus::Cancelled,
+            'refunded' => PaymentStatus::Refunded,
+            default => null,
+        };
+
+        return new WebhookPayload(
+            eventId: (string) ($event['id'] ?? sha1($request->getContent())),
+            type: (string) ($event['name'] ?? 'unknown'),
+            transactionId: isset($entity['id']) ? (string) $entity['id'] : null,
+            status: $status,
+            fee: (int) ($entity['fees'] ?? 0),
+            raw: $event,
+        );
+    }
+
+    public function sendPayout(Payout $payout): string
+    {
+        $response = $this->http()
+            ->withHeaders(['Idempotency-Key' => $payout->idempotency_key])
+            ->post('/payouts', [
+                'amount' => $payout->net_amount,
+                'currency' => ['iso' => 'XOF'],
+                'mode' => $this->mode($payout->payout_method),
+                'merchant_reference' => $payout->idempotency_key,
+                'customer' => [
+                    'firstname' => $payout->partner->name,
+                    'phone_number' => ['number' => $payout->payout_phone, 'country' => 'bj'],
+                ],
+            ])->throw();
+
+        $id = $response->json('v1/payout.id') ?? $response->json('payout.id');
+        if (! $id) {
+            throw new PaymentGatewayException('Réponse FedaPay inattendue à la création du transfert.');
+        }
+
+        $this->http()->put('/payouts/start', ['payouts' => [['id' => $id]]])->throw();
+
+        return (string) $id;
+    }
+
+    private function mode(PaymentMethod $method): string
+    {
+        return match ($method) {
+            PaymentMethod::MtnMomo => 'mtn_open',
+            PaymentMethod::MoovMoney => 'moov',
+            default => throw new PaymentGatewayException("Mode {$method->value} non géré par Mobile Money."),
+        };
+    }
+
+    private function http(): PendingRequest
+    {
+        return Http::baseUrl($this->config['base_url'])
+            ->withToken((string) $this->config['secret_key'])
+            ->acceptJson()
+            ->timeout(20)
+            ->retry(2, 500, throw: false);
+    }
+}

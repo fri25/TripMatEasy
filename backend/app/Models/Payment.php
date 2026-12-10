@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
+use App\Models\Concerns\HasReference;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+
+class Payment extends Model
+{
+    use HasReference;
+
+    public const REFERENCE_PREFIX = 'PAY';
+
+    protected $fillable = [
+        'payer_id', 'amount', 'currency', 'method', 'payer_phone', 'provider',
+        'provider_transaction_id', 'provider_fee', 'status', 'paid_at', 'provider_payload',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'method' => PaymentMethod::class,
+            'status' => PaymentStatus::class,
+            'paid_at' => 'datetime',
+            'provider_payload' => 'array',
+        ];
+    }
+
+    /** Booking, Order ou GroupBooking */
+    public function payable(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function payer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'payer_id');
+    }
+
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(Payout::class);
+    }
+}

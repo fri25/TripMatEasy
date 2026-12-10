@@ -1,0 +1,39 @@
+<?php
+
+/*
+ * Règles métier de la plateforme Mission&Séjour.
+ * Le taux de commission courant est stocké dans la table settings (modifiable par
+ * l'administrateur, CDC 4.4.3) ; la valeur ci-dessous sert de défaut.
+ */
+return [
+
+    'name' => env('APP_NAME', 'Mission&Séjour'),
+
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
+
+    'currency' => 'XOF',
+
+    'commission' => [
+        'default_rate' => (float) env('PLATFORM_COMMISSION_RATE', 10),
+    ],
+
+    'otp' => [
+        'length' => 6,
+        'ttl_minutes' => 10,
+        'max_attempts' => 5,
+    ],
+
+    'payouts' => [
+        // Nouvelle tentative automatique puis alerte admin (CDC 5)
+        'max_attempts' => 5,
+        'backoff_seconds' => [60, 300, 900, 3600],
+    ],
+
+    'bookings' => [
+        // Délai laissé au partenaire pour confirmer avant relance puis annulation (CDC 10)
+        'partner_confirmation_minutes' => 60,
+        'partner_reminder_minutes' => 20,
+    ],
+
+    'admin_alert_phone' => env('ADMIN_ALERT_PHONE'),
+];

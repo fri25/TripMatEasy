@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\FulfillmentMode;
+use App\Enums\OrderStatus;
+use App\Models\Concerns\HasReference;
+use App\Models\Concerns\Payable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
+
+/**
+ * Commande de repas : livrée à l'hôtel ou à emporter.
+ * Suivi : reçue → en préparation → prête → livrée (CDC 4.1.5).
+ */
+class Order extends Model
+{
+    use HasReference, Payable;
+
+    public const REFERENCE_PREFIX = 'CMD';
+
+    protected $fillable = [
+        'user_id', 'group_booking_id', 'partner_id', 'fulfillment', 'delivery_booking_id',
+        'delivery_address', 'scheduled_for', 'subtotal', 'delivery_fee', 'total_amount', 'note', 'status',
+        'status_changed_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+            'fulfillment' => FulfillmentMode::class,
+            'scheduled_for' => 'datetime',
+            'status_changed_at' => 'datetime',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function deliveryBooking(): BelongsTo
+    {
+        return $this->belongsTo(Booking::class, 'delivery_booking_id');
+    }
+
+    public function review(): MorphOne
+    {
+        return $this->morphOne(Review::class, 'reviewable');
+    }
+
+    public function markAsPaid(): void
+    {
+        $this->update(['status' => OrderStatus::Received, 'status_changed_at' => now()]);
+    }
+
+    public function payoutShares(): array
+    {
+        return [['partner' => $this->partner, 'amount' => (int) $this->total_amount, 'source' => $this]];
+    }
+}
