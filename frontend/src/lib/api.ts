@@ -28,7 +28,8 @@ async function parse<T>(res: Response): Promise<T> {
 async function serverGet<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(`${SERVER_BASE}${path}`, { headers: { Accept: "application/json" } });
-    if (res.status === 404) return null;
+    // 404 : fiche absente ; 422 : ville inconnue (base vide ou slug périmé). Page vide, pas d'erreur.
+    if (res.status === 404 || res.status === 422) return null;
     return await parse<T>(res);
   } catch (e) {
     if (e instanceof ApiError) throw e;

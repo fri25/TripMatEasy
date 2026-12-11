@@ -1,0 +1,114 @@
+{
+  "room-1": {
+    "file": "room-1.jpg",
+    "title": "File:Bed in hotel room 2.jpg",
+    "license": "CC0",
+    "author": "Kurt Kaiser",
+    "source": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_2.jpg",
+    "description": "queen bed"
+  },
+  "room-2": {
+    "file": "room-2.jpg",
+    "title": "File:Bed in hotel room 3.jpg",
+    "license": "CC0",
+    "author": "Kurt Kaiser",
+    "source": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_3.jpg",
+    "description": "two beds"
+  },
+  "room-3": {
+    "file": "room-3.jpg",
+    "title": "File:Bed in hotel room 4.jpg",
+    "license": "CC0",
+    "author": "Kurt Kaiser",
+    "source": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_4.jpg",
+    "description": "bed"
+  },
+  "room-4": {
+    "file": "room-4.jpg",
+    "title": "File:Bed in hotel room 5.jpg",
+    "license": "CC0",
+    "author": "Kurt Kaiser",
+    "source": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_5.jpg",
+    "description": "queen bed"
+  },
+  "room-5": {
+    "file": "room-5.jpg",
+    "title": "File:Bed in hotel room 6.jpg",
+    "license": "CC0",
+    "author": "Kurt Kaiser",
+    "source": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_6.jpg",
+    "description": "queen bed"
+  },
+  "room-6": {
+    "file": "room-6.jpg",
+    "title": "File:Bed at Tianhe Hotel in Shenzhen.jpg",
+    "license": "CC0",
+    "author": "Mx. Granger",
+    "source": "https://commons.wikimedia.org/wiki/File:Bed_at_Tianhe_Hotel_in_Shenzhen.jpg",
+    "description": "A bed in a room at Tianhe Hotel in Bao'an District, Shenzhen."
+  },
+  "tanguieta": {
+    "file": "tanguieta.jpg",
+    "title": "File:Vu aérienne de la ville de TANGUIETA.jpg",
+    "license": "CC0",
+    "author": "Tchorwé",
+    "source": "https://commons.wikimedia.org/wiki/File:Vu_a%C3%A9rienne_de_la_ville_de_TANGUIETA.jpg",
+    "description": "Vu aérienne de la ville de TANGUIETA"
+  },
+  "pendjari": {
+    "file": "pendjari.jpg",
+    "title": "File:Pendjari Fluss.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Martin Wegmann",
+    "source": "https://commons.wikimedia.org/wiki/File:Pendjari_Fluss.JPG",
+    "description": "Pendjari River (Oti River) in the north of Pendjari National Park during the dry season, Benin."
+  },
+  "natitingou": {
+    "file": "natitingou.jpg",
+    "title": "File:Benin Natitingou.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Baliola",
+    "source": "https://commons.wikimedia.org/wiki/File:Benin_Natitingou.JPG",
+    "description": "Natitingou - city in northern Benin, close to the Atakora mountains - West Africa, Benin, city"
+  },
+  "tata-somba": {
+    "file": "tata-somba.jpg",
+    "title": "File:Les cases de Tata Somba à Natitingou.jpg",
+    "license": "CC0",
+    "author": "Line 1921",
+    "source": "https://commons.wikimedia.org/wiki/File:Les_cases_de_Tata_Somba_%C3%A0_Natitingou.jpg",
+    "description": "Case de Tata Somba"
+  },
+  "pehunco": {
+    "file": "pehunco.jpg",
+    "title": "File:Péhunco - Lever de soleil.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Fawaz.tairou",
+    "source": "https://commons.wikimedia.org/wiki/File:P%C3%A9hunco_-_Lever_de_soleil.jpg",
+    "description": "Lever de soleil à Péhunco"
+  },
+  "boukoumbe": {
+    "file": "boukoumbe.jpg",
+    "title": "File:Boukoumbé-Rue (1).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Ji-Elle",
+    "source": "https://commons.wikimedia.org/wiki/File:Boukoumb%C3%A9-Rue_(1).jpg",
+    "description": "Une rue de Boukoumbé (Atacora, Bénin)."
+  },
+  "cobly": {
+    "file": "cobly.jpg",
+    "title": "File:Kobli2.jpg",
+    "license": "CC BY 3.0",
+    "author": "Jacques Taberlet",
+    "source": "https://commons.wikimedia.org/wiki/File:Kobli2.jpg",
+    "description": "Kobli, Atakora, Benin"
+  },
+  "kerou": {
+    "file": "kerou.jpg",
+    "title": "File:Mur Mairie de Kerou.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Saliousoft",
+    "source": "https://commons.wikimedia.org/wiki/File:Mur_Mairie_de_Kerou.jpg",
+    "description": "Mur Mairie de Kerou"
+  }
+}

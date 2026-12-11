@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\Storage;
  * tant qu'un admin ne les a pas validés après la visite sur place (fiche terrain).
  * Les chambres et les tarifs ne sont pas saisis : ils doivent venir des établissements.
  * Les photos sont des illustrations libres de droits (Wikimedia Commons), à remplacer
- * par les vraies photos prises sur place ; crédits dans storage/app/public/illustrations.
+ * par les vraies photos prises sur place. Les fichiers et leurs crédits sont versionnés dans
+ * database/seeders/illustrations et copiés sur le disque public au lancement du seeder.
  *
  * php artisan db:seed --class=AtacoraProspectsSeeder
  */
@@ -45,6 +46,7 @@ class AtacoraProspectsSeeder extends Seeder
         );
 
         $amenities = Amenity::pluck('id', 'code');
+        $this->publishIllustrations();
         $credits = json_decode(Storage::disk('public')->get('illustrations/credits.json'), true);
         $rooms = ['room-1', 'room-2', 'room-3', 'room-4', 'room-5', 'room-6'];
 
@@ -87,6 +89,18 @@ class AtacoraProspectsSeeder extends Seeder
                         'position' => $pos,
                     ]);
                 }
+            }
+        }
+    }
+
+    /** Copie les illustrations versionnées sur le disque public (volume vide en production). */
+    private function publishIllustrations(): void
+    {
+        $disk = Storage::disk('public');
+        foreach (glob(database_path('seeders/illustrations/*')) as $file) {
+            $target = 'illustrations/'.basename($file);
+            if (! $disk->exists($target)) {
+                $disk->put($target, file_get_contents($file));
             }
         }
     }

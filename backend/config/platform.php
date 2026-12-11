@@ -36,4 +36,10 @@ return [
     ],
 
     'admin_alert_phone' => env('ADMIN_ALERT_PHONE'),
+
+    // Compte administrateur créé par ProductionSeeder (connexion par code SMS)
+    'admin' => [
+        'phone' => env('ADMIN_PHONE'),
+        'name' => env('ADMIN_NAME', 'Administrateur'),
+    ],
 ];

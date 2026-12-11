@@ -15,7 +15,6 @@ use App\Models\Booking;
 use App\Models\City;
 use App\Models\Order;
 use App\Models\Partner;
-use App\Models\Payment;
 use App\Models\Payout;
 use App\Models\Review;
 use App\Models\User;
