@@ -126,3 +126,36 @@ export interface DocumentItem {
   amount: number;
   issued_at: string;
 }
+
+/** Guide d'une ville pour un évènement (GET /cities/{slug}/guide, page /vodun-days). */
+export interface Landmark {
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface GuidePlace {
+  id: number;
+  name: string;
+  slug: string;
+  type: "hotel" | "restaurant" | "maquis";
+  category: "hebergement" | "restauration";
+  district: string | null;
+  address: string | null;
+  phone: string | null;
+  whatsapp: string | null;
+  price_from: number | null;
+  rating_avg: number;
+  located: boolean;
+  distances: { landmark_id: number; meters: number; walk_meters: number; walk_minutes: number }[];
+  nearest_walk_minutes: number | null;
+}
+
+export interface CityGuide {
+  city: { name: string; slug: string };
+  landmarks: Landmark[];
+  partners: GuidePlace[];
+  walk: { detour_factor: number; meters_per_minute: number };
+  generated_at: string;
+}

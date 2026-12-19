@@ -1,4 +1,4 @@
-import type { City, Partner } from "./types";
+import type { City, CityGuide, Partner } from "./types";
 
 /**
  * Client de l'API Laravel. Côté serveur (Server Components) : appels publics du catalogue.
@@ -50,6 +50,22 @@ export const catalog = {
   partner: (slug: string) => serverGet<Partner>(`/partners/${encodeURIComponent(slug)}`),
   cities: () => serverGet<City[]>("/cities"),
 };
+
+/**
+ * Guide d'une ville (page d'évènement). Mis en cache 5 minutes par Next.js : la page reste
+ * rapide même si l'API est très sollicitée pendant l'évènement.
+ */
+export async function cityGuide(slug: string): Promise<CityGuide | null> {
+  try {
+    const res = await fetch(`${SERVER_BASE}/cities/${encodeURIComponent(slug)}/guide`, {
+      headers: { Accept: "application/json" },
+      next: { revalidate: 300 },
+    });
+    return res.ok ? ((await res.json()) as CityGuide) : null;
+  } catch {
+    return null; // API injoignable : la page affiche un état vide
+  }
+}
 
 /** Nom d'une ville à partir de son slug (titres de page). */
 export async function cityName(slug: string): Promise<string> {

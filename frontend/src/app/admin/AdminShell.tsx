@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { DashboardIcon, SettingsIcon, StarIcon, StoreIcon, TransferIcon, WalletIcon } from "@/components/icons";
+import { DashboardIcon, PinIcon, SettingsIcon, StarIcon, StoreIcon, TransferIcon, WalletIcon } from "@/components/icons";
 
 const NAV = [
   { href: "/admin", label: "Vue d'ensemble", Icon: DashboardIcon },
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/transactions", label: "Transactions", Icon: WalletIcon },
   { href: "/admin/reversements", label: "Reversements", Icon: TransferIcon },
   { href: "/admin/avis", label: "Avis", Icon: StarIcon },
+  { href: "/admin/lieux", label: "Lieux (Vodun Days)", Icon: PinIcon },
   { href: "/admin/parametres", label: "Paramètres", Icon: SettingsIcon },
 ];
 

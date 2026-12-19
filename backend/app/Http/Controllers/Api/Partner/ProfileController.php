@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Partner;
 
+use App\Http\Controllers\Api\CityGuideController;
 use App\Models\Booking;
 use App\Models\MenuItem;
 use App\Models\Partner;
@@ -11,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Gestion de la fiche : infos, chambres, tarifs, calendrier, menus (CDC 4.3.2 et 4.3.3).
@@ -41,7 +43,11 @@ class ProfileController extends PartnerController
             'opening_hours' => ['nullable', 'array'],
             'delivers_to_hotel' => ['boolean'],
             'delivery_fee' => ['integer', 'min:0'],
+            // Position GPS : distances à pied sur les pages d'évènement (Vodun Days)
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
         ]));
+        Cache::forget(CityGuideController::cacheKey((string) $partner->city?->slug));
 
         return response()->json($partner);
     }
