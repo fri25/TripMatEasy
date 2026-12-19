@@ -35,6 +35,7 @@ class PaymentService
     public function __construct(
         private readonly PaymentGateway $gateway,
         private readonly CommissionCalculator $commission,
+        private readonly PayoutRelease $release,
     ) {}
 
     /**
@@ -162,6 +163,8 @@ class PaymentService
             $split = $this->commission->split($share['amount'], $this->commission->currentRate($partner));
             $key = sprintf('pay%d-%s%d', $payment->id, class_basename($share['source']), $share['source']->getKey());
 
+            $releaseOn = $this->release->releaseOnFor($share['source']);
+
             Payout::firstOrCreate(['idempotency_key' => $key], [
                 'payment_id' => $payment->id,
                 'partner_id' => $partner->id,
@@ -173,7 +176,10 @@ class PaymentService
                 'net_amount' => $split['net'],
                 'payout_phone' => $partner->payout_phone,
                 'payout_method' => $partner->payout_method,
-                'status' => PayoutStatus::Pending,
+                // Programmé (on_hold) jusqu'à l'arrivée, au départ ou à la livraison : PayoutRelease
+                'status' => $this->release->initialStatus($releaseOn),
+                'release_on' => $releaseOn,
+                'released_at' => $releaseOn === 'immediate' ? now() : null,
             ]);
         }
     }

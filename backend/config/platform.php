@@ -24,6 +24,14 @@ return [
     ],
 
     'payouts' => [
+        // Déclencheur du reversement pour les chambres (réglage admin payout_trigger) :
+        // immediate | after_checkin | after_checkout. Les repas : à la livraison (sauf immediate).
+        'trigger' => env('PAYOUT_TRIGGER', 'after_checkin'),
+        // Arrivée confirmée automatiquement X heures après le début du jour d'arrivée (heure du
+        // Bénin) sans litige ; même délai après le jour de départ pour after_checkout.
+        // 36 h = le lendemain de l'arrivée à midi. Réglage admin payout_delay_hours.
+        'delay_hours' => (int) env('PAYOUT_DELAY_HOURS', 36),
+        'timezone' => 'Africa/Porto-Novo',
         // Nouvelle tentative automatique puis alerte admin (CDC 5)
         'max_attempts' => 5,
         'backoff_seconds' => [60, 300, 900, 3600],

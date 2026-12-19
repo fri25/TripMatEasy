@@ -16,13 +16,14 @@ class Payout extends Model
     protected $fillable = [
         'payment_id', 'partner_id', 'source_type', 'source_id', 'gross_amount', 'commission_rate',
         'commission_amount', 'net_amount', 'payout_phone', 'payout_method', 'idempotency_key',
-        'provider_payout_id', 'status', 'attempts', 'last_error', 'sent_at',
+        'provider_payout_id', 'status', 'attempts', 'last_error', 'sent_at', 'release_on', 'released_at', 'cancel_reason',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => PayoutStatus::class,
+            'released_at' => 'datetime',
             'payout_method' => PaymentMethod::class,
             'commission_rate' => 'decimal:2',
             'sent_at' => 'datetime',

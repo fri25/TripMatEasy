@@ -5,7 +5,7 @@ import { Button, Empty, Loading, PageTitle, Pager, Panel, StatusBadge, Table, Ta
 import { apiFetch } from "@/lib/api";
 import { errorMessage, useResource, when, type Paginated } from "@/lib/dashboard";
 import { money } from "@/lib/format";
-import { PAYMENT_METHOD, PAYOUT_STATUS } from "@/lib/labels";
+import { PAYMENT_METHOD, PAYOUT_RELEASE, PAYOUT_STATUS } from "@/lib/labels";
 import { useQueryStatus } from "../useQueryStatus";
 
 interface AdminPayout {
@@ -18,13 +18,17 @@ interface AdminPayout {
   payout_phone: string;
   payout_method: string;
   status: string;
+  release_on: string | null;
+  cancel_reason: string | null;
+  source_type: string | null;
+  source: { id: number; reference: string; disputed_at?: string | null; dispute_reason?: string | null; checked_in_at?: string | null } | null;
   attempts: number;
   last_error: string | null;
   sent_at: string | null;
   created_at: string;
 }
 
-type Filter = "" | "failed" | "pending" | "sent";
+type Filter = "" | "failed" | "on_hold" | "pending" | "sent";
 
 /** Reversements de 90 % aux partenaires ; relance manuelle des échecs (CDC 5). */
 export default function PayoutsPage() {
@@ -44,10 +48,25 @@ export default function PayoutsPage() {
     }
   }
 
+  /** Litige sur la réservation à l'origine du reversement (le client a signalé un problème). */
+  async function dispute(p: AdminPayout, action: "hold" | "pay_partner" | "refund_client") {
+    const question = { hold: "Motif du litige (bloque le versement) :", pay_partner: "Pourquoi payer le partenaire ?", refund_client: "Pourquoi rembourser le client ? (le versement est annulé)" }[action];
+    const reason = window.prompt(question);
+    if (!reason || !p.source) return;
+    setMessage(null);
+    try {
+      await apiFetch(`/admin/bookings/${p.source.id}/dispute`, { method: "PUT", json: { action, reason } });
+      setMessage(`Réservation ${p.source.reference} mise à jour.`);
+      reload();
+    } catch (err) {
+      setMessage(errorMessage(err));
+    }
+  }
+
   return (
     <>
       <PageTitle title="Reversements" subtitle="Après les tentatives automatiques, un échec attend une vérification du numéro puis une relance." />
-      <Tabs value={status} onChange={(v) => (setStatus(v), setPage(1))} options={[["", "Tous"], ["failed", "Échecs"], ["pending", "En attente"], ["sent", "Versés"]]} />
+      <Tabs value={status} onChange={(v) => (setStatus(v), setPage(1))} options={[["", "Tous"], ["failed", "Échecs"], ["on_hold", "Programmés"], ["pending", "En attente"], ["sent", "Versés"]]} />
       {message && <p role="status" className="mb-3 text-sm font-medium text-forest">{message}</p>}
       <Panel>
         {!data ? <Loading /> : data.data.length === 0 ? <Empty>Aucun reversement dans cette liste.</Empty> : (
@@ -64,8 +83,23 @@ export default function PayoutsPage() {
                   <td>
                     <StatusBadge status={p.status} map={PAYOUT_STATUS} />
                     {p.last_error && <span className="block max-w-56 pt-1 text-xs text-clay-dark">{p.last_error} ({p.attempts} essai{p.attempts > 1 ? "s" : ""})</span>}
+                    {p.status === "on_hold" && p.release_on && <span className="block pt-1 text-xs text-muted">Versé {PAYOUT_RELEASE[p.release_on]}</span>}
+                    {p.source?.disputed_at && <span className="block max-w-56 pt-1 text-xs font-semibold text-clay-dark">Litige : {p.source.dispute_reason}</span>}
+                    {p.cancel_reason && <span className="block max-w-56 pt-1 text-xs text-muted">{p.cancel_reason}</span>}
                   </td>
-                  <td className="text-right">{p.status === "failed" && <Button size="sm" onClick={() => retry(p)}>Relancer</Button>}</td>
+                  <td className="text-right">
+                    <span className="flex flex-col items-end gap-1">
+                      {p.status === "failed" && <Button size="sm" onClick={() => retry(p)}>Relancer</Button>}
+                      {p.status === "on_hold" && p.release_on !== "delivered" && p.source && (p.source.disputed_at ? (
+                        <>
+                          <Button size="sm" onClick={() => dispute(p, "pay_partner")}>Payer le partenaire</Button>
+                          <Button size="sm" variant="secondary" onClick={() => dispute(p, "refund_client")}>Rembourser le client</Button>
+                        </>
+                      ) : (
+                        <Button size="sm" variant="secondary" onClick={() => dispute(p, "hold")}>Bloquer (litige)</Button>
+                      ))}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </Table>

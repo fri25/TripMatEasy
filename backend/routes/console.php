@@ -48,3 +48,6 @@ Schedule::call(function (NotificationService $notifications) {
 
 // Paiements dont le webhook n'est jamais arrivé : relus chez l'agrégateur (filet de sécurité).
 Schedule::command('payments:reconcile')->name('reconcile-payments')->everyFiveMinutes()->withoutOverlapping();
+
+// Reversements programmés : arrivée automatique sans litige, puis libération (PayoutRelease).
+Schedule::command('payouts:release')->name('release-payouts')->everyFifteenMinutes()->withoutOverlapping();

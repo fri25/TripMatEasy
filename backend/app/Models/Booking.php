@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Models\Concerns\HasReference;
 use App\Models\Concerns\Payable;
 use App\Services\Booking\AvailabilityService;
+use App\Services\Payments\PayoutRelease;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +26,7 @@ class Booking extends Model
         'user_id', 'group_booking_id', 'partner_id', 'room_type_id', 'check_in', 'check_out',
         'nights', 'rooms', 'unit_price', 'total_amount', 'guest_name', 'guest_phone', 'status', 'expires_at',
         'confirmed_at', 'cancelled_at', 'cancellation_reason',
+        'checked_in_at', 'checked_in_by', 'disputed_at', 'dispute_reason', 'dispute_resolution',
     ];
 
     protected function casts(): array
@@ -35,8 +37,23 @@ class Booking extends Model
             'check_out' => 'date',
             'confirmed_at' => 'datetime',
             'expires_at' => 'datetime',
+            'checked_in_at' => 'datetime',
+            'disputed_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
+    }
+
+    /** Statuts qui annulent les reversements encore programmés (avant l'arrivée ou le départ). */
+    public const CANCELS_PAYOUT = [BookingStatus::Cancelled, BookingStatus::Refunded, BookingStatus::ToRefund];
+
+    protected static function booted(): void
+    {
+        // Couvre tous les chemins (admin, litige, paiement tardif…) qui passent par le modèle.
+        static::updated(function (Booking $booking) {
+            if ($booking->wasChanged('status') && in_array($booking->status, self::CANCELS_PAYOUT, true)) {
+                app(PayoutRelease::class)->cancelFor($booking, "Réservation {$booking->reference} : {$booking->status->label()}");
+            }
+        });
     }
 
     public function user(): BelongsTo

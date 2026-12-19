@@ -84,6 +84,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('bookings', [ActivityController::class, 'bookings']);
             Route::post('bookings/{booking}/confirm', [ActivityController::class, 'confirmBooking']);
+            Route::post('bookings/{booking}/check-in', [ActivityController::class, 'checkIn']);
             Route::get('orders', [ActivityController::class, 'orders']);
             Route::put('orders/{order}/status', [ActivityController::class, 'updateOrderStatus']);
             Route::get('payouts', [ActivityController::class, 'payouts']);
@@ -99,6 +100,7 @@ Route::prefix('v1')->group(function () {
             Route::get('payments', [AdminController::class, 'payments']);
             Route::get('payouts', [AdminController::class, 'payouts']);
             Route::post('payouts/{payout}/retry', [AdminController::class, 'retryPayout']);
+            Route::put('bookings/{booking}/dispute', [AdminController::class, 'dispute']);
             Route::get('cities', [AdminController::class, 'cities']);
             Route::get('settings', [AdminController::class, 'settings']);
             Route::put('settings', [AdminController::class, 'updateSettings']);

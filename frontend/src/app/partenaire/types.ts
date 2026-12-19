@@ -10,6 +10,7 @@ export interface PartnerBooking {
   guest_phone: string | null;
   status: string;
   group_booking_id: number | null;
+  checked_in_at: string | null;
   room_type: { id: number; name: string };
   created_at: string;
 }
@@ -33,6 +34,7 @@ export interface PartnerPayout {
   commission_rate: string;
   net_amount: number;
   status: string;
+  release_on: string | null;
   payout_phone: string;
   sent_at: string | null;
   created_at: string;

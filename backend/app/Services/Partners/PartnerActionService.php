@@ -9,6 +9,7 @@ use App\Models\GroupBooking;
 use App\Models\Order;
 use App\Models\Partner;
 use App\Services\Notifications\NotificationService;
+use App\Services\Payments\PayoutRelease;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,6 +42,38 @@ class PartnerActionService
 
         if ($done) {
             $this->notifications->bookingConfirmed($booking->refresh());
+        }
+
+        return $done;
+    }
+
+    /**
+     * Le client est arrivé : déclenche le reversement si le réglage est « après l'arrivée ».
+     * Possible à partir du jour d'arrivée (heure du Bénin), une seule fois. Une réservation
+     * payée mais pas encore confirmée l'est du même coup.
+     *
+     * @return bool false si l'arrivée ne peut pas (ou plus) être enregistrée
+     */
+    public function checkIn(Booking $booking): bool
+    {
+        $done = DB::transaction(function () use ($booking) {
+            $fresh = Booking::lockForUpdate()->find($booking->id);
+            $today = now(config('platform.payouts.timezone'))->toDateString();
+            if (! $fresh || $fresh->checked_in_at
+                || ! in_array($fresh->status, [BookingStatus::Paid, BookingStatus::Confirmed], true)
+                || $fresh->check_in->toDateString() > $today) {
+                return false;
+            }
+            $fresh->update([
+                'checked_in_at' => now(), 'checked_in_by' => 'partner',
+                'status' => BookingStatus::Confirmed, 'confirmed_at' => $fresh->confirmed_at ?? now(),
+            ]);
+
+            return true;
+        });
+
+        if ($done) {
+            app(PayoutRelease::class)->releaseIfDue($booking);
         }
 
         return $done;

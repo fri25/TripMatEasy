@@ -6,6 +6,7 @@ use App\Enums\FulfillmentMode;
 use App\Enums\OrderStatus;
 use App\Models\Concerns\HasReference;
 use App\Models\Concerns\Payable;
+use App\Services\Payments\PayoutRelease;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -35,6 +36,22 @@ class Order extends Model
             'scheduled_for' => 'datetime',
             'status_changed_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::updated(function (Order $order) {
+            if (! $order->wasChanged('status')) {
+                return;
+            }
+            $release = app(PayoutRelease::class);
+            match ($order->status) {
+                // Repas livré ou servi : la part du partenaire part
+                OrderStatus::Delivered => $release->releaseIfDue($order),
+                OrderStatus::Cancelled, OrderStatus::Refunded => $release->cancelFor($order, "Commande {$order->reference} : {$order->status->value}"),
+                default => null,
+            };
+        });
     }
 
     public function user(): BelongsTo

@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { Empty, Loading, PageTitle, Pager, Panel, StatTile, StatusBadge, Table } from "@/components/dashboard/ui";
 import { useResource, when } from "@/lib/dashboard";
 import { money } from "@/lib/format";
-import { PAYOUT_STATUS } from "@/lib/labels";
+import { PAYOUT_RELEASE, PAYOUT_STATUS } from "@/lib/labels";
 import { usePartner } from "../PartnerContext";
 import type { PayoutsResponse } from "../types";
 
@@ -36,6 +36,7 @@ export default function PartnerPayoutsPage() {
                   <td>
                     <StatusBadge status={p.status} map={PAYOUT_STATUS} />
                     {p.status === "failed" && <span className="block pt-1 text-xs text-muted">L&apos;équipe a été alertée.</span>}
+                    {p.status === "on_hold" && p.release_on && <span className="block pt-1 text-xs text-muted">Versé {PAYOUT_RELEASE[p.release_on]}.</span>}
                   </td>
                 </tr>
               ))}
