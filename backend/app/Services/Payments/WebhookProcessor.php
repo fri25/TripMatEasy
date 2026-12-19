@@ -7,6 +7,7 @@ use App\Models\WebhookEvent;
 use App\Services\Payments\Contracts\PaymentGateway;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -42,14 +43,16 @@ class WebhookProcessor
         $payload = $this->gateway->parseWebhook($request);
 
         try {
-            $event = WebhookEvent::create([
+            // Transaction (point de sauvegarde si imbriquée) : sur PostgreSQL, un doublon
+            // n'interrompt ainsi pas une éventuelle transaction englobante.
+            $event = DB::transaction(fn () => WebhookEvent::create([
                 'provider' => $this->gateway->name(),
                 'event_id' => $payload->eventId,
                 'transaction_id' => $payload->transactionId,
                 'type' => $payload->type,
                 'payload' => $payload->raw,
                 'signature_valid' => true,
-            ]);
+            ]));
         } catch (UniqueConstraintViolationException) {
             $event = WebhookEvent::where('provider', $this->gateway->name())->where('event_id', $payload->eventId)->first();
             if ($event && ! $event->processed_at) {

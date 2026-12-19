@@ -137,7 +137,18 @@ Chaque déploiement sauvegarde la base **avant** les migrations, puis une fois p
 ## Tests
 
 ```bash
-cd backend && php artisan test              # parcours paiement, idempotence, rôles, OTP
+cd backend && php artisan test              # parcours paiement, idempotence, rôles, OTP (SQLite)
+```
+
+Avant chaque mise en production, relancer aussi la suite sur **PostgreSQL**, comme en production :
+SQLite ignore les verrous de ligne et accepte des requêtes que PostgreSQL refuse. Les tests de
+course sur la dernière chambre (`--group=postgres`) ne tournent que là.
+
+```bash
+docker run -d --name tme-pg-test -p 55432:5432 -e POSTGRES_PASSWORD=test postgres:17-alpine
+cd backend && DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=55432 DB_DATABASE=postgres \
+  DB_USERNAME=postgres DB_PASSWORD=test php -d extension=pdo_pgsql vendor/bin/phpunit
+docker rm -f tme-pg-test
 cd frontend && npx tsc --noEmit && npx eslint src && npm run build
 ```
 
