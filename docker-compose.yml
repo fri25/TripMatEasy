@@ -4,7 +4,10 @@
 #   cp backend/.env.example backend/.env
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build  (local)
 #   docker compose exec api php artisan key:generate
-#   docker compose exec api php artisan migrate --seed
+#   docker compose exec api php artisan migrate --seed   (local seulement : données de démo)
+#
+# Production : le service « migrate » ne lance que les migrations. Import manuel des
+# données réelles : php artisan tripmateasy:import-data [fichier.csv] --dry-run
 
 x-api: &api
   build: ./backend
@@ -66,11 +69,12 @@ services:
       - traefik.http.routers.tripmateasy-api.priority=100
       - traefik.http.services.tripmateasy-api.loadbalancer.server.port=8000
 
-  # Migrations puis données réelles à chaque déploiement (service ponctuel).
-  # ProductionSeeder est rejouable : pas de doublon, fiches modifiées et suspendues intactes.
+  # Migrations à chaque déploiement (service ponctuel), et RIEN d'autre :
+  # ni db:seed, ni migrate:fresh, ni truncate. Les données réelles s'importent à la main :
+  #   docker compose exec api php artisan tripmateasy:import-data --dry-run
   migrate:
     <<: *api
-    command: sh -c "php artisan migrate --force && php artisan db:seed --class=ProductionSeeder --force"
+    command: php artisan migrate --force
     restart: "no"
 
   # Reversements aux partenaires (file prioritaire), notifications, reçus PDF
