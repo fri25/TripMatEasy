@@ -11,18 +11,24 @@ use Illuminate\Support\Facades\Schedule;
 | Tâches planifiées (conteneur « scheduler » : php artisan schedule:work).
 */
 
-// Libère les chambres des réservations jamais payées (le paiement Mobile Money expire).
+// Libère les chambres des réservations non payées dans le délai (expires_at, 10 min par défaut).
+// Le calcul des disponibilités ignore déjà une réservation expirée : cette tâche met l'état
+// à jour. Un paiement qui arrive ensuite est accepté si la chambre est encore libre, sinon
+// la réservation passe « à rembourser » (Booking::markAsPaid).
 Schedule::call(function () {
     Booking::where('status', BookingStatus::PendingPayment)
         ->whereNull('group_booking_id')
-        ->where('created_at', '<', now()->subMinutes(30))
-        ->update(['status' => BookingStatus::Cancelled, 'cancelled_at' => now(), 'cancellation_reason' => 'Paiement non reçu']);
+        ->where('expires_at', '<', now())
+        ->update(['status' => BookingStatus::Cancelled, 'cancelled_at' => now(), 'cancellation_reason' => Booking::EXPIRY_REASON]);
+})->name('expire-unpaid-bookings')->everyMinute()->withoutOverlapping();
 
+// Commandes de repas non payées : annulées après 30 min.
+Schedule::call(function () {
     Order::where('status', OrderStatus::PendingPayment)
         ->whereNull('group_booking_id')
         ->where('created_at', '<', now()->subMinutes(30))
         ->update(['status' => OrderStatus::Cancelled, 'status_changed_at' => now()]);
-})->name('expire-unpaid')->everyFiveMinutes()->withoutOverlapping();
+})->name('expire-unpaid-orders')->everyFiveMinutes()->withoutOverlapping();
 
 // Partenaire qui ne confirme pas : relance automatique puis alerte admin (CDC 10).
 // L'annulation + remboursement automatiques attendent les règles d'annulation (CDC 5).

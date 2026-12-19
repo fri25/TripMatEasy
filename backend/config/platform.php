@@ -30,6 +30,11 @@ return [
     ],
 
     'bookings' => [
+        // Chambre bloquée pendant le paiement (minutes). Modifiable par l'admin (réglage
+        // booking_hold_minutes) ; au-delà, la réservation expire et la chambre est libérée.
+        'payment_hold_minutes' => (int) env('BOOKING_PAYMENT_HOLD_MINUTES', 10),
+        // Essais de paiement par réservation (chaque essai prolonge le blocage)
+        'max_payment_attempts' => 3,
         // Délai laissé au partenaire pour confirmer avant relance puis annulation (CDC 10)
         'partner_confirmation_minutes' => 60,
         'partner_reminder_minutes' => 20,

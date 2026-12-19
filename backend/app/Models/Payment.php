@@ -19,6 +19,7 @@ class Payment extends Model
     protected $fillable = [
         'payer_id', 'amount', 'currency', 'method', 'payer_phone', 'provider',
         'provider_transaction_id', 'provider_fee', 'status', 'paid_at', 'provider_payload',
+        'refund_reason', 'refund_required_at', 'refunded_at',
     ];
 
     protected function casts(): array
@@ -27,6 +28,8 @@ class Payment extends Model
             'method' => PaymentMethod::class,
             'status' => PaymentStatus::class,
             'paid_at' => 'datetime',
+            'refund_required_at' => 'datetime',
+            'refunded_at' => 'datetime',
             'provider_payload' => 'array',
         ];
     }

@@ -2,7 +2,6 @@
 
 namespace App\Services\Booking;
 
-use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\RoomType;
 use Carbon\CarbonImmutable;
@@ -10,13 +9,14 @@ use Carbon\CarbonPeriod;
 
 /**
  * Disponibilité d'un type de chambre sur une période : stock (quantité ou surcharge du
- * calendrier partenaire) moins les réservations qui bloquent une chambre.
+ * calendrier partenaire) moins les réservations qui bloquent une chambre (Booking::holdingRooms :
+ * payées, confirmées, ou en attente de paiement dont le délai n'est pas dépassé).
+ *
+ * Pour réserver, appeler sous verrou du type de chambre (RoomType::lockForUpdate) dans une
+ * transaction : deux clients ne peuvent alors pas prendre la dernière chambre en même temps.
  */
 class AvailabilityService
 {
-    /** Statuts qui occupent une chambre (les réservations non payées expirent). */
-    public const BLOCKING = [BookingStatus::Paid, BookingStatus::Confirmed, BookingStatus::PendingPayment];
-
     public function availableRooms(RoomType $roomType, CarbonImmutable $checkIn, CarbonImmutable $checkOut): int
     {
         $overrides = $roomType->availabilities()
@@ -25,7 +25,7 @@ class AvailabilityService
             ->mapWithKeys(fn ($v, $d) => [substr((string) $d, 0, 10) => $v]);
 
         $bookings = Booking::where('room_type_id', $roomType->id)
-            ->whereIn('status', self::BLOCKING)
+            ->holdingRooms()
             ->where('check_in', '<', $checkOut->toDateString())
             ->where('check_out', '>', $checkIn->toDateString())
             ->get(['check_in', 'check_out', 'rooms']);

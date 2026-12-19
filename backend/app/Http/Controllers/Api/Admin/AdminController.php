@@ -175,13 +175,22 @@ class AdminController extends Controller
 
     public function settings(): JsonResponse
     {
-        return response()->json(['commission_rate' => (float) Setting::get('commission_rate', config('platform.commission.default_rate'))]);
+        return response()->json([
+            'commission_rate' => (float) Setting::get('commission_rate', config('platform.commission.default_rate')),
+            'booking_hold_minutes' => Booking::holdMinutes(),
+        ]);
     }
 
     public function updateSettings(Request $request): JsonResponse
     {
-        $data = $request->validate(['commission_rate' => ['required', 'numeric', 'between:0,50']]);
-        Setting::put('commission_rate', $data['commission_rate']);
+        $data = $request->validate([
+            'commission_rate' => ['required_without:booking_hold_minutes', 'numeric', 'between:0,50'],
+            // Durée du blocage de la chambre pendant le paiement
+            'booking_hold_minutes' => ['required_without:commission_rate', 'integer', 'between:5,60'],
+        ]);
+        foreach ($data as $key => $value) {
+            Setting::put($key, $value);
+        }
 
         return $this->settings();
     }

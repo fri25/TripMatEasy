@@ -33,6 +33,8 @@ class BookingController extends Controller
         $rooms = $data['rooms'] ?? 1;
         [$in, $out] = [CarbonImmutable::parse($data['check_in']), CarbonImmutable::parse($data['check_out'])];
 
+        // Verrou sur le type de chambre : les réservations simultanées passent une par une,
+        // la dernière chambre ne peut donc être prise qu'une fois.
         $booking = DB::transaction(function () use ($data, $rooms, $in, $out, $availability, $request) {
             $roomType = RoomType::with('partner')->lockForUpdate()->findOrFail($data['room_type_id']);
             if ($availability->availableRooms($roomType, $in, $out) < $rooms) {
@@ -54,6 +56,7 @@ class BookingController extends Controller
                 'guest_name' => $request->user()->name,
                 'guest_phone' => $request->user()->phone,
                 'status' => BookingStatus::PendingPayment,
+                'expires_at' => now()->addMinutes(Booking::holdMinutes()),
             ]);
         });
 

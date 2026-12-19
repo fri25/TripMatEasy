@@ -11,6 +11,7 @@ export const BOOKING_STATUS: StatusMap = {
   completed: ["Séjour terminé", "info"],
   cancelled: ["Annulée", "critical"],
   refunded: ["Remboursée", "neutral"],
+  to_refund: ["À rembourser", "critical"],
 };
 
 export const ORDER_STATUS: StatusMap = {

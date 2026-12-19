@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Agent;
 
+use App\Enums\BookingStatus;
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
@@ -11,6 +12,7 @@ use App\Models\Payment;
 use App\Services\Payments\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -34,10 +36,34 @@ class PaymentController extends Controller
             'group_booking' => GroupBooking::where('structure_id', $user->structure_id)->findOrFail($data['payable_id']),
         };
         abort_if($payable->payments()->where('status', 'approved')->exists(), 409, 'Déjà payé.');
+        if ($payable instanceof Booking) {
+            $this->holdRoomDuringPayment($payable);
+        }
 
         $payment = $payments->initiate($payable, PaymentMethod::from($data['method']), $data['phone'], $user);
 
         return response()->json($payment, 201);
+    }
+
+    /**
+     * Une réservation ne se paie que pendant son délai de blocage. Chaque essai de paiement
+     * prolonge le blocage (le temps de valider sur le téléphone), dans la limite de quelques
+     * essais pour qu'une chambre ne reste pas bloquée indéfiniment.
+     */
+    private function holdRoomDuringPayment(Booking $booking): void
+    {
+        DB::transaction(function () use ($booking) {
+            $booking = Booking::lockForUpdate()->findOrFail($booking->id);
+
+            abort_if($booking->status !== BookingStatus::PendingPayment || $booking->isHoldExpired(), 409,
+                'Le délai de paiement de cette réservation est dépassé : la chambre a été libérée. Refaites la réservation.');
+            abort_if($booking->payments()->count() >= config('platform.bookings.max_payment_attempts'), 429,
+                'Trop d\'essais de paiement pour cette réservation. Refaites la réservation.');
+
+            if ($booking->group_booking_id === null) {
+                $booking->update(['expires_at' => max($booking->expires_at, now()->addMinutes(Booking::holdMinutes()))]);
+            }
+        });
     }
 
     /** Interrogé par la PWA en attendant la confirmation sur le téléphone. */

@@ -75,7 +75,7 @@ export interface City {
   slug: string;
 }
 
-export type BookingStatus = "pending_payment" | "paid" | "confirmed" | "cancelled" | "completed" | "refunded";
+export type BookingStatus = "pending_payment" | "paid" | "confirmed" | "cancelled" | "completed" | "refunded" | "to_refund";
 export type OrderStatus = "pending_payment" | "received" | "preparing" | "ready" | "delivered" | "cancelled" | "refunded";
 
 export interface Booking {

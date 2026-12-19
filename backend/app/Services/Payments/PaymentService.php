@@ -115,11 +115,22 @@ class PaymentService
             }
 
             $payable = $payment->payable;
-            $payable->markAsPaid();
+            if ($refundReason = $payable->markAsPaid($payment)) {
+                // Argent reçu mais objet impossible à honorer : aucun reversement, à rembourser
+                $payment->update(['refund_reason' => $refundReason, 'refund_required_at' => now()]);
+
+                return $payment;
+            }
             $this->createPayouts($payment, $payable->payoutShares());
 
             return $payment;
         });
+
+        if ($payment?->refund_required_at) {
+            $this->refundRequired($payment);
+
+            return null;
+        }
 
         if ($payment) {
             foreach ($payment->payouts()->where('status', PayoutStatus::Pending)->get() as $payout) {
@@ -129,6 +140,16 @@ class PaymentService
         }
 
         return $payment;
+    }
+
+    private function refundRequired(Payment $payment): void
+    {
+        $notifications = app(NotificationService::class);
+        $notifications->alertAdmin(
+            "À REMBOURSER : {$payment->amount} {$payment->currency} payés par {$payment->payer_phone} "
+            ."(paiement {$payment->reference}, transaction {$payment->provider_transaction_id}). {$payment->refund_reason}"
+        );
+        $notifications->paymentToRefund($payment);
     }
 
     /**

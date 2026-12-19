@@ -111,6 +111,21 @@ class NotificationService
 
     // --- Partenaires : chaque nouvelle réservation / commande arrive sur WhatsApp ----
 
+    /** Paiement reçu mais impossible à honorer (réservation expirée sans chambre libre, doublon). */
+    public function paymentToRefund(Payment $payment): void
+    {
+        if ($payment->payer_phone) {
+            $this->send($payment->payer_phone, Message::make(
+                'payment_refund',
+                "Mission&Séjour : votre paiement de {$payment->amount} FCFA ({$payment->reference}) est bien reçu, "
+                .'mais il n\'a pas pu être pris en compte (délai de paiement dépassé sans chambre libre, ou paiement en double). '
+                .'Vous serez remboursé : notre équipe vous contacte.',
+                $payment,
+                params: [(string) $payment->amount, $payment->reference],
+            ));
+        }
+    }
+
     public function partnerNewBooking(Booking $b): void
     {
         $b->loadMissing('partner', 'roomType');

@@ -62,9 +62,15 @@ class Order extends Model
         return $this->morphOne(Review::class, 'reviewable');
     }
 
-    public function markAsPaid(): void
+    public function markAsPaid(Payment $payment): ?string
     {
-        $this->update(['status' => OrderStatus::Received, 'status_changed_at' => now()]);
+        $order = static::lockForUpdate()->findOrFail($this->id);
+        if ($order->status !== OrderStatus::PendingPayment) {
+            return "Commande {$order->reference} déjà « {$order->status->value} » (annulée faute de paiement à temps, ou paiement en double).";
+        }
+        $order->update(['status' => OrderStatus::Received, 'status_changed_at' => now()]);
+
+        return null;
     }
 
     public function payoutShares(): array

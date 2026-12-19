@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Api\Partner;
 
-use App\Models\Partner;
+use App\Models\Booking;
 use App\Models\MenuItem;
+use App\Models\Partner;
 use App\Models\RoomAvailability;
 use App\Models\RoomType;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -65,19 +68,19 @@ class ProfileController extends PartnerController
     public function availability(Request $request, RoomType $roomType): JsonResponse
     {
         abort_unless($roomType->partner_id === $this->partner($request)->id, 404);
-        $from = \Carbon\CarbonImmutable::parse($request->query('from', today()->toDateString()));
-        $to = \Carbon\CarbonImmutable::parse($request->query('to', $from->addDays(13)->toDateString()));
+        $from = CarbonImmutable::parse($request->query('from', today()->toDateString()));
+        $to = CarbonImmutable::parse($request->query('to', $from->addDays(13)->toDateString()));
         abort_if($to->lt($from) || $from->diffInDays($to) > 92, 422, 'Période invalide (92 jours maximum).');
 
         $overrides = $roomType->availabilities()->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->get()->keyBy(fn ($a) => $a->date->toDateString());
-        $bookings = \App\Models\Booking::where('room_type_id', $roomType->id)
-            ->whereIn('status', \App\Services\Booking\AvailabilityService::BLOCKING)
+        $bookings = Booking::where('room_type_id', $roomType->id)
+            ->holdingRooms()
             ->where('check_in', '<=', $to->toDateString())->where('check_out', '>', $from->toDateString())
             ->get(['check_in', 'check_out', 'rooms']);
 
         $days = [];
-        foreach (\Carbon\CarbonPeriod::create($from, $to) as $day) {
+        foreach (CarbonPeriod::create($from, $to) as $day) {
             $d = $day->toDateString();
             $override = $overrides->get($d);
             $days[] = [

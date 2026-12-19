@@ -9,7 +9,7 @@ import type { Booking, Order } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useSession";
 
 const BOOKING_LABEL: Record<Booking["status"], string> = {
-  pending_payment: "À payer", paid: "Payée", confirmed: "Confirmée", cancelled: "Annulée", completed: "Terminée", refunded: "Remboursée",
+  pending_payment: "À payer", paid: "Payée", confirmed: "Confirmée", cancelled: "Annulée", completed: "Terminée", refunded: "Remboursée", to_refund: "Remboursement en cours",
 };
 const ORDER_LABEL: Record<Order["status"], string> = {
   pending_payment: "À payer", received: "Reçue", preparing: "En préparation", ready: "Prête", delivered: "Livrée", cancelled: "Annulée", refunded: "Remboursée",

@@ -6,11 +6,48 @@ import { apiFetch } from "@/lib/api";
 import { errorMessage, useResource } from "@/lib/dashboard";
 import { money } from "@/lib/format";
 
-/** Paramétrage du taux de commission (CDC 4.4.3). */
+type Settings = { commission_rate: number; booking_hold_minutes: number };
+
+/** Taux de commission (CDC 4.4.3) et délai de paiement d'une réservation. */
 export default function SettingsPage() {
-  const { data, reload } = useResource(useCallback(() => apiFetch<{ commission_rate: number }>("/admin/settings"), []));
+  const { data, reload } = useResource(useCallback(() => apiFetch<Settings>("/admin/settings"), []));
   if (!data) return <Loading />;
-  return <SettingsForm key={data.commission_rate} initial={data.commission_rate} onSaved={reload} />;
+  return (
+    <>
+      <SettingsForm key={data.commission_rate} initial={data.commission_rate} onSaved={reload} />
+      <HoldForm key={`hold-${data.booking_hold_minutes}`} initial={data.booking_hold_minutes} onSaved={reload} />
+    </>
+  );
+}
+
+/** Durée pendant laquelle la chambre est bloquée en attendant le paiement Mobile Money. */
+function HoldForm({ initial, onSaved }: { initial: number; onSaved: () => void }) {
+  const [minutes, setMinutes] = useState(String(initial));
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await apiFetch("/admin/settings", { method: "PUT", json: { booking_hold_minutes: Number(minutes) } });
+      setMessage("Délai enregistré. Il s'applique aux prochaines réservations.");
+      onSaved();
+    } catch (err) {
+      setMessage(errorMessage(err));
+    }
+  }
+
+  return (
+    <Panel title="Délai de paiement d'une réservation" className="mt-4 max-w-2xl">
+      <form onSubmit={save} className="flex flex-col gap-4 p-4 lg:p-5">
+        <Field label="Chambre bloquée pendant (minutes)" hint="Passé ce délai sans paiement, la réservation expire et la chambre est libérée. Un paiement reçu en retard est accepté si la chambre est encore libre, sinon il est à rembourser.">
+          <input type="number" min={5} max={60} step={1} required className={`${inputCls} max-w-40`} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+        </Field>
+        {message && <p role="status" className="text-sm font-medium text-forest">{message}</p>}
+        <Button type="submit" className="self-start">Enregistrer</Button>
+      </form>
+    </Panel>
+  );
 }
 
 function SettingsForm({ initial, onSaved }: { initial: number; onSaved: () => void }) {
