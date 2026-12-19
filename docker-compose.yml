@@ -113,10 +113,10 @@ services:
     command: ["once", "avant-deploiement"]
     restart: "no"
 
-  # Reversements aux partenaires (file prioritaire), notifications, reçus PDF
+  # Webhooks de paiement (file prioritaire), reversements, notifications, reçus PDF
   worker:
     <<: *api
-    command: php artisan queue:work redis --queue=payouts,default --tries=5 --max-time=3600
+    command: php artisan queue:work redis --queue=webhooks,payouts,default --tries=5 --max-time=3600
 
   # Expiration des réservations non payées, relances des partenaires
   scheduler:

@@ -99,7 +99,7 @@ cd backend
 composer install
 php artisan migrate:fresh --seed
 php artisan serve                 # http://localhost:8000
-php artisan queue:work            # autre terminal : reversements, reçus, notifications
+php artisan queue:work --queue=webhooks,payouts,default   # autre terminal : paiements, reversements, reçus
 
 # PWA
 cd frontend

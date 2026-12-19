@@ -39,3 +39,6 @@ Schedule::call(function (NotificationService $notifications) {
         ->whereBetween('updated_at', [now()->subMinutes($deadline + 5), now()->subMinutes($deadline)])
         ->each(fn (Booking $b) => $notifications->alertAdmin("Réservation {$b->reference} non confirmée par le partenaire après {$deadline} min."));
 })->name('partner-confirmation-reminders')->everyFiveMinutes()->withoutOverlapping();
+
+// Paiements dont le webhook n'est jamais arrivé : relus chez l'agrégateur (filet de sécurité).
+Schedule::command('payments:reconcile')->name('reconcile-payments')->everyFiveMinutes()->withoutOverlapping();

@@ -13,6 +13,7 @@ use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Payout;
 use App\Services\Notifications\Channels\MessageChannel;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Throwable;
 
@@ -190,6 +191,9 @@ class NotificationService
 
     public function alertAdmin(string $message): void
     {
+        // Toujours journalisée, même si aucun numéro d'alerte n'est configuré
+        Log::critical("[ALERTE ADMIN] {$message}");
+
         if ($phone = config('platform.admin_alert_phone')) {
             $this->send($phone, Message::make('admin_alert', "[ALERTE] {$message}", params: [$message]));
         }

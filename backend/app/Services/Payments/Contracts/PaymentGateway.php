@@ -2,8 +2,10 @@
 
 namespace App\Services\Payments\Contracts;
 
+use App\Exceptions\PaymentGatewayException;
 use App\Models\Payment;
 use App\Models\Payout;
+use App\Services\Payments\TransactionState;
 use App\Services\Payments\WebhookPayload;
 use Illuminate\Http\Request;
 
@@ -25,6 +27,14 @@ interface PaymentGateway
     public function verifyWebhookSignature(Request $request): bool;
 
     public function parseWebhook(Request $request): WebhookPayload;
+
+    /**
+     * Relit la transaction chez l'agrégateur. Un webhook n'est qu'un signal : on ne
+     * confirme un paiement que sur cet état. Lève une exception si l'agrégateur est injoignable.
+     *
+     * @throws PaymentGatewayException
+     */
+    public function fetchTransaction(string $transactionId): TransactionState;
 
     /**
      * Transfert sortant vers le Mobile Money du partenaire. Doit être idempotent côté

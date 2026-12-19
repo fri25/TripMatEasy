@@ -8,6 +8,7 @@ use App\Exceptions\PaymentGatewayException;
 use App\Models\Payment;
 use App\Models\Payout;
 use App\Services\Payments\Contracts\PaymentGateway;
+use App\Services\Payments\TransactionState;
 use App\Services\Payments\WebhookPayload;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
@@ -91,21 +92,37 @@ class FedaPayGateway implements PaymentGateway
         $event = $request->json()->all();
         $entity = $event['entity'] ?? [];
 
-        $status = match ($entity['status'] ?? null) {
-            'approved', 'transferred' => PaymentStatus::Approved,
-            'declined' => PaymentStatus::Declined,
-            'canceled', 'cancelled' => PaymentStatus::Cancelled,
-            'refunded' => PaymentStatus::Refunded,
-            default => null,
-        };
-
         return new WebhookPayload(
             eventId: (string) ($event['id'] ?? sha1($request->getContent())),
             type: (string) ($event['name'] ?? 'unknown'),
             transactionId: isset($entity['id']) ? (string) $entity['id'] : null,
-            status: $status,
+            status: $this->status($entity['status'] ?? null),
             fee: (int) ($entity['fees'] ?? 0),
             raw: $event,
+        );
+    }
+
+    public function fetchTransaction(string $transactionId): TransactionState
+    {
+        $response = $this->http()->get('/transactions/'.rawurlencode($transactionId));
+        if (! $response->successful()) {
+            throw new PaymentGatewayException("FedaPay injoignable ou transaction {$transactionId} introuvable (HTTP {$response->status()}).");
+        }
+
+        $transaction = $response->json('v1/transaction') ?? $response->json('transaction');
+        if (! isset($transaction['id'], $transaction['amount'], $transaction['status'])) {
+            throw new PaymentGatewayException("Réponse FedaPay inattendue pour la transaction {$transactionId}.");
+        }
+        if ((string) $transaction['id'] !== $transactionId) {
+            throw new PaymentGatewayException("FedaPay a renvoyé la transaction {$transaction['id']} au lieu de {$transactionId}.");
+        }
+
+        return new TransactionState(
+            status: $this->status($transaction['status']),
+            amount: (int) $transaction['amount'],
+            fee: (int) ($transaction['fees'] ?? 0),
+            merchantReference: $transaction['merchant_reference'] ?? null,
+            raw: $transaction,
         );
     }
 
@@ -132,6 +149,18 @@ class FedaPayGateway implements PaymentGateway
         $this->http()->put('/payouts/start', ['payouts' => [['id' => $id]]])->throw();
 
         return (string) $id;
+    }
+
+    /** Statut FedaPay → statut interne ; null = encore en attente (pending). */
+    private function status(?string $status): ?PaymentStatus
+    {
+        return match ($status) {
+            'approved', 'transferred' => PaymentStatus::Approved,
+            'declined' => PaymentStatus::Declined,
+            'canceled', 'cancelled' => PaymentStatus::Cancelled,
+            'refunded' => PaymentStatus::Refunded,
+            default => null,
+        };
     }
 
     private function mode(PaymentMethod $method): string
