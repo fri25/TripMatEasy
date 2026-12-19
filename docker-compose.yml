@@ -35,6 +35,31 @@ x-api: &api
     redis: { condition: service_started }
   restart: unless-stopped
 
+# Sauvegardes : même image pour la sauvegarde avant déploiement et la quotidienne.
+# Variables facultatives (copie chiffrée hors serveur) : voir docs/restauration.md
+x-backup: &backup
+  build: ./docker/backup
+  environment:
+    PGHOST: postgres
+    PGUSER: missions
+    PGDATABASE: missions
+    PGPASSWORD: ${POSTGRES_PASSWORD:-missions}
+    BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+    BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-2}
+    BACKUP_ENCRYPTION_PASSPHRASE: ${BACKUP_ENCRYPTION_PASSPHRASE:-}
+    BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+    BACKUP_S3_PREFIX: ${BACKUP_S3_PREFIX:-tripmateasy}
+    RCLONE_CONFIG_OFFSITE_TYPE: s3
+    RCLONE_CONFIG_OFFSITE_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+    RCLONE_CONFIG_OFFSITE_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+    RCLONE_CONFIG_OFFSITE_REGION: ${BACKUP_S3_REGION:-}
+    RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+    RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+  volumes:
+    - pgbackups:/backups
+  depends_on:
+    postgres: { condition: service_healthy }
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -76,6 +101,17 @@ services:
     <<: *api
     command: php artisan migrate --force
     restart: "no"
+    # Pas de migration sans sauvegarde réussie juste avant
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      predeploy-backup: { condition: service_completed_successfully }
+
+  # Sauvegarde à chaque déploiement, avant les migrations (service ponctuel)
+  predeploy-backup:
+    <<: *backup
+    command: ["once", "avant-deploiement"]
+    restart: "no"
 
   # Reversements aux partenaires (file prioritaire), notifications, reçus PDF
   worker:
@@ -109,30 +145,20 @@ services:
     depends_on: [api]
     restart: unless-stopped
 
-  # Sauvegarde quotidienne de la base (CDC 7) dans ./backups, 14 jours conservés
+  # Sauvegarde quotidienne (CDC 7) : volume pgbackups, séparé de pgdata, 7 jours conservés,
+  # copie chiffrée hors serveur si BACKUP_S3_BUCKET est défini. Restauration : docs/restauration.md
+  # Sauvegarde manuelle : docker compose exec backup backup.sh once manuel
   backup:
-    image: postgres:17-alpine
-    environment:
-      PGPASSWORD: ${POSTGRES_PASSWORD:-missions}
-    volumes:
-      - ./backups:/backups
-    entrypoint: ["/bin/sh", "/backup.sh"]
-    configs:
-      - source: backup_script
-        target: /backup.sh
-    depends_on:
-      postgres: { condition: service_healthy }
+    <<: *backup
+    command: ["daemon"]
+    healthcheck:
+      # En échec si la dernière sauvegarde réussie a plus de 26 h
+      test: ["CMD", "/usr/local/bin/backup.sh", "health"]
+      interval: 10m
+      start_period: 1m
     restart: unless-stopped
-
-configs:
-  backup_script:
-    content: |
-      while true; do
-        pg_dump -h postgres -U missions missions | gzip > "/backups/missions-$$(date +%F).sql.gz"
-        ls -1t /backups/missions-*.sql.gz | tail -n +15 | xargs -r rm -f
-        sleep 86400
-      done
 
 volumes:
   pgdata:
+  pgbackups:
   storage:

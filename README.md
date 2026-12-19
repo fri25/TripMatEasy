@@ -125,10 +125,14 @@ Pour simuler la confirmation d'un paiement avec `PAYMENT_GATEWAY=fake`, envoyez 
 
 ```bash
 cp backend/.env.example backend/.env    # renseigner FedaPay, WhatsApp, SMS
-docker compose up -d --build
+docker compose up -d --build            # sauvegarde, puis migrations (service « migrate »)
 docker compose exec api php artisan key:generate
-docker compose exec api php artisan migrate --seed
+# Données réelles, à la main et jamais au déploiement (simulation d'abord) :
+docker compose exec api php artisan tripmateasy:import-data --dry-run
+docker compose exec api php artisan tripmateasy:import-data
 ```
+
+Chaque déploiement sauvegarde la base **avant** les migrations, puis une fois par jour (volume `pgbackups`, 7 jours, copie chiffrée hors serveur en option). Restauration et configuration : [docs/restauration.md](docs/restauration.md). `migrate --seed` (données de démo) est refusé hors local.
 
 ## Tests
 
