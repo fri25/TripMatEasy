@@ -28,8 +28,6 @@ export default function PartnerBookingsPage() {
     }
   }
 
-  // Jour d'arrivée atteint (heure du Bénin) : le partenaire peut signaler l'arrivée du client
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Porto-Novo" }).format(new Date());
 
   return (
     <>
@@ -54,7 +52,7 @@ export default function PartnerBookingsPage() {
                   <td className="text-right">
                     <span className="flex flex-col items-end gap-1">
                       {b.status === "paid" && <Button size="sm" onClick={() => act(b.id, "confirm")}>Confirmer</Button>}
-                      {["paid", "confirmed"].includes(b.status) && !b.checked_in_at && b.check_in.slice(0, 10) <= today && (
+                      {["paid", "confirmed"].includes(b.status) && !b.checked_in_at && arrivalDayReached(b.check_in) && (
                         <Button size="sm" onClick={() => act(b.id, "check-in")}>Client arrivé</Button>
                       )}
                       {b.checked_in_at && <span className="text-xs text-muted">Arrivé le {day(b.checked_in_at)}</span>}
@@ -69,4 +67,14 @@ export default function PartnerBookingsPage() {
       </Panel>
     </>
   );
+}
+
+/**
+ * Jour d'arrivée atteint (heure du Bénin) : le partenaire peut signaler l'arrivée du client.
+ * Appelée seulement au rendu des lignes (données chargées dans le navigateur), jamais au
+ * pré-rendu : Next.js refuse une date courante figée dans la page.
+ */
+function arrivalDayReached(checkIn: string): boolean {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Porto-Novo" }).format(new Date());
+  return checkIn.slice(0, 10) <= today;
 }
