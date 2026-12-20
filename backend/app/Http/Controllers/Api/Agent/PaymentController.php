@@ -14,8 +14,11 @@ use App\Models\Payment;
 use App\Services\Payments\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Lance un paiement Mobile Money pour une réservation, une commande ou une mission de groupe.
@@ -27,9 +30,13 @@ class PaymentController extends Controller
         $data = $request->validate([
             'payable_type' => ['required', Rule::in(['booking', 'order', 'group_booking'])],
             'payable_id' => ['required', 'integer'],
-            'method' => ['required', Rule::in([PaymentMethod::MtnMomo->value, PaymentMethod::MoovMoney->value])],
-            'phone' => ['required', 'regex:/^\+229\d{8,10}$/'],
-        ]);
+            'method' => ['required', Rule::in(array_map(fn (PaymentMethod $m) => $m->value, PaymentMethod::forCustomers()))],
+            // Mobile Money : numéro béninois obligatoire. Carte : numéro facultatif, international accepté.
+            'phone' => ['required_unless:method,card', 'nullable', 'regex:/^\+\d{8,15}$/'],
+        ], ['method.in' => 'Moyen de paiement indisponible.']);
+        if ($data['method'] !== PaymentMethod::Card->value && ! preg_match('/^\+229\d{8,10}$/', (string) $data['phone'])) {
+            throw ValidationException::withMessages(['phone' => 'Numéro Mobile Money béninois attendu (+229…).']);
+        }
         $user = $request->user();
 
         $payable = match ($data['payable_type']) {
@@ -43,7 +50,7 @@ class PaymentController extends Controller
         }
 
         try {
-            $payment = $payments->initiate($payable, PaymentMethod::from($data['method']), $data['phone'], $user);
+            $payment = $payments->initiate($payable, PaymentMethod::from($data['method']), $data['phone'] ?? null, $user);
         } catch (PaymentGatewayException $e) {
             return response()->json(['message' => $e->getMessage()], 503);
         }
@@ -73,10 +80,30 @@ class PaymentController extends Controller
         });
     }
 
-    /** Interrogé par la PWA en attendant la confirmation sur le téléphone. */
-    public function show(Request $request, Payment $payment): JsonResponse
+    /** Moyens de paiement proposés (la carte seulement si elle est activée). */
+    public function methods(): JsonResponse
+    {
+        return response()->json(array_map(fn (PaymentMethod $m) => ['value' => $m->value, 'label' => $m->label()], PaymentMethod::forCustomers()));
+    }
+
+    /**
+     * Interrogé par la PWA en attendant la confirmation (téléphone ou retour de la page carte).
+     * Si le webhook tarde, l'état est relu chez l'agrégateur, au plus une fois toutes les 20 s.
+     */
+    public function show(Request $request, Payment $payment, PaymentService $payments): JsonResponse
     {
         abort_unless($payment->payer_id === $request->user()->id, 404);
+
+        if ($payment->status === PaymentStatus::Pending && $payment->provider_transaction_id
+            && $payment->created_at->lt(now()->subSeconds(15))
+            && Cache::add("payment-sync:{$payment->id}", true, 20)) {
+            try {
+                $payments->syncWithGateway($payment->provider_transaction_id);
+                $payment->refresh();
+            } catch (Throwable) {
+                // agrégateur injoignable : le webhook et la réconciliation prendront le relais
+            }
+        }
 
         return response()->json($payment->only('reference', 'status', 'amount', 'paid_at'));
     }

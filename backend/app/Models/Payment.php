@@ -19,7 +19,7 @@ class Payment extends Model
 
     protected $fillable = [
         'payer_id', 'amount', 'currency', 'method', 'payer_phone', 'provider',
-        'provider_transaction_id', 'provider_fee', 'status', 'paid_at', 'provider_payload',
+        'provider_transaction_id', 'checkout_url', 'provider_fee', 'status', 'paid_at', 'provider_payload',
         'refund_reason', 'refund_required_at', 'refunded_at',
     ];
 

@@ -43,7 +43,7 @@ class PaymentService
     /**
      * @param  Model&Payable  $payable
      */
-    public function initiate(Model $payable, PaymentMethod $method, string $phone, ?User $payer): Payment
+    public function initiate(Model $payable, PaymentMethod $method, ?string $phone, ?User $payer): Payment
     {
         /** @var Payment $payment */
         $payment = $payable->payments()->create([
@@ -57,7 +57,8 @@ class PaymentService
         ]);
 
         try {
-            $payment->update(['provider_transaction_id' => $this->gateway->initiate($payment)]);
+            $started = $this->gateway->initiate($payment);
+            $payment->update(['provider_transaction_id' => $started->transactionId, 'checkout_url' => $started->checkoutUrl]);
         } catch (Throwable $e) {
             // Agrégateur injoignable ou en erreur : rien n'a été débité. Le paiement est marqué en
             // échec technique (il ne compte pas dans les essais du client) et l'admin est prévenu.

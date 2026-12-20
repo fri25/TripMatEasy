@@ -8,6 +8,7 @@ use App\Exceptions\PaymentGatewayException;
 use App\Models\Payment;
 use App\Models\Payout;
 use App\Services\Payments\Contracts\PaymentGateway;
+use App\Services\Payments\GatewayInitiation;
 use App\Services\Payments\TransactionState;
 use App\Services\Payments\WebhookPayload;
 use Illuminate\Http\Client\PendingRequest;
@@ -15,7 +16,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Intégration FedaPay (MTN MoMo, Moov Money).
+ * Intégration FedaPay : MTN MoMo et Moov Money (demande directe sur le téléphone), carte
+ * bancaire (redirection vers FedaPay Checkout, si activée sur le compte et FEDAPAY_CARD_ENABLED).
  *
  * À valider avec FedaPay avant la mise en production (CDC 5, « À vérifier ») :
  * disponibilité des payouts par API sur le compte, frais par transaction et par
@@ -30,18 +32,25 @@ class FedaPayGateway implements PaymentGateway
         return 'fedapay';
     }
 
-    public function initiate(Payment $payment): string
+    public function initiate(Payment $payment): GatewayInitiation
     {
+        $card = $payment->method === PaymentMethod::Card;
+        $customer = array_filter([
+            'firstname' => $payment->payer?->name ?? 'Client',
+            'email' => $payment->payer?->email,
+            // Numéro béninois seulement : un visiteur étranger paie par carte sans numéro local
+            'phone_number' => $payment->payer_phone && str_starts_with($payment->payer_phone, '+229')
+                ? ['number' => $payment->payer_phone, 'country' => 'bj'] : null,
+        ]);
+
         $response = $this->http()->post('/transactions', [
             'description' => "Paiement {$payment->reference}",
             'amount' => $payment->amount,
             'currency' => ['iso' => $payment->currency],
-            'callback_url' => $this->config['callback_url'],
+            // Retour du client après la page de paiement (carte) : la PWA attend la confirmation
+            'callback_url' => rtrim((string) $this->config['callback_url'], '/').'/'.$payment->reference,
             'merchant_reference' => $payment->reference,
-            'customer' => [
-                'firstname' => $payment->payer?->name ?? 'Client',
-                'phone_number' => ['number' => $payment->payer_phone, 'country' => 'bj'],
-            ],
+            'customer' => $customer,
         ]);
 
         $transaction = $response->throw()->json('v1/transaction') ?? $response->json('transaction');
@@ -49,14 +58,25 @@ class FedaPayGateway implements PaymentGateway
             throw new PaymentGatewayException('Réponse FedaPay inattendue à la création de transaction.');
         }
 
-        // Paiement « sans redirection » : la demande arrive directement sur le téléphone
-        $token = $this->http()->post("/transactions/{$transaction['id']}/token")->throw()->json('token');
+        $token = $this->http()->post("/transactions/{$transaction['id']}/token")->throw();
+
+        if ($card) {
+            // Carte : page de paiement sécurisée FedaPay (Visa, Mastercard, 3-D Secure)
+            $url = $token->json('url');
+            if (! is_string($url) || ! str_starts_with($url, 'https://')) {
+                throw new PaymentGatewayException('FedaPay n\'a pas renvoyé d\'adresse de paiement par carte.');
+            }
+
+            return new GatewayInitiation((string) $transaction['id'], $url);
+        }
+
+        // Mobile Money « sans redirection » : la demande arrive directement sur le téléphone
         $this->http()->post('/'.$this->mode($payment->method), [
-            'token' => $token,
+            'token' => $token->json('token'),
             'phone_number' => ['number' => $payment->payer_phone, 'country' => 'bj'],
         ])->throw();
 
-        return (string) $transaction['id'];
+        return new GatewayInitiation((string) $transaction['id']);
     }
 
     public function verifyWebhookSignature(Request $request): bool

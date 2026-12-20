@@ -105,13 +105,15 @@ export interface Order {
   items: { id: number; name: string; quantity: number; total: number }[];
 }
 
-export type PaymentMethod = "mtn_momo" | "moov_money";
+export type PaymentMethod = "mtn_momo" | "moov_money" | "card";
 
 export interface Payment {
   reference: string;
-  status: "pending" | "approved" | "declined" | "cancelled" | "refunded";
+  status: "pending" | "approved" | "declined" | "cancelled" | "refunded" | "failed";
   amount: number;
   paid_at: string | null;
+  /** Carte : page de paiement sécurisée de l'agrégateur vers laquelle rediriger le client. */
+  checkout_url?: string | null;
 }
 
 export interface User {

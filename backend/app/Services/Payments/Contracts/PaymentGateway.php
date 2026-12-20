@@ -5,6 +5,7 @@ namespace App\Services\Payments\Contracts;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\Payment;
 use App\Models\Payout;
+use App\Services\Payments\GatewayInitiation;
 use App\Services\Payments\TransactionState;
 use App\Services\Payments\WebhookPayload;
 use Illuminate\Http\Request;
@@ -19,9 +20,10 @@ interface PaymentGateway
 
     /**
      * Crée la transaction chez l'agrégateur et déclenche la demande de confirmation
-     * sur le téléphone du payeur. Retourne l'identifiant de transaction de l'agrégateur.
+     * sur le téléphone du payeur (Mobile Money), ou renvoie l'adresse de la page de paiement
+     * sécurisée vers laquelle rediriger le client (carte).
      */
-    public function initiate(Payment $payment): string;
+    public function initiate(Payment $payment): GatewayInitiation;
 
     /** Vérifie la signature du webhook (CDC 5.4 et 6 : sécurité). */
     public function verifyWebhookSignature(Request $request): bool;

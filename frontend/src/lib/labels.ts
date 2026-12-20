@@ -62,7 +62,7 @@ export const REVIEW_STATUS: StatusMap = {
 
 export const PARTNER_TYPE: Record<string, string> = { hotel: "Hôtel", restaurant: "Restaurant", maquis: "Maquis" };
 
-export const PAYMENT_METHOD: Record<string, string> = { mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Virement" };
+export const PAYMENT_METHOD: Record<string, string> = { mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Virement", card: "Carte bancaire" };
 
 export const MEAL_PLAN: Record<string, string> = { breakfast: "Petit-déjeuner", lunch: "Déjeuner", dinner: "Dîner" };
 

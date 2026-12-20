@@ -46,6 +46,9 @@ return [
             ? 'https://api.fedapay.com/v1'
             : 'https://sandbox-api.fedapay.com/v1',
         'callback_url' => env('FEDAPAY_CALLBACK_URL', env('FRONTEND_URL').'/paiement/retour'),
+        // Carte bancaire (Visa, Mastercard) : à activer seulement après l'avoir activée sur le
+        // compte FedaPay et testée en sandbox (voir docs/paiement-carte.md).
+        'card_enabled' => (bool) env('FEDAPAY_CARD_ENABLED', false),
     ],
 
     // Notifications (CDC 4 et 7) : WhatsApp en priorité, SMS en secours
