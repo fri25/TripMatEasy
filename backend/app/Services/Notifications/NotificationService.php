@@ -4,6 +4,7 @@ namespace App\Services\Notifications;
 
 use App\Enums\NotificationChannel;
 use App\Jobs\DeliverMessage;
+use App\Mail\AdminAlert;
 use App\Models\Booking;
 use App\Models\GroupBooking;
 use App\Models\GroupBookingMember;
@@ -14,6 +15,8 @@ use App\Models\Payment;
 use App\Models\Payout;
 use App\Services\Notifications\Channels\MessageChannel;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Throwable;
 
@@ -204,13 +207,35 @@ class NotificationService
         $this->send($to, Message::make('reply', $text), now: true);
     }
 
-    public function alertAdmin(string $message): void
+    /**
+     * Alerte l'administrateur : toujours journalisée, puis WhatsApp (SMS en secours) et e-mail
+     * si configurés (ADMIN_ALERT_PHONE, ADMIN_ALERT_EMAIL).
+     *
+     * $throttleKey regroupe les alertes fréquentes (paiements échoués…) : une seule part par
+     * fenêtre de $everySeconds ; les suivantes sont seulement journalisées (et visibles dans
+     * le bloc « À traiter » du tableau de bord).
+     */
+    public function alertAdmin(string $message, ?string $throttleKey = null, int $everySeconds = 600): void
     {
-        // Toujours journalisée, même si aucun numéro d'alerte n'est configuré
         Log::critical("[ALERTE ADMIN] {$message}");
+
+        if ($throttleKey) {
+            $key = "admin-alert:{$throttleKey}";
+            if (RateLimiter::tooManyAttempts($key, 1)) {
+                return;
+            }
+            RateLimiter::hit($key, $everySeconds);
+        }
 
         if ($phone = config('platform.admin_alert_phone')) {
             $this->send($phone, Message::make('admin_alert', "[ALERTE] {$message}", params: [$message]));
+        }
+        if ($email = config('platform.admin_alert_email')) {
+            try {
+                Mail::to($email)->queue(new AdminAlert($message));
+            } catch (Throwable $e) {
+                Log::error('Alerte admin : e-mail non envoyé', ['error' => $e->getMessage()]);
+            }
         }
     }
 

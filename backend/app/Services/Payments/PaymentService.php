@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\PayoutStatus;
 use App\Events\PaymentApproved;
+use App\Exceptions\PaymentGatewayException;
 use App\Jobs\ProcessPayout;
 use App\Models\Concerns\Payable;
 use App\Models\Partner;
@@ -17,6 +18,7 @@ use App\Services\Payments\Contracts\PaymentGateway;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Cycle de vie d'un paiement (CDC 5) :
@@ -54,7 +56,20 @@ class PaymentService
             'status' => PaymentStatus::Pending,
         ]);
 
-        $payment->update(['provider_transaction_id' => $this->gateway->initiate($payment)]);
+        try {
+            $payment->update(['provider_transaction_id' => $this->gateway->initiate($payment)]);
+        } catch (Throwable $e) {
+            // Agrégateur injoignable ou en erreur : rien n'a été débité. Le paiement est marqué en
+            // échec technique (il ne compte pas dans les essais du client) et l'admin est prévenu.
+            $payment->update(['status' => PaymentStatus::Failed, 'provider_payload' => ['error' => mb_substr($e->getMessage(), 0, 500)]]);
+            $failures = Payment::where('status', PaymentStatus::Failed)->where('created_at', '>=', now()->subHour())->count();
+            app(NotificationService::class)->alertAdmin(
+                "Paiements impossibles : {$this->gateway->name()} ne répond pas ({$failures} échec(s) technique(s) en 1 h). Dernière erreur : {$e->getMessage()}",
+                throttleKey: 'gateway-initiate',
+            );
+
+            throw new PaymentGatewayException('Le paiement Mobile Money est momentanément indisponible. Réessayez dans quelques minutes.', previous: $e);
+        }
 
         return $payment;
     }
@@ -127,6 +142,10 @@ class PaymentService
             return $payment;
         });
 
+        if (in_array($status, [PaymentStatus::Declined, PaymentStatus::Cancelled], true)) {
+            $this->paymentFailed($transactionId, $status);
+        }
+
         if ($payment?->refund_required_at) {
             $this->refundRequired($payment);
 
@@ -141,6 +160,23 @@ class PaymentService
         }
 
         return $payment;
+    }
+
+    /** Paiement refusé ou annulé : alerte regroupée (une au plus toutes les 10 minutes). */
+    private function paymentFailed(string $transactionId, PaymentStatus $status): void
+    {
+        $payment = Payment::where('provider_transaction_id', $transactionId)->first();
+        if (! $payment || $payment->status !== $status) {
+            return; // un paiement déjà approuvé n'est pas rétrogradé (voir handleStatus)
+        }
+        $recent = Payment::whereIn('status', [PaymentStatus::Declined, PaymentStatus::Cancelled, PaymentStatus::Failed])
+            ->where('updated_at', '>=', now()->subHour())->count();
+
+        app(NotificationService::class)->alertAdmin(
+            "Paiement échoué ({$status->label()}) : {$payment->reference}, {$payment->amount} {$payment->currency}, {$payment->payer_phone}. "
+            ."{$recent} paiement(s) échoué(s) sur la dernière heure : voir « À traiter ».",
+            throttleKey: 'payment-failed',
+        );
     }
 
     private function refundRequired(Payment $payment): void

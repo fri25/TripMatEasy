@@ -31,6 +31,10 @@ class FakeGateway implements PaymentGateway
 
     public function initiate(Payment $payment): string
     {
+        if (self::$unreachable) {
+            throw new PaymentGatewayException('Agrégateur simulé injoignable.');
+        }
+
         return 'fake_tx_'.Str::lower(Str::random(12));
     }
 

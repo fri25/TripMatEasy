@@ -30,6 +30,7 @@ export const PAYMENT_STATUS: StatusMap = {
   declined: ["Refusé", "critical"],
   cancelled: ["Annulé", "neutral"],
   refunded: ["Remboursé", "neutral"],
+  failed: ["Échec technique", "critical"],
 };
 
 export const PAYOUT_STATUS: StatusMap = {

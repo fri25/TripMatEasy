@@ -9,6 +9,8 @@ enum PaymentStatus: string
     case Declined = 'declined';
     case Cancelled = 'cancelled';
     case Refunded = 'refunded';
+    /** Échec technique : l'agrégateur n'a pas pu créer la transaction (rien n'a été débité). */
+    case Failed = 'failed';
 
     public function label(): string
     {
@@ -18,6 +20,7 @@ enum PaymentStatus: string
             self::Declined => 'Refusé',
             self::Cancelled => 'Annulé',
             self::Refunded => 'Remboursé',
+            self::Failed => 'Échec technique',
         };
     }
 

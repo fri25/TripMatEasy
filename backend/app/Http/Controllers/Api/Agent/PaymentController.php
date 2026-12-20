@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\Agent;
 
 use App\Enums\BookingStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
+use App\Exceptions\PaymentGatewayException;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\GroupBooking;
@@ -40,7 +42,11 @@ class PaymentController extends Controller
             $this->holdRoomDuringPayment($payable);
         }
 
-        $payment = $payments->initiate($payable, PaymentMethod::from($data['method']), $data['phone'], $user);
+        try {
+            $payment = $payments->initiate($payable, PaymentMethod::from($data['method']), $data['phone'], $user);
+        } catch (PaymentGatewayException $e) {
+            return response()->json(['message' => $e->getMessage()], 503);
+        }
 
         return response()->json($payment, 201);
     }
@@ -57,7 +63,8 @@ class PaymentController extends Controller
 
             abort_if($booking->status !== BookingStatus::PendingPayment || $booking->isHoldExpired(), 409,
                 'Le délai de paiement de cette réservation est dépassé : la chambre a été libérée. Refaites la réservation.');
-            abort_if($booking->payments()->count() >= config('platform.bookings.max_payment_attempts'), 429,
+            // Les échecs techniques (agrégateur injoignable) ne comptent pas comme essais
+            abort_if($booking->payments()->where('status', '!=', PaymentStatus::Failed)->count() >= config('platform.bookings.max_payment_attempts'), 429,
                 'Trop d\'essais de paiement pour cette réservation. Refaites la réservation.');
 
             if ($booking->group_booking_id === null) {

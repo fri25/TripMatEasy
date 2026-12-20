@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\AdminController;
 use App\Http\Controllers\Api\Admin\LandmarkController;
+use App\Http\Controllers\Api\Admin\TodoController;
 use App\Http\Controllers\Api\Agent\BookingController;
 use App\Http\Controllers\Api\Agent\DocumentController;
 use App\Http\Controllers\Api\Agent\OrderController;
@@ -106,6 +107,9 @@ Route::prefix('v1')->group(function () {
             Route::post('payouts/{payout}/retry', [AdminController::class, 'retryPayout']);
             Route::put('bookings/{booking}/dispute', [AdminController::class, 'dispute']);
             Route::apiResource('landmarks', LandmarkController::class)->except('show');
+            // Bloc « À traiter » du tableau de bord
+            Route::get('todo', [TodoController::class, 'index']);
+            Route::put('payments/{payment}/refunded', [TodoController::class, 'markRefunded']);
             Route::get('cities', [AdminController::class, 'cities']);
             Route::get('settings', [AdminController::class, 'settings']);
             Route::put('settings', [AdminController::class, 'updateSettings']);

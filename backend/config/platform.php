@@ -48,7 +48,10 @@ return [
         'partner_reminder_minutes' => 20,
     ],
 
+    // Alertes admin : WhatsApp (SMS en secours) et/ou e-mail. Les alertes fréquentes (paiements
+    // échoués, agrégateur injoignable) sont regroupées : une au plus toutes les 10 minutes.
     'admin_alert_phone' => env('ADMIN_ALERT_PHONE'),
+    'admin_alert_email' => env('ADMIN_ALERT_EMAIL'),
 
     // Compte administrateur créé par ProductionSeeder (connexion par code SMS)
     'admin' => [
