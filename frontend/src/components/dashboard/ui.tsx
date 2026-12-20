@@ -62,7 +62,7 @@ type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "pri
 
 export function Button({ variant = "primary", size = "md", className = "", ...rest }: BtnProps) {
   const v = {
-    primary: "bg-clay text-white",
+    primary: "bg-lagoon text-white",
     secondary: "bg-forest text-white",
     ghost: "border-2 border-line bg-white text-ink",
     danger: "border-2 border-blush bg-white text-clay-dark",

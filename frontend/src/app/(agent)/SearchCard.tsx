@@ -62,7 +62,7 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
             <input type="date" aria-label="Départ" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="w-full min-w-0 bg-transparent outline-none" />
           </div>
         </fieldset>
-        <button type="submit" aria-label="Rechercher" className="flex size-12 shrink-0 items-center justify-center gap-2 rounded-[14px] bg-clay text-white lg:w-auto lg:px-6">
+        <button type="submit" aria-label="Rechercher" className="flex size-12 shrink-0 items-center justify-center gap-2 rounded-[14px] bg-lagoon text-white lg:w-auto lg:px-6">
           <SearchIcon />
           <span className="hidden font-semibold lg:inline">Rechercher</span>
         </button>

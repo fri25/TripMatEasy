@@ -57,7 +57,7 @@ export function PaymentReturn() {
         <span className="flex size-16 items-center justify-center rounded-full bg-mint text-3xl text-forest">✓</span>
         <h1 className="font-display text-2xl font-semibold">Paiement confirmé</h1>
         <p className="text-sm text-muted">{money(payment.amount)} FCFA payés par carte. Votre reçu PDF est disponible.</p>
-        <Link href="/reservations" className="mt-2 flex h-[52px] items-center rounded-2xl bg-clay px-6 font-semibold text-white">Voir ma réservation</Link>
+        <Link href="/reservations" className="mt-2 flex h-[52px] items-center rounded-2xl bg-lagoon px-6 font-semibold text-white">Voir ma réservation</Link>
         <Link href="/recus" className="text-sm font-semibold text-forest">Mes reçus</Link>
       </div>
     );
@@ -69,7 +69,7 @@ export function PaymentReturn() {
         <span className="flex size-16 items-center justify-center rounded-full bg-blush text-3xl text-clay-dark">✕</span>
         <h1 className="font-display text-2xl font-semibold">Paiement non abouti</h1>
         <p className="text-sm text-muted">Rien n&apos;a été débité. Vous pouvez réessayer, par carte ou par Mobile Money.</p>
-        <Link href={retry} className="mt-2 flex h-[52px] items-center rounded-2xl bg-clay px-6 font-semibold text-white">Réessayer</Link>
+        <Link href={retry} className="mt-2 flex h-[52px] items-center rounded-2xl bg-lagoon px-6 font-semibold text-white">Réessayer</Link>
       </div>
     );
   }

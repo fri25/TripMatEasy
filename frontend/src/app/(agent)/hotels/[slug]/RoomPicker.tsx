@@ -75,7 +75,7 @@ export function RoomPicker({ rooms, initialCheckIn = "", initialCheckOut = "" }:
           <span className="text-xs text-muted">Total du séjour</span>
           <span className="font-display text-xl font-bold">{total ? `${money(total)} FCFA` : "—"}</span>
         </div>
-        <button onClick={book} disabled={busy} className="flex h-[52px] items-center rounded-2xl bg-clay px-[22px] text-[15px] font-semibold text-white disabled:opacity-60">
+        <button onClick={book} disabled={busy} className="flex h-[52px] items-center rounded-2xl bg-lagoon px-[22px] text-[15px] font-semibold text-white disabled:opacity-60">
           {busy ? "Un instant…" : "Réserver et payer"}
         </button>
       </div>

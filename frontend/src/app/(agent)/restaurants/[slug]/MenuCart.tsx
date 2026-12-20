@@ -142,7 +142,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee }: { par
         <button
           onClick={order}
           disabled={!count || busy}
-          className="flex h-14 w-full items-center justify-between rounded-[18px] bg-clay pr-2 pl-5 text-white disabled:opacity-60"
+          className="flex h-14 w-full items-center justify-between rounded-[18px] bg-lagoon pr-2 pl-5 text-white disabled:opacity-60"
         >
           <span className="flex items-center gap-2.5 text-[15px] font-semibold">
             <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[13px]">{count}</span>

@@ -123,7 +123,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
         <span className="flex size-16 items-center justify-center rounded-full bg-mint text-3xl text-forest">✓</span>
         <h1 className="font-display text-2xl font-semibold">Paiement confirmé</h1>
         <p className="text-sm text-muted">Vous recevez une confirmation par WhatsApp ou SMS. Votre reçu PDF est disponible.</p>
-        <Link href="/recus" className="mt-2 flex h-[52px] items-center rounded-2xl bg-clay px-6 font-semibold text-white">Voir mes reçus</Link>
+        <Link href="/recus" className="mt-2 flex h-[52px] items-center rounded-2xl bg-lagoon px-6 font-semibold text-white">Voir mes reçus</Link>
         <Link href="/" className="text-sm font-semibold text-forest">Retour à l&apos;accueil</Link>
       </div>
     );
@@ -205,7 +205,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
 
       <div className="flex-1" />
       <div className="flex flex-col items-center gap-2.5 px-5 pt-3.5 pb-[22px]">
-        <button type="submit" disabled={!summary || busy} className="h-14 w-full rounded-[18px] bg-clay text-base font-semibold text-white disabled:opacity-60">
+        <button type="submit" disabled={!summary || busy} className="h-14 w-full rounded-[18px] bg-lagoon text-base font-semibold text-white disabled:opacity-60">
           {busy ? "En attente de confirmation…" : `Payer ${summary ? money(summary.total) : ""} FCFA`}
         </button>
         <span className="flex items-center gap-1.5 text-xs text-muted">
