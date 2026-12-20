@@ -57,8 +57,9 @@ async function Guide({ searchParams }: Pick<PageProps<"/vodun-days">, "searchPar
   const q = await searchParams;
   const filter: Filter = q.type === "hebergement" || q.type === "restauration" ? q.type : "tout";
   const guide = await cityGuide(CITY);
-  const places = (guide?.partners ?? []).filter((p) => filter === "tout" || p.category === filter);
-  const landmarks = guide?.landmarks ?? [];
+  // Réponse inattendue de l'API : liste vide plutôt qu'une page en erreur
+  const places = (Array.isArray(guide?.partners) ? guide.partners : []).filter((p) => filter === "tout" || p.category === filter);
+  const landmarks = Array.isArray(guide?.landmarks) ? guide.landmarks : [];
 
   return (
     <>

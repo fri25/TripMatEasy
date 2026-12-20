@@ -33,6 +33,10 @@ class CityGuideController extends Controller
         return response()->json($guide)->header('Cache-Control', 'public, max-age=300');
     }
 
+    /**
+     * Uniquement des tableaux et des valeurs simples : le cache refuse de reconstruire des
+     * objets (cache.serializable_classes = false), une Collection reviendrait inutilisable.
+     */
     private function build(string $slug): ?array
     {
         $city = City::where('slug', $slug)->where('is_active', true)->first();
@@ -71,11 +75,12 @@ class CityGuideController extends Controller
             })
             // Les plus proches d'un lieu du festival d'abord, puis ceux sans position
             ->sortBy(fn ($p) => [$p['nearest_walk_minutes'] === null ? 1 : 0, $p['nearest_walk_minutes'] ?? 0, $p['name']])
-            ->values();
+            ->values()
+            ->all();
 
         return [
             'city' => ['name' => $city->name, 'slug' => $city->slug],
-            'landmarks' => $landmarks->map->only('id', 'name', 'latitude', 'longitude')->values(),
+            'landmarks' => $landmarks->map->only('id', 'name', 'latitude', 'longitude')->values()->all(),
             'partners' => $partners,
             'walk' => ['detour_factor' => Geo::DETOUR_FACTOR, 'meters_per_minute' => Geo::WALK_METERS_PER_MINUTE],
             'generated_at' => now()->toIso8601String(),

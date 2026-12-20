@@ -80,6 +80,23 @@ class CityGuideTest extends TestCase
         $this->assertArrayNotHasKey('payout_phone', $hotel, 'aucune donnée privée');
     }
 
+    public function test_the_guide_survives_a_real_serialized_cache(): void
+    {
+        // Comme en local (database) et en production (redis) : le cache sérialise et refuse
+        // de reconstruire des objets. Le deuxième appel est servi depuis le cache.
+        config(['cache.default' => 'database']);
+        Landmark::create(['city_id' => $this->ouidah->id, 'name' => 'Plage', 'latitude' => 6.3237, 'longitude' => 2.0897]);
+        $this->partner('Maquis du centre', PartnerType::Maquis, 6.3630, 2.0860);
+
+        $first = $this->getJson('/api/v1/cities/ouidah/guide')->assertOk()->json();
+        $second = $this->getJson('/api/v1/cities/ouidah/guide')->assertOk()->json();
+
+        $this->assertSame($first, $second);
+        $this->assertTrue(array_is_list($second['partners']), 'partners doit rester une liste JSON');
+        $this->assertTrue(array_is_list($second['landmarks']));
+        $this->assertSame('Maquis du centre', $second['partners'][0]['name']);
+    }
+
     public function test_an_unknown_or_closed_city_returns_404(): void
     {
         $this->getJson('/api/v1/cities/inconnue/guide')->assertNotFound();
