@@ -21,6 +21,7 @@ export interface RoomType {
   capacity: number;
   price_per_night: number;
   available_rooms?: number;
+  photos?: Photo[];
 }
 
 export interface MenuItem {
@@ -52,6 +53,9 @@ export interface Partner {
   name: string;
   description: string | null;
   district: string | null;
+  address?: string | null;
+  latitude?: string | number | null;
+  longitude?: string | number | null;
   phone: string;
   whatsapp: string | null;
   opening_hours: Record<string, [string, string][]> | null;
