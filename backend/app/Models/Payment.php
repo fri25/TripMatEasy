@@ -8,6 +8,7 @@ use App\Models\Concerns\HasReference;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Payment extends Model
@@ -35,6 +36,12 @@ class Payment extends Model
     }
 
     /** Booking, Order ou GroupBooking */
+    /** Reçu PDF du paiement (numéro REC-AAAA-NNNNNN). */
+    public function receipt(): MorphOne
+    {
+        return $this->morphOne(Document::class, 'documentable')->where('type', 'receipt');
+    }
+
     public function payable(): MorphTo
     {
         return $this->morphTo();

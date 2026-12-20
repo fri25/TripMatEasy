@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Agent;
 
 use App\Enums\BookingStatus;
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\RoomType;
@@ -17,8 +18,16 @@ class BookingController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        // Tout ce qu'il faut pour présenter la réservation à l'hôtel sans réseau (billet hors ligne) :
+        // la réponse est gardée par le service worker.
         return response()->json(
-            $request->user()->bookings()->with('partner:id,name,slug,phone,whatsapp', 'roomType:id,name')->latest()->get()
+            $request->user()->bookings()->with([
+                'partner:id,name,slug,phone,whatsapp,address,district',
+                'roomType:id,name',
+                'payments' => fn ($q) => $q->where('status', PaymentStatus::Approved)->whereNull('refund_required_at')
+                    ->select('id', 'reference', 'payable_type', 'payable_id', 'amount', 'method', 'paid_at')
+                    ->with('receipt:id,number,documentable_type,documentable_id'),
+            ])->latest()->get()
         );
     }
 

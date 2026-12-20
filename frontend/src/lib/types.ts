@@ -87,8 +87,12 @@ export interface Booking {
   rooms: number;
   total_amount: number;
   status: BookingStatus;
-  partner: Pick<Partner, "id" | "name" | "slug"> & Partial<Partner>;
+  guest_name?: string | null;
+  checked_in_at?: string | null;
+  partner: Pick<Partner, "id" | "name" | "slug"> & Partial<Partner> & { address?: string | null; district?: string | null };
   room_type: Pick<RoomType, "id" | "name">;
+  /** Paiement confirmé (preuve à présenter à l'hôtel) et son reçu. */
+  payments?: { id: number; reference: string; amount: number; method: string; paid_at: string | null; receipt: { number: string } | null }[];
 }
 
 export interface Order {
