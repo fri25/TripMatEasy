@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Agent\ReviewController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\CityGuideController;
+use App\Http\Controllers\Api\NearbyController;
 use App\Http\Controllers\Api\Partner\ActivityController;
 use App\Http\Controllers\Api\Partner\PhotoController;
 use App\Http\Controllers\Api\Partner\ProfileController;
@@ -36,6 +37,9 @@ Route::prefix('v1')->group(function () {
     Route::get('partners/{partner:slug}', [CatalogController::class, 'show']);
     // Guide d'évènement (page /vodun-days) : établissements et distances à pied
     Route::get('cities/{city}/guide', [CityGuideController::class, 'show']);
+    // Vodun Days : vendeurs de repas autour du client, triés par distance
+    Route::get('nearby', [NearbyController::class, 'index'])->middleware('throttle:60,1');
+    Route::get('cities/{city}/zones', [NearbyController::class, 'zones']);
 
     // Webhook de l'agrégateur : authentifié par signature (CDC 5.4)
     Route::post('webhooks/payments', [WebhookController::class, 'payment'])->name('webhooks.payments');

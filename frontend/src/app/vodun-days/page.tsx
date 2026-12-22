@@ -7,6 +7,7 @@ import { money } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 import type { GuidePlace, Landmark } from "@/lib/types";
 import { Band } from "./Band";
+import { NearbySearch } from "./NearbySearch";
 
 /**
  * Page publique « Vodun Days à Ouidah » (2 au 9 janvier 2027), partagée par QR code.
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 
 type Filter = "tout" | "hebergement" | "restauration";
 const FILTERS: [Filter, string][] = [["tout", "Tout"], ["hebergement", "Hébergement"], ["restauration", "Restauration"]];
-const TYPE_LABEL: Record<GuidePlace["type"], string> = { hotel: "Hébergement", restaurant: "Restaurant", maquis: "Maquis" };
+const TYPE_LABEL: Record<GuidePlace["type"], string> = { hotel: "Hébergement", restaurant: "Restaurant", maquis: "Maquis", stand: "Stand" };
 
 export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">) {
   return (
@@ -56,6 +57,11 @@ export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">
         </Suspense>
       </header>
       <Band />
+
+      {/* Repas à emporter autour du visiteur : la recherche s'ouvre directement, centrée sur Ouidah */}
+      <NearbySearch city={CITY} />
+
+      <h2 className={`px-5 pt-8 pb-1 text-2xl leading-tight tracking-[0.01em] ${POSTER}`}>Où dormir et manger à Ouidah</h2>
 
       <Suspense fallback={<p className="px-5 py-6 text-[15px] text-muted">Chargement des établissements…</p>}>
         <Guide searchParams={searchParams} />

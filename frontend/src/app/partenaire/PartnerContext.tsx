@@ -7,7 +7,7 @@ export interface Establishment {
   id: number;
   name: string;
   slug: string;
-  type: "hotel" | "restaurant" | "maquis";
+  type: "hotel" | "restaurant" | "maquis" | "stand";
   status: "pending" | "active" | "suspended";
   city: { id: number; name: string } | null;
 }

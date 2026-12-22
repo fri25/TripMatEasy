@@ -1,0 +1,243 @@
+"use client";
+
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+import { API_BASE } from "@/lib/api";
+import { money } from "@/lib/format";
+import type { NearbyPlace, NearbyResponse, Zone } from "@/lib/types";
+
+/** Carte chargée seulement si le visiteur la demande : Leaflet ne pèse rien sur la liste en 3G. */
+const NearbyMap = dynamic(() => import("./NearbyMap"), {
+  ssr: false,
+  loading: () => <div className="h-80 animate-pulse rounded-[18px] bg-sand" />,
+});
+
+type Center = { lat: number; lng: number; label: string };
+type Filters = { ouvert: boolean; type: string; plat: string; prix_max: string };
+
+// Ouidah centre, en attendant la position du visiteur ou les zones saisies dans l'admin
+const OUIDAH: Center = { lat: 6.3622, lng: 2.0851, label: "Ouidah centre" };
+const TYPES: [string, string][] = [["", "Tous"], ["maquis", "Maquis"], ["stand", "Stands"], ["restaurant", "Restaurants"]];
+const PRICES: [string, string][] = [["", "Tous les prix"], ["1000", "≤ 1 000 F"], ["2000", "≤ 2 000 F"], ["3500", "≤ 3 500 F"], ["5000", "≤ 5 000 F"]];
+const POSTER = "font-[family-name:var(--font-poster)] uppercase";
+
+/**
+ * « Manger autour de moi » : position du navigateur (ou zone choisie), vendeurs triés par
+ * distance à pied, filtres, liste ou carte (Leaflet + OpenStreetMap, sans frais).
+ */
+export function NearbySearch({ city }: { city: string }) {
+  const [center, setCenter] = useState<Center | null>(null);
+  const [located, setLocated] = useState<"pending" | "ok" | "refused">("pending");
+  const [zones, setZones] = useState<Zone[]>([]);
+  const [filters, setFilters] = useState<Filters>({ ouvert: true, type: "", plat: "", prix_max: "" });
+  const [plat, setPlat] = useState("");
+  const [view, setView] = useState<"liste" | "carte">("liste");
+  // Dernière réponse reçue, avec la requête qui l'a produite (chargement = requête différente)
+  const [result, setResult] = useState<{ key: string; data: NearbyResponse | null; error: string | null } | null>(null);
+
+  // Zones de repli (lieux de référence saisis dans l'admin)
+  useEffect(() => {
+    fetch(`${API_BASE}/cities/${city}/zones`, { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((z: Zone[]) => setZones(Array.isArray(z) ? z : []))
+      .catch(() => {});
+  }, [city]);
+
+  function locate() {
+    if (!navigator.geolocation) {
+      setTimeout(() => setLocated("refused"), 0);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocated("ok");
+        setCenter({ lat: pos.coords.latitude, lng: pos.coords.longitude, label: "Ma position" });
+      },
+      () => setLocated("refused"),
+      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+    );
+  }
+
+  useEffect(locate, []);
+
+  // Refus (ou pas de GPS) : on centre sur la première zone, le visiteur peut en choisir une autre
+  const effective: Center | null =
+    center ?? (located === "refused" ? (zones[0] ? { lat: zones[0].latitude, lng: zones[0].longitude, label: zones[0].name } : OUIDAH) : null);
+
+  let key = "";
+  if (effective) {
+    const q = new URLSearchParams({ lat: String(effective.lat), lng: String(effective.lng), rayon: "3000", ouvert: filters.ouvert ? "1" : "0" });
+    if (filters.type) q.set("type", filters.type);
+    if (filters.plat) q.set("plat", filters.plat);
+    if (filters.prix_max) q.set("prix_max", filters.prix_max);
+    key = q.toString();
+  }
+
+  useEffect(() => {
+    if (!key) return;
+    const ctrl = new AbortController();
+    fetch(`${API_BASE}/nearby?${key}`, { headers: { Accept: "application/json" }, signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: NearbyResponse) => setResult({ key, data: d, error: null }))
+      .catch((e) => {
+        if (e?.name !== "AbortError") setResult((prev) => ({ key, data: prev?.data ?? null, error: "Réseau trop lent ou coupé. Réessayez dans un instant." }));
+      });
+    return () => ctrl.abort();
+  }, [key]);
+
+  const loading = !!key && result?.key !== key;
+  const data = result?.data ?? null;
+  const error = result?.key === key ? result.error : null;
+
+  function chooseZone(id: string) {
+    if (id === "gps") return locate();
+    const z = zones.find((x) => String(x.id) === id);
+    if (z) setCenter({ lat: z.latitude, lng: z.longitude, label: z.name });
+  }
+
+  const places = data?.partners ?? [];
+
+  return (
+    <section aria-labelledby="autour" className="px-4 pt-6">
+      <h2 id="autour" className={`text-[2rem] leading-none tracking-[0.01em] ${POSTER}`}>
+        Manger <span className="text-flame">autour de moi</span>
+      </h2>
+      <p className="mt-2 text-[15px] text-muted">Commandez, payez en Mobile Money ou sur place, et récupérez votre plat avec votre numéro de retrait.</p>
+
+      {/* Position */}
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+        {located === "pending" && !center && <span className="rounded-full bg-sand px-3 py-2">Recherche de votre position…</span>}
+        {effective && (
+          <span className="rounded-full bg-night px-3 py-2 font-semibold text-sun">Autour de : {effective.label}</span>
+        )}
+        <label className="flex items-center gap-2">
+          <span className="sr-only">Choisir une zone</span>
+          <select
+            className="h-10 rounded-full border-2 border-night/15 bg-white px-3 text-sm font-semibold"
+            value=""
+            onChange={(e) => chooseZone(e.target.value)}
+          >
+            <option value="" disabled>
+              Choisir une zone
+            </option>
+            <option value="gps">📍 Ma position</option>
+            {zones.map((z) => (
+              <option key={z.id} value={z.id}>
+                {z.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {located === "refused" && !center && (
+        <p className="mt-2 text-[13px] text-muted">Position non disponible : choisissez une zone ci-dessus, ou autorisez la localisation dans votre navigateur.</p>
+      )}
+
+      {/* Filtres */}
+      <div className="mt-3 flex flex-wrap gap-2 text-sm">
+        <label className="flex h-10 items-center gap-2 rounded-full border-2 border-night/15 bg-white px-3 font-semibold">
+          <input type="checkbox" checked={filters.ouvert} onChange={(e) => setFilters({ ...filters, ouvert: e.target.checked })} />
+          Ouvert maintenant
+        </label>
+        <select className="h-10 rounded-full border-2 border-night/15 bg-white px-3 font-semibold" value={filters.type} onChange={(e) => setFilters({ ...filters, type: e.target.value })} aria-label="Type de vendeur">
+          {TYPES.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <select className="h-10 rounded-full border-2 border-night/15 bg-white px-3 font-semibold" value={filters.prix_max} onChange={(e) => setFilters({ ...filters, prix_max: e.target.value })} aria-label="Prix maximum">
+          {PRICES.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <form
+          className="flex"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setFilters({ ...filters, plat: plat.trim() });
+          }}
+        >
+          <input
+            type="search"
+            value={plat}
+            onChange={(e) => setPlat(e.target.value)}
+            placeholder="Un plat : poisson, akassa…"
+            className="h-10 w-48 rounded-l-full border-2 border-r-0 border-night/15 bg-white px-3"
+            aria-label="Type de plat"
+          />
+          <button type="submit" className="h-10 rounded-r-full bg-night px-3 font-semibold text-sun">
+            OK
+          </button>
+        </form>
+      </div>
+
+      {/* Liste / carte */}
+      <div className="mt-4 flex gap-2" role="tablist">
+        {(["liste", "carte"] as const).map((v) => (
+          <button
+            key={v}
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={`rounded-full px-4 py-2 text-[17px] tracking-wide ${POSTER} ${view === v ? "bg-night text-sun" : "border-2 border-night/15 bg-white text-night"}`}
+          >
+            {v === "liste" ? "Liste" : "Carte"}
+          </button>
+        ))}
+        {loading && <span className="self-center text-sm text-muted">Mise à jour…</span>}
+      </div>
+
+      <div className="mt-3">
+        {error && <p className="rounded-[18px] bg-white p-4 text-[15px] text-flame">{error}</p>}
+        {!error && data && places.length === 0 && (
+          <p className="rounded-[18px] bg-white p-4 text-[15px]">Aucun vendeur ne correspond à moins de 3 km. Essayez sans filtre ou une autre zone.</p>
+        )}
+        {view === "carte" && effective && places.length > 0 && <NearbyMap center={effective} places={places} />}
+        {view === "liste" && places.length > 0 && (
+          <ul className="flex flex-col gap-3">
+            {places.map((p) => (
+              <NearbyItem key={p.id} place={p} />
+            ))}
+          </ul>
+        )}
+      </div>
+      <p className="mt-3 text-xs text-muted">Temps à pied estimés (rues et foule non comptées précisément). Carte © contributeurs OpenStreetMap.</p>
+    </section>
+  );
+}
+
+function NearbyItem({ place }: { place: NearbyPlace }) {
+  return (
+    <li className="overflow-hidden rounded-[18px] border-2 border-night/8 bg-white">
+      <Link href={`/restaurants/${place.slug}`} className="flex items-stretch text-ink hover:text-ink">
+        <div className="flex w-20 shrink-0 flex-col items-center justify-center bg-lagoon px-2 py-3 text-center text-cream">
+          <span className="font-[family-name:var(--font-poster)] text-[2rem] leading-none">{place.walk_minutes}</span>
+          <span className="text-[11px] font-semibold tracking-wide uppercase">min à pied</span>
+        </div>
+        <div className="min-w-0 flex-1 p-3.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className={`text-[1.3rem] leading-tight tracking-[0.01em] ${POSTER}`}>{place.name}</h3>
+              <p className="text-[13px] text-muted">
+                {place.type_label}
+                {place.district && ` · ${place.district}`} · {place.walk_meters >= 1000 ? `${(place.walk_meters / 1000).toLocaleString("fr-FR")} km` : `${place.walk_meters} m`}
+                {!place.is_open && <strong className="ml-1 text-flame">· Fermé</strong>}
+              </p>
+            </div>
+            {place.price_from != null && (
+              <p className="shrink-0 text-right text-[12px] text-muted">
+                dès <span className="block font-[family-name:var(--font-poster)] text-xl leading-none text-flame">{money(place.price_from)} F</span>
+              </p>
+            )}
+          </div>
+          {place.dishes.length > 0 && <p className="mt-1.5 truncate text-[13px]">{place.dishes.map((d) => d.name).join(" · ")}</p>}
+          <span className="mt-2 inline-block rounded-full bg-lagoon px-4 py-1.5 text-sm font-semibold text-white">Commander</span>
+        </div>
+      </Link>
+    </li>
+  );
+}

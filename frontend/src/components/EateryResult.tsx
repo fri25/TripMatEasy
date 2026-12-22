@@ -12,7 +12,7 @@ export function hoursToday(hours: Partner["opening_hours"]): string | null {
   return slots?.length ? slots.map(([a, b]) => `${a}–${b}`).join(", ") : null;
 }
 
-export const eateryKind = (p: Pick<Partner, "type">) => (p.type === "maquis" ? "Maquis" : "Restaurant");
+export const eateryKind = (p: Pick<Partner, "type">) => (p.type === "maquis" ? "Maquis" : p.type === "stand" ? "Stand" : "Restaurant");
 
 /** Résultat restaurant / maquis, même disposition que les hôtels (photo, infos, note, bouton). */
 export function EateryResult({ place }: { place: Partner }) {

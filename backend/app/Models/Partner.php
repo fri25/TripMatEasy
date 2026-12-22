@@ -23,7 +23,7 @@ class Partner extends Model
     protected $fillable = [
         'owner_id', 'city_id', 'type', 'name', 'slug', 'description', 'district', 'address',
         'latitude', 'longitude', 'phone', 'whatsapp', 'payout_phone', 'payout_method',
-        'opening_hours', 'delivers_to_hotel', 'delivery_fee', 'commission_rate',
+        'opening_hours', 'is_open', 'delivers_to_hotel', 'delivery_fee', 'commission_rate',
     ];
 
     /** Jamais exposés dans le catalogue public ; rendus visibles pour le partenaire et l'admin. */
@@ -39,6 +39,7 @@ class Partner extends Model
             'payout_method' => PaymentMethod::class,
             'opening_hours' => 'array',
             'delivers_to_hotel' => 'boolean',
+            'is_open' => 'boolean',
             'commission_rate' => 'decimal:2',
             'rating_avg' => 'decimal:2',
             'verified_at' => 'datetime',
@@ -57,7 +58,7 @@ class Partner extends Model
 
     public function scopeEateries(Builder $query): Builder
     {
-        return $query->whereIn('type', [PartnerType::Restaurant, PartnerType::Maquis]);
+        return $query->whereIn('type', [PartnerType::Restaurant, PartnerType::Maquis, PartnerType::Stand]);
     }
 
     public function owner(): BelongsTo

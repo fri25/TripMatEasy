@@ -7,6 +7,8 @@ enum PartnerType: string
     case Hotel = 'hotel';
     case Restaurant = 'restaurant';
     case Maquis = 'maquis';
+    // Vendeuse de rue, stand de festival
+    case Stand = 'stand';
 
     public function label(): string
     {
@@ -14,6 +16,7 @@ enum PartnerType: string
             self::Hotel => 'Hôtel',
             self::Restaurant => 'Restaurant',
             self::Maquis => 'Maquis',
+            self::Stand => 'Stand',
         };
     }
 

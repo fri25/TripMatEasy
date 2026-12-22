@@ -1,6 +1,6 @@
 // Types partagés avec l'API Laravel (/api/v1). Montants en FCFA, entiers.
 
-export type PartnerType = "hotel" | "restaurant" | "maquis";
+export type PartnerType = "hotel" | "restaurant" | "maquis" | "stand";
 
 export interface Amenity {
   id: number;
@@ -149,7 +149,7 @@ export interface GuidePlace {
   id: number;
   name: string;
   slug: string;
-  type: "hotel" | "restaurant" | "maquis";
+  type: PartnerType;
   category: "hebergement" | "restauration";
   district: string | null;
   address: string | null;
@@ -169,3 +169,27 @@ export interface CityGuide {
   walk: { detour_factor: number; meters_per_minute: number };
   generated_at: string;
 }
+
+/** Recherche « autour de moi » (GET /nearby) */
+export type NearbyPlace = {
+  id: number;
+  name: string;
+  slug: string;
+  type: Exclude<PartnerType, "hotel">;
+  type_label: string;
+  district: string | null;
+  is_open: boolean;
+  latitude: number;
+  longitude: number;
+  distance_m: number;
+  walk_meters: number;
+  walk_minutes: number;
+  price_from: number | null;
+  dishes: { name: string; price: number }[];
+  photo: string | null;
+  rating_avg: number;
+};
+
+export type NearbyResponse = { center: { lat: number; lng: number }; radius: number; partners: NearbyPlace[] };
+
+export type Zone = { id: number; name: string; latitude: number; longitude: number };

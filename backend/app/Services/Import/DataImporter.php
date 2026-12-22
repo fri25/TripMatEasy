@@ -282,6 +282,7 @@ class DataImporter
             'hebergement', 'hotel', 'auberge', 'residence', 'guest house', 'gite' => PartnerType::Hotel,
             'restauration', 'restaurant' => PartnerType::Restaurant,
             'maquis' => PartnerType::Maquis,
+            'stand', 'vendeuse', 'vente de rue' => PartnerType::Stand,
             default => null,
         };
     }
