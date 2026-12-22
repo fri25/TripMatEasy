@@ -109,6 +109,7 @@ Route::prefix('v1')->group(function () {
             Route::post('partners', [AdminController::class, 'storePartner']);
             Route::put('partners/{partner}/status', [AdminController::class, 'setPartnerStatus']);
             Route::put('partners/{partner}/owner', [AdminController::class, 'assignOwner']);
+            Route::put('partners/{partner}/commission', [AdminController::class, 'setPartnerCommission']);
             Route::get('payments', [AdminController::class, 'payments']);
             Route::get('payouts', [AdminController::class, 'payouts']);
             Route::post('payouts/{payout}/retry', [AdminController::class, 'retryPayout']);

@@ -11,6 +11,7 @@ use App\Models\Booking;
 use App\Models\Order;
 use App\Models\Payout;
 use App\Models\Setting;
+use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,8 @@ use Illuminate\Support\Facades\DB;
  * Il part (status pending + ProcessPayout, avec ses nouvelles tentatives) quand :
  *   - le partenaire confirme l'arrivée, ou X heures après le jour d'arrivée sans litige ;
  *   - X heures après le jour de départ (checkout), arrivée enregistrée et sans litige ;
- *   - la commande passe « livrée ».
+ *   - la commande passe « récupérée » (ou « livrée »), ou X heures après « prête » si le
+ *     vendeur n'a pas touché « Récupérée » (réglage payout_after_ready_hours).
  * Une réservation annulée, remboursée ou à rembourser annule ses reversements programmés.
  */
 class PayoutRelease
@@ -138,6 +140,16 @@ class PayoutRelease
                 }
             });
 
+        // Commandes prêtes depuis X heures sans « Récupérée » : la part du vendeur part quand même
+        Payout::where('status', PayoutStatus::OnHold)->where('release_on', 'delivered')
+            ->where('source_type', (new Order)->getMorphClass())
+            ->distinct()->pluck('source_id')
+            ->each(function ($orderId) use (&$released) {
+                if ($order = Order::find($orderId)) {
+                    $released += $this->releaseIfDue($order);
+                }
+            });
+
         return ['checked_in' => $checkedIn, 'released' => $released];
     }
 
@@ -158,7 +170,16 @@ class PayoutRelease
         }
 
         if ($source instanceof Order) {
-            return $payout->release_on !== 'delivered' || $source->status === OrderStatus::Delivered;
+            if (in_array($source->status, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PendingPayment], true)) {
+                return false; // jamais de reversement sur une commande annulée
+            }
+            if ($payout->release_on !== 'delivered') {
+                return true;
+            }
+
+            return $source->status === OrderStatus::Delivered
+                || ($source->status === OrderStatus::Ready && $source->ready_at !== null
+                    && now()->greaterThanOrEqualTo($source->ready_at->copy()->addHours(Settings::payoutAfterReadyHours())));
         }
 
         return true;

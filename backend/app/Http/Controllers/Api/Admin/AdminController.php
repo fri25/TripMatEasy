@@ -23,6 +23,7 @@ use App\Models\Review;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Payments\PayoutRelease;
+use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -116,6 +117,16 @@ class AdminController extends Controller
         });
 
         return response()->json($partner->load('owner:id,name,phone', 'city:id,name')->makeVisible(Partner::PRIVATE_FIELDS), 201);
+    }
+
+    /** Commission propre à un vendeur (null : taux global). Ex. 0 % pendant le festival. */
+    public function setPartnerCommission(Request $request, Partner $partner): JsonResponse
+    {
+        $data = $request->validate(['commission_rate' => ['present', 'nullable', 'numeric', 'between:0,50']]);
+        $partner->commission_rate = $data['commission_rate'];
+        $partner->save();
+
+        return response()->json($partner->makeVisible(Partner::PRIVATE_FIELDS));
     }
 
     public function cities(): JsonResponse
@@ -224,6 +235,11 @@ class AdminController extends Controller
             'booking_hold_minutes' => Booking::holdMinutes(),
             'payout_trigger' => PayoutRelease::trigger()->value,
             'payout_delay_hours' => PayoutRelease::delayHours(),
+            // Commandes à emporter (Vodun Days)
+            'service_fee' => Settings::serviceFee(),
+            'order_expiry_minutes' => Settings::orderExpiryMinutes(),
+            'payout_after_ready_hours' => Settings::payoutAfterReadyHours(),
+            'max_pay_on_site_orders' => Settings::maxPayOnSiteOrders(),
         ]);
     }
 
@@ -237,6 +253,12 @@ class AdminController extends Controller
             'payout_trigger' => ['sometimes', Rule::enum(PayoutTrigger::class)],
             // Arrivée confirmée automatiquement X heures après le jour d'arrivée, sans litige
             'payout_delay_hours' => ['sometimes', 'integer', 'between:1,168'],
+            // Frais de service client, seulement sur les paiements en ligne (FCFA)
+            'service_fee' => ['sometimes', 'integer', 'between:0,5000'],
+            'order_expiry_minutes' => ['sometimes', 'integer', 'between:3,60'],
+            // Reversement automatique X heures après « Prête » sans « Récupérée »
+            'payout_after_ready_hours' => ['sometimes', 'integer', 'between:1,72'],
+            'max_pay_on_site_orders' => ['sometimes', 'integer', 'between:0,10'],
         ]);
         abort_if($data === [], 422, 'Aucun réglage à enregistrer.');
         foreach ($data as $key => $value) {
