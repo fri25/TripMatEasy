@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminController;
+use App\Http\Controllers\Api\Admin\FestivalController;
 use App\Http\Controllers\Api\Admin\FieldSignupController;
 use App\Http\Controllers\Api\Admin\LandmarkController;
 use App\Http\Controllers\Api\Admin\TodoController;
@@ -120,6 +121,8 @@ Route::prefix('v1')->group(function () {
             Route::apiResource('landmarks', LandmarkController::class)->except('show');
             // Bloc « À traiter » du tableau de bord
             Route::get('todo', [TodoController::class, 'index']);
+            // Tableau de bord du festival, jour par jour
+            Route::get('festival', [FestivalController::class, 'index']);
             Route::put('payments/{payment}/refunded', [TodoController::class, 'markRefunded']);
             Route::get('cities', [AdminController::class, 'cities']);
             Route::get('settings', [AdminController::class, 'settings']);
