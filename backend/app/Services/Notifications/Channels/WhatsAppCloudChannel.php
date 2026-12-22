@@ -52,6 +52,18 @@ class WhatsAppCloudChannel implements MessageChannel
                 'parameters' => [['type' => 'payload', 'payload' => $payload]],
             ];
         }
+        // Lien (écran vendeur, suivi de commande) : bouton URL du modèle, après les réponses
+        // rapides. Meta n'accepte qu'une fin d'URL variable : on envoie le chemin et la requête.
+        if ($message->link && in_array($message->template, $this->config['templates_with_link'] ?? [], true)) {
+            $parts = parse_url($message->link);
+            $suffix = ltrim(($parts['path'] ?? '').(isset($parts['query']) ? '?'.$parts['query'] : ''), '/');
+            $components[] = [
+                'type' => 'button',
+                'sub_type' => 'url',
+                'index' => (string) count($message->buttons),
+                'parameters' => [['type' => 'text', 'text' => $suffix]],
+            ];
+        }
 
         return ['type' => 'template', 'template' => ['name' => $name, 'language' => ['code' => 'fr'], 'components' => $components]];
     }

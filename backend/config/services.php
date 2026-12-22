@@ -73,7 +73,15 @@ return [
             'payment_receipt' => env('WA_TPL_PAYMENT_RECEIPT', 'recu_paiement'),
             'payout_sent' => env('WA_TPL_PAYOUT_SENT', 'versement_partenaire'),
             'admin_alert' => env('WA_TPL_ADMIN_ALERT', 'alerte_admin'),
+            // Vodun Days : commandes à emporter. Chaque modèle a un bouton « lien » dont l'URL
+            // est https://<domaine>/{{1}} : la fin du lien (chemin signé) est envoyée en paramètre.
+            'vendor_new_order' => env('WA_TPL_VENDOR_NEW_ORDER', 'vendeur_nouvelle_commande'),
+            'vendor_welcome' => env('WA_TPL_VENDOR_WELCOME', 'vendeur_bienvenue'),
+            'order_ready' => env('WA_TPL_ORDER_READY', 'commande_prete'),
+            'partner_order_cancelled' => env('WA_TPL_ORDER_CANCELLED', 'commande_annulee'),
         ],
+        // Modèles validés AVEC un bouton lien (les anciens modèles n'en ont pas : Meta refuserait)
+        'templates_with_link' => ['vendor_new_order', 'vendor_welcome', 'order_ready'],
         'support_number' => env('WHATSAPP_SUPPORT_NUMBER'),
     ],
 
