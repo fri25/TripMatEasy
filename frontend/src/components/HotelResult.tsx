@@ -81,11 +81,15 @@ export function HotelResult({ hotel, href, nights = 0 }: { hotel: Partner; href:
 
           <div className="flex flex-col items-end gap-0.5 text-right lg:ml-auto">
             {few && <span className="text-[11px] font-semibold text-flame lg:hidden">Plus que {cheapest!.available_rooms}</span>}
-            <span className="text-[11px] text-muted">{nights ? `${nights} nuit${nights > 1 ? "s" : ""}` : "À partir de"}</span>
-            <span className="font-display text-lg leading-none font-bold lg:text-2xl">
-              {price ? `${money(nights ? price * nights : price)} FCFA` : "—"}
-            </span>
-            {!nights && <span className="text-[11px] text-muted">par nuit</span>}
+            {price ? (
+              <>
+                <span className="text-[11px] text-muted">{nights ? `${nights} nuit${nights > 1 ? "s" : ""}` : "À partir de"}</span>
+                <span className="font-display text-lg leading-none font-bold lg:text-2xl">{money(nights ? price * nights : price)} FCFA</span>
+                {!nights && <span className="text-[11px] text-muted">par nuit</span>}
+              </>
+            ) : (
+              <span className="text-xs text-muted">Tarifs bientôt en ligne</span>
+            )}
             <span className="mt-2 hidden h-10 items-center rounded-lg bg-lagoon px-4 text-sm font-semibold text-white group-hover:bg-lagoon-dark lg:flex">
               Voir les disponibilités ›
             </span>

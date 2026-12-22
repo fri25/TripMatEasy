@@ -7,7 +7,7 @@ import type { Partner } from "@/lib/types";
  */
 export function ScoreBadge({ partner, size = "md", align = "right" }: { partner: Pick<Partner, "rating_avg" | "reviews_count">; size?: "sm" | "md"; align?: "left" | "right" }) {
   if (!partner.reviews_count) {
-    return <span className="rounded-md bg-mint px-2 py-1 text-[11px] font-semibold text-forest">Nouveau</span>;
+    return <span className="self-start rounded-md bg-mint px-2 py-1 text-[11px] font-semibold text-forest">Nouveau</span>;
   }
   const box = size === "sm" ? "size-8 text-[13px]" : "size-10 text-base";
   return (

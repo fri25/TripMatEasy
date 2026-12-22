@@ -80,7 +80,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee }: { par
         {visible.map((item) => {
           const qty = cart[item.id] ?? 0;
           return (
-            <li key={item.id} className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-2.5 ${qty ? "border-clay" : "border-transparent"}`}>
+            <li key={item.id} className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-2.5 ${qty ? "border-lagoon" : "border-transparent"}`}>
               <PhotoSlot alt={item.name} label="Plat" className="size-[60px] shrink-0 rounded-xl text-[10px]" />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[15px] font-semibold">{item.name}</span>
@@ -128,7 +128,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee }: { par
 
       <div className="grid grid-cols-2 gap-2 px-5 pt-1.5 lg:px-0 lg:pt-0">
         {(["delivery", "pickup"] as const).map((m) => (
-          <label key={m} className={`flex cursor-pointer items-center gap-2.5 rounded-[14px] border-2 bg-white p-3 lg:bg-sand text-[13px] font-semibold ${mode === m ? "border-clay" : "border-transparent"} ${m === "delivery" && !delivers ? "opacity-50" : ""}`}>
+          <label key={m} className={`flex cursor-pointer items-center gap-2.5 rounded-[14px] border-2 bg-white p-3 lg:bg-sand text-[13px] font-semibold ${mode === m ? "border-lagoon" : "border-transparent"} ${m === "delivery" && !delivers ? "opacity-50" : ""}`}>
             <input type="radio" name="mode" disabled={m === "delivery" && !delivers} checked={mode === m} onChange={() => setMode(m)} className="m-0 size-[18px]" />
             {m === "delivery" ? "Livré à l'hôtel" : "À emporter"}
           </label>
