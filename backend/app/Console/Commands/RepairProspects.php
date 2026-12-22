@@ -213,6 +213,7 @@ class RepairProspects extends Command
             '' => null,
             'active', 'actif', 'publie' => PartnerStatus::Active,
             'pending', 'en attente' => PartnerStatus::Pending,
+            'prospect' => PartnerStatus::Prospect,
             'suspended', 'suspendu' => PartnerStatus::Suspended,
             default => false,
         };

@@ -7,6 +7,7 @@ import { DashboardIcon, PinIcon, SettingsIcon, StarIcon, StoreIcon, TransferIcon
 const NAV = [
   { href: "/admin", label: "Vue d'ensemble", Icon: DashboardIcon },
   { href: "/admin/partenaires", label: "Partenaires", Icon: StoreIcon },
+  { href: "/admin/terrain", label: "Inscription terrain", Icon: PinIcon },
   { href: "/admin/transactions", label: "Transactions", Icon: WalletIcon },
   { href: "/admin/reversements", label: "Reversements", Icon: TransferIcon },
   { href: "/admin/avis", label: "Avis", Icon: StarIcon },

@@ -51,6 +51,7 @@ export const PAYOUT_RELEASE: Record<string, string> = {
 };
 
 export const PARTNER_STATUS: StatusMap = {
+  prospect: ["Prospect (pas encore accepté)", "neutral"],
   pending: ["En attente de vérification", "warning"],
   active: ["Actif", "good"],
   suspended: ["Suspendu", "critical"],
@@ -61,7 +62,7 @@ export const REVIEW_STATUS: StatusMap = {
   hidden: ["Masqué", "neutral"],
 };
 
-export const PARTNER_TYPE: Record<string, string> = { hotel: "Hôtel", restaurant: "Restaurant", maquis: "Maquis" };
+export const PARTNER_TYPE: Record<string, string> = { hotel: "Hôtel", restaurant: "Restaurant", maquis: "Maquis", stand: "Stand" };
 
 export const PAYMENT_METHOD: Record<string, string> = { mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Virement", card: "Carte bancaire" };
 

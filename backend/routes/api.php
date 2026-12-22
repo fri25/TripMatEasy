@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminController;
+use App\Http\Controllers\Api\Admin\FieldSignupController;
 use App\Http\Controllers\Api\Admin\LandmarkController;
 use App\Http\Controllers\Api\Admin\TodoController;
 use App\Http\Controllers\Api\Agent\BookingController;
@@ -107,6 +108,8 @@ Route::prefix('v1')->group(function () {
             Route::get('stats', [AdminController::class, 'stats']);
             Route::get('partners', [AdminController::class, 'partners']);
             Route::post('partners', [AdminController::class, 'storePartner']);
+            // Vodun Days : inscription d'un vendeur sur le terrain (GPS du téléphone de l'agent)
+            Route::post('vendors/field-signup', [FieldSignupController::class, 'store']);
             Route::put('partners/{partner}/status', [AdminController::class, 'setPartnerStatus']);
             Route::put('partners/{partner}/owner', [AdminController::class, 'assignOwner']);
             Route::put('partners/{partner}/commission', [AdminController::class, 'setPartnerCommission']);

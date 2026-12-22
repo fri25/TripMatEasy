@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
  * Seule exception : un champ encore vide d'une fiche existante (adresse, GPS…) peut être
  * complété depuis un CSV. Rien n'est supprimé. Relancer l'import ne change donc rien.
  *
- * Les nouvelles fiches importées d'un CSV sont « en attente » : l'admin les publie après
+ * Les nouvelles fiches importées d'un CSV sont « prospects » (non visibles) : l'admin les publie après
  * avoir rattaché le gérant et son numéro de reversement (sinon le reversement échouerait).
  */
 class DataImporter
@@ -141,9 +141,10 @@ class DataImporter
                     'payout_phone' => '',
                     'payout_method' => PaymentMethod::MtnMomo,
                 ]);
-                $partner->status = PartnerStatus::Pending;
+                // Repéré à l'avance : prospect, invisible tant qu'il n'a pas accepté (l'admin l'active)
+                $partner->status = PartnerStatus::Prospect;
                 $partner->save();
-                $this->log('créé', $label, "{$city->name}, en attente de validation admin");
+                $this->log('créé', $label, "{$city->name}, prospect (non visible tant qu'il n'a pas accepté)");
 
                 continue;
             }

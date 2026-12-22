@@ -30,7 +30,7 @@ interface AdminPartner {
 /** Compte provisoire des fiches de prospection (AtacoraProspectsSeeder) : aucun gérant ne s'y connecte. */
 const PROSPECT_OWNER_PHONE = "+22990000099";
 
-type Filter = "" | "pending" | "active" | "suspended";
+type Filter = "" | "prospect" | "pending" | "active" | "suspended";
 
 /** Partenaires : inscription accompagnée, validation après visite, suspension (CDC 4.3.1 et 4.4.1). */
 export default function AdminPartnersPage() {
@@ -74,7 +74,7 @@ export default function AdminPartnersPage() {
       {creating && <NewPartnerForm onDone={() => (setCreating(false), setStatus("pending"), reload())} onCancel={() => setCreating(false)} />}
 
       {error && <p role="alert" className="mb-3 text-sm font-medium text-clay-dark">{error}</p>}
-      <Tabs value={status} onChange={(v) => (setStatus(v), setPage(1))} options={[["", "Tous"], ["pending", "À vérifier"], ["active", "Actifs"], ["suspended", "Suspendus"]]} />
+      <Tabs value={status} onChange={(v) => (setStatus(v), setPage(1))} options={[["", "Tous"], ["prospect", "Prospects"], ["pending", "À vérifier"], ["active", "Actifs"], ["suspended", "Suspendus"]]} />
       <Panel>
         {!data ? <Loading /> : data.data.length === 0 ? <Empty>Aucun partenaire dans cette liste.</Empty> : (
           <>

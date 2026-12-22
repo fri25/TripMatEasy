@@ -107,7 +107,7 @@ class ImportDataTest extends TestCase
         $this->assertTrue($ouidah->is_active);
         $hotel = Partner::where('slug', 'hotel-de-la-plage-ouidah')->firstOrFail();
         $this->assertSame(PartnerType::Hotel, $hotel->type);
-        $this->assertSame(PartnerStatus::Pending, $hotel->status, 'publiée par un admin seulement');
+        $this->assertSame(PartnerStatus::Prospect, $hotel->status, 'prospect : publiée par un admin seulement, après accord');
         $this->assertSame('+2290197000001', $hotel->phone);
         $this->assertEqualsWithDelta(6.341, (float) $hotel->latitude, 0.0001);
         $this->assertSame(PartnerType::Restaurant, Partner::where('slug', 'maquis-chez-tanti-ouidah')->value('type'));
