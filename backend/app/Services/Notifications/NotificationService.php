@@ -104,10 +104,11 @@ class NotificationService
         if (! $o->user?->phone) {
             return;
         }
-        $pay = $o->payment_mode === OrderPaymentMode::OnSite ? " À payer sur place : {$this->fcfa($o->total_amount)}." : '';
+        // Jamais vide : Meta refuse un paramètre de modèle vide
+        $pay = $o->payment_mode === OrderPaymentMode::OnSite ? "À payer sur place : {$this->fcfa($o->total_amount)}." : 'Déjà payée.';
         $this->send($o->user->phone, Message::make(
             'order_ready',
-            "Votre commande {$o->pickup_code} chez {$o->partner->name} est prête ! Allez la chercher et montrez ce numéro.{$pay}",
+            "Votre commande {$o->pickup_code} chez {$o->partner->name} est prête ! Allez la chercher et montrez ce numéro. {$pay}",
             $o,
             [(string) $o->pickup_code, $o->partner->name, $pay],
             link: rtrim(config('platform.frontend_url'), '/')."/commandes/{$o->id}",
@@ -219,9 +220,9 @@ class NotificationService
         if ($o->payment_mode === OrderPaymentMode::OnSite || $o->payments()->where('status', 'approved')->exists()) {
             $this->send($this->partnerPhone($o->partner), Message::make(
                 'partner_order_cancelled',
-                "Commande {$o->pickup_code} ({$o->reference}) annulée par le client. Ne la préparez pas.",
+                'Commande '.($o->pickup_code ?? $o->reference)." ({$o->reference}) annulée par le client. Ne la préparez pas.",
                 $o,
-                [(string) $o->pickup_code, $o->reference],
+                [$o->pickup_code ?? $o->reference, $o->reference],
             ));
         }
     }
