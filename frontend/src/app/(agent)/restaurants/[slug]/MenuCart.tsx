@@ -1,27 +1,43 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { PhotoSlot } from "@/components/ui";
-import { ApiError, apiFetch } from "@/lib/api";
+import { API_BASE, ApiError, apiFetch } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { MenuCategory, Order } from "@/lib/types";
 import { ensureLoggedIn } from "@/lib/useSession";
 
-/** Menu par catégorie, panier, mode de retrait et commande (écran 3). */
-export function MenuCart({ partnerId, categories, delivers, deliveryFee }: { partnerId: number; categories: MenuCategory[]; delivers: boolean; deliveryFee: number }) {
+/**
+ * Menu par catégorie, panier, mode de retrait et commande (écran 3).
+ * À emporter : paiement en ligne (MoMo, Moov, avec frais de service affichés) ou sur place.
+ */
+export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen = true }: { partnerId: number; categories: MenuCategory[]; delivers: boolean; deliveryFee: number; isOpen?: boolean }) {
   const router = useRouter();
   const [tab, setTab] = useState(categories[0]?.id);
   const [cart, setCart] = useState<Record<number, number>>({});
-  const [mode, setMode] = useState<"delivery" | "pickup">(delivers ? "delivery" : "pickup");
+  // Vodun Days : le retrait est privilégié (foule, centre-ville piéton)
+  const [mode, setMode] = useState<"delivery" | "pickup">("pickup");
+  const [payment, setPayment] = useState<"online" | "on_site">("online");
+  const [serviceFee, setServiceFee] = useState(0);
+
+  // Frais de service (réglage admin), affichés avant la commande
+  useEffect(() => {
+    fetch(`${API_BASE}/orders/fees`, { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((f: { service_fee: number } | null) => f && setServiceFee(f.service_fee))
+      .catch(() => {});
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const items = useMemo(() => categories.flatMap((c) => c.items), [categories]);
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const subtotal = items.reduce((sum, i) => sum + (cart[i.id] ?? 0) * i.price, 0);
-  const total = subtotal + (mode === "delivery" && count ? deliveryFee : 0);
+  const onSite = mode === "pickup" && payment === "on_site";
+  const fee = count && !onSite ? serviceFee : 0;
+  const total = subtotal + (mode === "delivery" && count ? deliveryFee : 0) + fee;
   const visible = categories.find((c) => c.id === tab)?.items ?? [];
 
   const change = (id: number, delta: number) =>
@@ -47,11 +63,13 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee }: { par
         json: {
           partner_id: partnerId,
           fulfillment: mode,
+          payment_mode: onSite ? "on_site" : "online",
           delivery_booking_id: current?.id,
           items: Object.entries(cart).map(([id, quantity]) => ({ menu_item_id: Number(id), quantity })),
         },
       });
-      router.push(`/paiement?type=order&id=${created.id}`);
+      // Sur place : numéro de retrait tout de suite. En ligne : paiement d'abord.
+      router.push(onSite ? `/commandes/${created.id}` : `/paiement?type=order&id=${created.id}`);
     } catch (e) {
       setError(e instanceof ApiError ? Object.values(e.errors)[0]?.[0] ?? e.message : (e as Error).message);
       setBusy(false);
@@ -121,6 +139,9 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee }: { par
           {mode === "delivery" && deliveryFee > 0 && (
             <li className="flex justify-between text-muted"><span>Livraison</span><span>{money(deliveryFee)}</span></li>
           )}
+          {fee > 0 && (
+            <li className="flex justify-between text-muted"><span>Frais de service (paiement en ligne)</span><span>{money(fee)}</span></li>
+          )}
         </ul>
       ) : (
         <p className="hidden pb-4 text-sm text-muted lg:block">Ajoutez des plats depuis le menu.</p>
@@ -135,13 +156,35 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee }: { par
         ))}
       </div>
 
+      {mode === "pickup" && (
+        <fieldset className="mt-2 grid grid-cols-2 gap-2 px-5 lg:px-0">
+          <legend className="sr-only">Paiement</legend>
+          {(["online", "on_site"] as const).map((p) => (
+            <label key={p} className={`flex cursor-pointer items-start gap-2.5 rounded-[14px] border-2 bg-white p-3 text-[13px] font-semibold lg:bg-sand ${payment === p ? "border-lagoon" : "border-transparent"}`}>
+              <input type="radio" name="payment" checked={payment === p} onChange={() => setPayment(p)} className="m-0 mt-0.5 size-[18px]" />
+              <span>
+                {p === "online" ? "Payer maintenant" : "Payer sur place"}
+                <span className="block text-[11px] font-normal text-muted">
+                  {p === "online" ? `MoMo, Moov${serviceFee ? ` · frais ${money(serviceFee)} F` : ""}` : "Au vendeur, au retrait · sans frais"}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {count > 0 && fee > 0 && (
+        <p className="mx-5 mt-2 text-xs text-muted lg:mx-0">
+          Plats {money(subtotal)} F + frais de service {money(fee)} F = <strong className="text-ink">{money(total)} FCFA</strong>
+        </p>
+      )}
+      {!isOpen && <p role="status" className="mx-5 mt-3 rounded-xl bg-blush px-3 py-2 text-sm font-medium text-clay-dark lg:mx-0">Ce vendeur est fermé pour le moment.</p>}
       {error && <p role="alert" className="mx-5 mt-3 lg:mx-0 text-sm font-medium text-clay-dark">{error}</p>}
 
       <div className="flex-1" />
       <div className="sticky bottom-0 px-5 pt-3.5 pb-5 lg:static lg:px-0 lg:pb-0">
         <button
           onClick={order}
-          disabled={!count || busy}
+          disabled={!count || busy || !isOpen}
           className="flex h-14 w-full items-center justify-between rounded-[18px] bg-lagoon pr-2 pl-5 text-white disabled:opacity-60"
         >
           <span className="flex items-center gap-2.5 text-[15px] font-semibold">

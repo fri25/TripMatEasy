@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Agent;
 
 use App\Enums\BookingStatus;
+use App\Enums\OrderPaymentMode;
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Exceptions\PaymentGatewayException;
@@ -12,6 +14,7 @@ use App\Models\GroupBooking;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Payments\PaymentService;
+use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -48,6 +51,9 @@ class PaymentController extends Controller
         if ($payable instanceof Booking) {
             $this->holdRoomDuringPayment($payable);
         }
+        if ($payable instanceof Order) {
+            $this->keepOrderOpenDuringPayment($payable);
+        }
 
         try {
             $payment = $payments->initiate($payable, PaymentMethod::from($data['method']), $data['phone'] ?? null, $user);
@@ -76,6 +82,27 @@ class PaymentController extends Controller
 
             if ($booking->group_booking_id === null) {
                 $booking->update(['expires_at' => max($booking->expires_at, now()->addMinutes(Booking::holdMinutes()))]);
+            }
+        });
+    }
+
+    /**
+     * Une commande se paie en ligne seulement si elle attend son paiement dans le délai.
+     * Chaque essai laisse le temps de valider sur le téléphone, dans la limite de 3 essais.
+     */
+    private function keepOrderOpenDuringPayment(Order $order): void
+    {
+        DB::transaction(function () use ($order) {
+            $order = Order::lockForUpdate()->findOrFail($order->id);
+
+            abort_if($order->payment_mode === OrderPaymentMode::OnSite, 409, 'Cette commande se paie sur place, au vendeur.');
+            abort_if($order->status !== OrderStatus::PendingPayment || $order->isPaymentExpired(), 409,
+                'Le délai de paiement de cette commande est dépassé. Refaites la commande.');
+            abort_if($order->payments()->where('status', '!=', PaymentStatus::Failed)->count() >= 3, 429,
+                'Trop d\'essais de paiement pour cette commande. Refaites la commande.');
+
+            if ($order->group_booking_id === null) {
+                $order->update(['expires_at' => max($order->expires_at, now()->addMinutes(Settings::orderExpiryMinutes()))]);
             }
         });
     }

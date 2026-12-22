@@ -1,10 +1,9 @@
 <?php
 
 use App\Enums\BookingStatus;
-use App\Enums\OrderStatus;
 use App\Models\Booking;
-use App\Models\Order;
 use App\Services\Notifications\NotificationService;
+use App\Services\Orders\OrderService;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -22,13 +21,10 @@ Schedule::call(function () {
         ->update(['status' => BookingStatus::Cancelled, 'cancelled_at' => now(), 'cancellation_reason' => Booking::EXPIRY_REASON]);
 })->name('expire-unpaid-bookings')->everyMinute()->withoutOverlapping();
 
-// Commandes de repas non payées : annulées après 30 min.
-Schedule::call(function () {
-    Order::where('status', OrderStatus::PendingPayment)
-        ->whereNull('group_booking_id')
-        ->where('created_at', '<', now()->subMinutes(30))
-        ->update(['status' => OrderStatus::Cancelled, 'status_changed_at' => now()]);
-})->name('expire-unpaid-orders')->everyFiveMinutes()->withoutOverlapping();
+// Commandes non payées en ligne dans le délai (réglage order_expiry_minutes, 10 min par défaut) :
+// annulées. Un paiement qui arrive ensuite passe « à rembourser » (Order::markAsPaid).
+Schedule::call(fn (OrderService $orders) => $orders->expireUnpaid())
+    ->name('expire-unpaid-orders')->everyMinute()->withoutOverlapping();
 
 // Partenaire qui ne confirme pas : relance automatique puis alerte admin (CDC 10).
 // L'annulation + remboursement automatiques attendent les règles d'annulation (CDC 5).

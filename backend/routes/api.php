@@ -56,7 +56,9 @@ Route::prefix('v1')->group(function () {
 
         // Agent (et tout utilisateur qui réserve pour lui-même)
         Route::apiResource('bookings', BookingController::class)->only(['index', 'store', 'show']);
+        Route::get('orders/fees', [OrderController::class, 'fees']);
         Route::apiResource('orders', OrderController::class)->only(['index', 'store', 'show']);
+        Route::post('orders/{order}/cancel', [OrderController::class, 'cancel']);
         Route::get('payment-methods', [PaymentController::class, 'methods']);
         Route::post('payments', [PaymentController::class, 'store']);
         Route::get('payments/{payment:reference}', [PaymentController::class, 'show']);

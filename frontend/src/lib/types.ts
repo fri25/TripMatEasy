@@ -59,6 +59,8 @@ export interface Partner {
   phone: string;
   whatsapp: string | null;
   opening_hours: Record<string, [string, string][]> | null;
+  /** Interrupteur Ouvert / Fermé du vendeur */
+  is_open?: boolean;
   delivers_to_hotel: boolean;
   delivery_fee: number;
   rating_avg: string;
@@ -80,7 +82,7 @@ export interface City {
 }
 
 export type BookingStatus = "pending_payment" | "paid" | "confirmed" | "cancelled" | "completed" | "refunded" | "to_refund";
-export type OrderStatus = "pending_payment" | "received" | "preparing" | "ready" | "delivered" | "cancelled" | "refunded";
+export type OrderStatus = "pending_payment" | "received" | "pay_on_site" | "preparing" | "ready" | "delivered" | "cancelled" | "refunded";
 
 export interface Booking {
   id: number;
@@ -103,10 +105,22 @@ export interface Order {
   id: number;
   reference: string;
   fulfillment: "delivery" | "pickup";
+  payment_mode: "online" | "on_site";
+  /** Numéro de retrait court, unique par vendeur et par jour (ex. A-042) */
+  pickup_code: string | null;
+  subtotal: number;
+  delivery_fee: number;
+  service_fee: number;
   total_amount: number;
   status: OrderStatus;
-  partner: Pick<Partner, "id" | "name" | "slug">;
+  status_label: string;
+  expires_at: string | null;
+  ready_at: string | null;
+  cancellation_reason: string | null;
+  created_at: string;
+  partner: Pick<Partner, "id" | "name" | "slug"> & Partial<Pick<Partner, "phone" | "whatsapp" | "district" | "address" | "latitude" | "longitude">>;
   items: { id: number; name: string; quantity: number; total: number }[];
+  payments?: { reference: string; status: Payment["status"]; refund_required_at: string | null }[];
 }
 
 export type PaymentMethod = "mtn_momo" | "moov_money" | "card";

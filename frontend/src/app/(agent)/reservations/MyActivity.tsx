@@ -14,7 +14,7 @@ const BOOKING_LABEL: Record<Booking["status"], string> = {
   pending_payment: "À payer", paid: "Payée", confirmed: "Confirmée", cancelled: "Annulée", completed: "Terminée", refunded: "Remboursée", to_refund: "Remboursement en cours",
 };
 const ORDER_LABEL: Record<Order["status"], string> = {
-  pending_payment: "À payer", received: "Reçue", preparing: "En préparation", ready: "Prête", delivered: "Livrée", cancelled: "Annulée", refunded: "Remboursée",
+  pending_payment: "À payer", received: "Payée", pay_on_site: "À payer sur place", preparing: "En préparation", ready: "Prête", delivered: "Récupérée", cancelled: "Annulée", refunded: "Remboursée",
 };
 
 /** Réservations et commandes ; consultables hors ligne grâce au service worker (CDC 6). */
@@ -75,10 +75,10 @@ export function MyActivity() {
       <h2 className="px-1 pt-3 font-display text-base font-semibold">Repas</h2>
       {orders.length === 0 && <EmptyState>Aucune commande pour l&apos;instant.</EmptyState>}
       {orders.map((o) => (
-        <Link key={o.id} href={o.status === "pending_payment" ? `/paiement?type=order&id=${o.id}` : `/restaurants/${o.partner.slug}`} className="flex flex-col gap-1 rounded-[18px] bg-white p-3.5 text-ink">
+        <Link key={o.id} href={`/commandes/${o.id}`} className="flex flex-col gap-1 rounded-[18px] bg-white p-3.5 text-ink">
           <span className="flex justify-between text-[15px] font-semibold">
-            {o.partner.name}
-            <Status label={ORDER_LABEL[o.status]} pending={o.status === "pending_payment"} />
+            {o.pickup_code ? `${o.pickup_code} · ${o.partner.name}` : o.partner.name}
+            <Status label={o.status === "delivered" && o.fulfillment === "delivery" ? "Livrée" : ORDER_LABEL[o.status]} pending={o.status === "pending_payment"} />
           </span>
           <span className="text-xs text-muted">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")} · {money(o.total_amount)} FCFA</span>
         </Link>

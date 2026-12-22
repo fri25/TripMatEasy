@@ -178,6 +178,20 @@ class NotificationService
         ));
     }
 
+    /** Commande annulée par le client : le vendeur est prévenu s'il l'avait reçue. */
+    public function orderCancelled(Order $order): void
+    {
+        $o = $order->loadMissing('partner');
+        if ($o->payment_mode?->value === 'on_site' || $o->payments()->where('status', 'approved')->exists()) {
+            $this->send($this->partnerPhone($o->partner), Message::make(
+                'partner_order_cancelled',
+                "Commande {$o->pickup_code} ({$o->reference}) annulée par le client. Ne la préparez pas.",
+                $o,
+                [(string) $o->pickup_code, $o->reference],
+            ));
+        }
+    }
+
     public function payoutSent(Payout $payout): void
     {
         $this->send($payout->payout_phone, Message::make(

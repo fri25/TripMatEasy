@@ -18,9 +18,10 @@ use Illuminate\Support\Facades\DB;
  */
 class PartnerActionService
 {
-    /** Étapes d'une commande : reçue → en préparation → prête → livrée. */
+    /** Étapes : payée (ou à payer sur place) → en préparation → prête → récupérée (ou livrée). */
     public const ORDER_STEPS = [
         'received' => OrderStatus::Preparing,
+        'pay_on_site' => OrderStatus::Preparing,
         'preparing' => OrderStatus::Ready,
         'ready' => OrderStatus::Delivered,
     ];
@@ -97,7 +98,12 @@ class PartnerActionService
                 return null;
             }
             $next = $target ?? $next;
-            $fresh->update(['status' => $next, 'status_changed_at' => now()]);
+            $fresh->update(array_filter([
+                'status' => $next, 'status_changed_at' => now(),
+                // « Prête » : départ du délai de reversement automatique ; « Récupérée » : retrait
+                'ready_at' => $next === OrderStatus::Ready ? now() : null,
+                'picked_up_at' => $next === OrderStatus::Delivered ? now() : null,
+            ]));
 
             return $next;
         });

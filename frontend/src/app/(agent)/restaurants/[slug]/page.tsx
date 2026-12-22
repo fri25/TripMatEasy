@@ -99,7 +99,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
 
       <section id="menu" className="flex scroll-mt-24 flex-col pt-6 lg:pt-2">
         <h2 className="px-5 pb-1 font-display text-xl font-semibold lg:px-0 lg:text-2xl">Menu</h2>
-        <MenuCart partnerId={place.id} categories={place.menu_categories ?? []} delivers={place.delivers_to_hotel} deliveryFee={place.delivery_fee} />
+        <MenuCart partnerId={place.id} categories={place.menu_categories ?? []} delivers={place.delivers_to_hotel} deliveryFee={place.delivery_fee} isOpen={place.is_open ?? true} />
       </section>
 
       {(place.reviews?.length ?? 0) > 0 && <Reviews partner={place} />}

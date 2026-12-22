@@ -35,7 +35,13 @@ async function loadSummary(type: PayableType, id: string): Promise<Summary> {
     const o = await apiFetch<Order>(`/orders/${id}`);
     return {
       title: o.partner.name,
-      lines: o.items.map((i) => [`${i.quantity} × ${i.name}`, `${money(i.total)} FCFA`]),
+      lines: [
+        ...o.items.map((i): [string, string] => [`${i.quantity} × ${i.name}`, `${money(i.total)} FCFA`]),
+        ...(o.delivery_fee ? [["Livraison", `${money(o.delivery_fee)} FCFA`] as [string, string]] : []),
+        // Frais de service affichés avant de payer
+        ...(o.service_fee ? [["Frais de service", `${money(o.service_fee)} FCFA`] as [string, string]] : []),
+        ...(o.pickup_code ? [["Numéro de retrait", o.pickup_code] as [string, string]] : []),
+      ],
       total: o.total_amount,
       back: `/restaurants/${o.partner.slug}`,
     };
@@ -115,6 +121,17 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
       setError(err instanceof ApiError ? Object.values(err.errors)[0]?.[0] ?? err.message : "Connexion impossible. Réessayez.");
       setBusy(false);
     }
+  }
+
+  if (payment?.status === "approved" && type === "order") {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center lg:mx-auto lg:my-10 lg:max-w-xl lg:flex-none lg:rounded-3xl lg:bg-white lg:p-12 lg:shadow-float">
+        <span className="flex size-16 items-center justify-center rounded-full bg-mint text-3xl text-forest">✓</span>
+        <h1 className="font-display text-2xl font-semibold">Commande payée</h1>
+        <p className="text-sm text-muted">Le vendeur la prépare. Suivez-la et montrez votre numéro de retrait au comptoir.</p>
+        <Link href={`/commandes/${id}`} className="mt-2 flex h-[52px] items-center rounded-2xl bg-lagoon px-6 font-semibold text-white">Suivre ma commande</Link>
+      </div>
+    );
   }
 
   if (payment?.status === "approved") {

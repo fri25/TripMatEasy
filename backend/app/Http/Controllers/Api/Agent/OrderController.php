@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Api\Agent;
 
 use App\Enums\FulfillmentMode;
-use App\Enums\OrderStatus;
+use App\Enums\OrderPaymentMode;
 use App\Http\Controllers\Controller;
-use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\Partner;
+use App\Services\Orders\OrderService;
+use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -21,11 +21,13 @@ class OrderController extends Controller
         return response()->json($request->user()->orders()->with('partner:id,name,slug', 'items')->latest()->get());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, OrderService $orders): JsonResponse
     {
         $data = $request->validate([
             'partner_id' => ['required', 'exists:partners,id'],
-            'fulfillment' => ['required', Rule::enum(FulfillmentMode::class)],
+            'fulfillment' => ['nullable', Rule::enum(FulfillmentMode::class)],
+            // Paiement en ligne (MoMo, Moov, carte) ou au vendeur, au retrait
+            'payment_mode' => ['nullable', Rule::enum(OrderPaymentMode::class)],
             'delivery_booking_id' => ['nullable', 'required_if:fulfillment,delivery', 'exists:bookings,id'],
             'note' => ['nullable', 'string', 'max:255'],
             'items' => ['required', 'array', 'min:1'],
@@ -34,49 +36,44 @@ class OrderController extends Controller
         ]);
 
         $partner = Partner::active()->eateries()->findOrFail($data['partner_id']);
-        $fulfillment = FulfillmentMode::from($data['fulfillment']);
+        $fulfillment = FulfillmentMode::from($data['fulfillment'] ?? FulfillmentMode::Pickup->value);
+        $mode = OrderPaymentMode::from($data['payment_mode'] ?? OrderPaymentMode::Online->value);
         if ($fulfillment === FulfillmentMode::Delivery && ! $partner->delivers_to_hotel) {
             throw ValidationException::withMessages(['fulfillment' => 'Cet établissement ne livre pas.']);
         }
+        if ($fulfillment === FulfillmentMode::Delivery && $mode === OrderPaymentMode::OnSite) {
+            throw ValidationException::withMessages(['payment_mode' => 'Le paiement sur place est réservé aux commandes à emporter.']);
+        }
+        $booking = null;
         if (isset($data['delivery_booking_id'])) {
-            abort_unless($request->user()->bookings()->whereKey($data['delivery_booking_id'])->exists(), 422, 'Réservation inconnue.');
+            $booking = $request->user()->bookings()->whereKey($data['delivery_booking_id'])->first();
+            abort_unless($booking, 422, 'Réservation inconnue.');
         }
 
-        $menu = MenuItem::where('partner_id', $partner->id)->where('is_available', true)
-            ->whereIn('id', array_column($data['items'], 'menu_item_id'))->get()->keyBy('id');
+        $order = $orders->place($request->user(), $partner, $fulfillment, $mode, $data['items'], $data['note'] ?? null, $booking);
 
-        $order = DB::transaction(function () use ($data, $partner, $fulfillment, $menu, $request) {
-            $lines = collect($data['items'])->map(function ($line) use ($menu) {
-                $item = $menu->get($line['menu_item_id']) ?? throw ValidationException::withMessages(['items' => 'Un plat n\'est plus disponible.']);
+        return response()->json($order, 201);
+    }
 
-                return ['menu_item_id' => $item->id, 'name' => $item->name, 'unit_price' => $item->price, 'quantity' => $line['quantity'], 'total' => $item->price * $line['quantity']];
-            });
-            $subtotal = $lines->sum('total');
-            $fee = $fulfillment === FulfillmentMode::Delivery ? $partner->delivery_fee : 0;
+    /** Montant des frais de service, affiché au client avant de commander. */
+    public function fees(OrderService $orders): JsonResponse
+    {
+        return response()->json(['service_fee' => $orders->serviceFee(), 'expiry_minutes' => Settings::orderExpiryMinutes()]);
+    }
 
-            $order = Order::create([
-                'user_id' => $request->user()->id,
-                'partner_id' => $partner->id,
-                'fulfillment' => $fulfillment,
-                'delivery_booking_id' => $data['delivery_booking_id'] ?? null,
-                'note' => $data['note'] ?? null,
-                'subtotal' => $subtotal,
-                'delivery_fee' => $fee,
-                'total_amount' => $subtotal + $fee,
-                'status' => OrderStatus::PendingPayment,
-            ]);
-            $order->items()->createMany($lines->all());
+    /** Annulation par le client, avant « en préparation ». */
+    public function cancel(Request $request, Order $order, OrderService $orders): JsonResponse
+    {
+        abort_unless($order->user_id === $request->user()->id, 404);
+        abort_unless($orders->cancelByCustomer($order), 409, 'Cette commande est déjà en préparation : elle ne peut plus être annulée. Contactez le vendeur.');
 
-            return $order;
-        });
-
-        return response()->json($order->load('items'), 201);
+        return response()->json($order->refresh()->load('partner', 'items'));
     }
 
     public function show(Request $request, Order $order): JsonResponse
     {
         abort_unless($order->user_id === $request->user()->id, 404);
 
-        return response()->json($order->load('partner', 'items', 'payments'));
+        return response()->json($order->load('partner:id,name,slug,phone,whatsapp,district,address,latitude,longitude', 'items', 'payments:id,payable_id,payable_type,reference,status,amount,paid_at,refund_required_at'));
     }
 }

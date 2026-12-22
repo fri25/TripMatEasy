@@ -37,6 +37,14 @@ return [
         'backoff_seconds' => [60, 300, 900, 3600],
     ],
 
+    // Commandes de repas à emporter (réglages admin du même nom)
+    'orders' => [
+        'expiry_minutes' => (int) env('ORDER_EXPIRY_MINUTES', 10),
+        'service_fee' => (int) env('ORDER_SERVICE_FEE', 150),
+        'payout_after_ready_hours' => (int) env('ORDER_PAYOUT_AFTER_READY_HOURS', 2),
+        'max_pay_on_site_orders' => (int) env('ORDER_MAX_PAY_ON_SITE', 2),
+    ],
+
     'bookings' => [
         // Chambre bloquée pendant le paiement (minutes). Modifiable par l'admin (réglage
         // booking_hold_minutes) ; au-delà, la réservation expire et la chambre est libérée.
