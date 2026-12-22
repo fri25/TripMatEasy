@@ -81,12 +81,14 @@ services:
     restart: unless-stopped
 
   # API REST : réservations, commandes, paiements, répartition 10 % / 90 %
+  # /p/ : liens signés envoyés par WhatsApp (écran vendeur, confirmations) servis par Laravel.
+  # APP_URL doit valoir https://tripmateasy.eflex.app pour que ces liens soient valides.
   api:
     <<: *api
     expose: ["8000"]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.tripmateasy-api.rule=Host(`tripmateasy.eflex.app`) && (PathPrefix(`/api`) || PathPrefix(`/storage`))
+      - traefik.http.routers.tripmateasy-api.rule=Host(`tripmateasy.eflex.app`) && (PathPrefix(`/api`) || PathPrefix(`/storage`) || PathPrefix(`/p/`))
       - traefik.http.routers.tripmateasy-api.entrypoints=websecure
       - traefik.http.routers.tripmateasy-api.tls=true
       - traefik.http.routers.tripmateasy-api.tls.certresolver=letsencrypt

@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
+        // Derrière Traefik (HTTPS terminé par le proxy) : schéma et hôte d'origine pris en compte,
+        // sinon les liens signés (https://…) seraient refusés. L'API n'est joignable que par Traefik.
+        $middleware->trustProxies(at: '*');
         // Le webhook de l'agrégateur est authentifié par signature, pas par session
         // Liens partenaires : authentifiés par la signature de l'URL (navigateur WhatsApp sans cookie)
         $middleware->validateCsrfTokens(except: ['api/webhooks/*', 'p/*']);

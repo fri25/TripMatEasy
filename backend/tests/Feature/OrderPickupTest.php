@@ -101,7 +101,7 @@ class OrderPickupTest extends TestCase
         $this->assertSame('pay_on_site', $order['status']);
         $this->assertSame(0, $order['service_fee']);
         $this->assertNull($order['expires_at']);
-        $this->assertTrue(NotificationLog::where('template', 'partner_new_order')->where('notifiable_id', $order['id'])->exists());
+        $this->assertTrue(NotificationLog::where('template', 'vendor_new_order')->where('notifiable_id', $order['id'])->exists());
 
         // Pas de paiement en ligne sur une commande « sur place »
         $this->pay($order['id'])->assertStatus(409);

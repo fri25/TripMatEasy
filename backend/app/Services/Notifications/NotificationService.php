@@ -2,7 +2,11 @@
 
 namespace App\Services\Notifications;
 
+use App\Enums\FulfillmentMode;
 use App\Enums\NotificationChannel;
+use App\Enums\OrderPaymentMode;
+use App\Enums\OrderStatus;
+use App\Http\Controllers\VendorScreenController;
 use App\Jobs\DeliverMessage;
 use App\Mail\AdminAlert;
 use App\Models\Booking;
@@ -75,6 +79,14 @@ class NotificationService
     public function orderStatusChanged(Order $order): void
     {
         $order->loadMissing('user', 'partner');
+        if ($order->fulfillment === FulfillmentMode::Pickup) {
+            // À emporter : un seul message, quand c'est prêt (moins de messages à payer et à lire)
+            if ($order->status === OrderStatus::Ready) {
+                $this->orderReady($order);
+            }
+
+            return;
+        }
         if ($order->user?->phone) {
             $this->send($order->user->phone, Message::make(
                 'order_status',
@@ -83,6 +95,23 @@ class NotificationService
                 [$order->reference, $order->partner->name, $order->status->label()],
             ));
         }
+    }
+
+    /** Commande à emporter prête : WhatsApp au client (SMS en secours), avec le lien de suivi. */
+    public function orderReady(Order $order): void
+    {
+        $o = $order->loadMissing('user', 'partner');
+        if (! $o->user?->phone) {
+            return;
+        }
+        $pay = $o->payment_mode === OrderPaymentMode::OnSite ? " À payer sur place : {$this->fcfa($o->total_amount)}." : '';
+        $this->send($o->user->phone, Message::make(
+            'order_ready',
+            "Votre commande {$o->pickup_code} chez {$o->partner->name} est prête ! Allez la chercher et montrez ce numéro.{$pay}",
+            $o,
+            [(string) $o->pickup_code, $o->partner->name, $pay],
+            link: rtrim(config('platform.frontend_url'), '/')."/commandes/{$o->id}",
+        ));
     }
 
     public function groupMemberAllocated(GroupBookingMember $member): void
@@ -164,6 +193,11 @@ class NotificationService
     public function orderPaid(Order $order): void
     {
         $o = $order->loadMissing('partner', 'items', 'deliveryBooking.partner');
+        if ($o->fulfillment === FulfillmentMode::Pickup) {
+            $this->vendorNewOrder($o);
+
+            return;
+        }
         $lines = $o->items->map(fn ($i) => "{$i->quantity}× {$i->name}")->implode(', ');
         $where = $o->fulfillment->value === 'delivery'
             ? 'à livrer'.($o->deliveryBooking ? " à {$o->deliveryBooking->partner->name}" : ($o->note ? " ({$o->note})" : ''))
@@ -182,7 +216,7 @@ class NotificationService
     public function orderCancelled(Order $order): void
     {
         $o = $order->loadMissing('partner');
-        if ($o->payment_mode?->value === 'on_site' || $o->payments()->where('status', 'approved')->exists()) {
+        if ($o->payment_mode === OrderPaymentMode::OnSite || $o->payments()->where('status', 'approved')->exists()) {
             $this->send($this->partnerPhone($o->partner), Message::make(
                 'partner_order_cancelled',
                 "Commande {$o->pickup_code} ({$o->reference}) annulée par le client. Ne la préparez pas.",
@@ -190,6 +224,26 @@ class NotificationService
                 [(string) $o->pickup_code, $o->reference],
             ));
         }
+    }
+
+    /**
+     * Nouvelle commande à emporter, au vendeur : numéro de retrait, plats, mode de paiement et
+     * lien direct vers la commande sur l'écran vendeur (lien signé 24 h).
+     */
+    private function vendorNewOrder(Order $o): void
+    {
+        $lines = $o->items->map(fn ($i) => "{$i->quantity}× {$i->name}")->implode(', ');
+        $payment = $o->payment_mode === OrderPaymentMode::OnSite
+            ? "À ENCAISSER sur place : {$this->fcfa($o->total_amount)}"
+            : 'Déjà payée en ligne : '.$this->fcfa((int) $o->subtotal + (int) $o->delivery_fee);
+        $this->send($this->partnerPhone($o->partner), Message::make(
+            'vendor_new_order',
+            "Nouvelle commande {$o->pickup_code} : {$lines}. {$payment}. Touchez « En préparation » ou ouvrez vos commandes :",
+            $o,
+            [(string) $o->pickup_code, $lines, $payment],
+            [["order.advance:{$o->id}", 'En préparation']],
+            VendorScreenController::link($o->partner, $o),
+        ));
     }
 
     public function payoutSent(Payout $payout): void

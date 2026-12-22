@@ -16,10 +16,11 @@ export const BOOKING_STATUS: StatusMap = {
 
 export const ORDER_STATUS: StatusMap = {
   pending_payment: ["À payer", "neutral"],
-  received: ["Reçue", "warning"],
+  received: ["Payée", "warning"],
+  pay_on_site: ["À payer sur place", "warning"],
   preparing: ["En préparation", "info"],
   ready: ["Prête", "info"],
-  delivered: ["Livrée", "good"],
+  delivered: ["Récupérée / livrée", "good"],
   cancelled: ["Annulée", "critical"],
   refunded: ["Remboursée", "neutral"],
 };

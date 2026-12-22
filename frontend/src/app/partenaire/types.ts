@@ -19,6 +19,8 @@ export interface PartnerOrder {
   id: number;
   reference: string;
   fulfillment: "delivery" | "pickup";
+  payment_mode?: "online" | "on_site";
+  pickup_code?: string | null;
   total_amount: number;
   note: string | null;
   status: string;
@@ -46,9 +48,10 @@ export interface PayoutsResponse {
   payouts: import("@/lib/dashboard").Paginated<PartnerPayout>;
 }
 
-/** Étape suivante d'une commande (reçue → en préparation → prête → livrée). */
+/** Étape suivante d'une commande (payée ou à payer sur place → en préparation → prête → récupérée). */
 export const NEXT_ORDER_STEP: Record<string, [string, string] | undefined> = {
-  received: ["preparing", "Commencer la préparation"],
-  preparing: ["ready", "Marquer prête"],
-  ready: ["delivered", "Marquer livrée"],
+  received: ["preparing", "En préparation"],
+  pay_on_site: ["preparing", "En préparation"],
+  preparing: ["ready", "Prête"],
+  ready: ["delivered", "Récupérée"],
 };
