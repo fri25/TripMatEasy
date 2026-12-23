@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LogoMark } from "@/components/Logo";
+import { guideSeen, WelcomeGuide } from "@/components/WelcomeGuide";
 import { ApiError, apiFetch, session } from "@/lib/api";
 import { LangSwitch, useT } from "@/lib/lang";
 import type { User } from "@/lib/types";
@@ -13,7 +14,7 @@ export function LoginForm({ next }: { next: string }) {
   const t = useT();
   const [phone, setPhone] = useState("+229");
   const [code, setCode] = useState("");
-  const [step, setStep] = useState<"phone" | "code" | "profile">("phone");
+  const [step, setStep] = useState<"phone" | "code" | "profile" | "guide">("phone");
   const [profile, setProfile] = useState({ name: "", job_title: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,16 +43,21 @@ export function LoginForm({ next }: { next: string }) {
       run(async () => {
         const res = await apiFetch<{ token: string; user: User; profile_complete: boolean }>("/auth/verify", { method: "POST", json: { phone: cleanPhone, code } });
         session.set(res.token);
-        if (res.profile_complete) router.replace(next);
-        else setStep("profile");
+        if (!res.profile_complete) setStep("profile");
+        else if (!guideSeen()) setStep("guide");
+        else router.replace(next);
       });
     } else {
       run(async () => {
         await apiFetch("/me", { method: "PUT", json: profile });
-        router.replace(next);
+        // Première connexion sur ce téléphone : le guide avant de reprendre là où on allait
+        if (!guideSeen()) setStep("guide");
+        else router.replace(next);
       });
     }
   };
+
+  if (step === "guide") return <WelcomeGuide onDone={() => router.replace(next)} />;
 
   const field = "h-[50px] rounded-[14px] border-2 border-sand-deep bg-white px-3.5 text-base font-medium outline-none focus:border-clay";
 
