@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BackLink, LoadError } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { mapUrl, money } from "@/lib/format";
@@ -28,11 +28,24 @@ export function OrderTracker({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  // Numéro en plein écran, à montrer au vendeur dans la foule
+  const [big, setBig] = useState(false);
+  const lastStatus = useRef<Order["status"] | null>(null);
 
   const load = useCallback(
     () =>
       apiFetch<Order>(`/orders/${id}`).then(
         (o) => {
+          // Passage à « Prête » pendant que la page est ouverte : plein écran et vibration
+          if (lastStatus.current && lastStatus.current !== "ready" && o.status === "ready") {
+            setBig(true);
+            try {
+              navigator.vibrate?.([300, 150, 300]);
+            } catch {
+              // vibration refusée par le navigateur : le plein écran suffit
+            }
+          }
+          lastStatus.current = o.status;
           setOrder(o);
           setError(null);
         },
@@ -94,7 +107,14 @@ export function OrderTracker({ id }: { id: string }) {
         <span className="text-[13px] tracking-wide text-mint-ink uppercase">Numéro de retrait</span>
         <span className="font-display text-6xl font-bold tracking-wider" aria-live="polite">{order.pickup_code ?? order.reference}</span>
         <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">{order.status_label}</span>
-        {order.status === "ready" && <p className="text-base font-semibold">Votre commande est prête : allez la chercher et montrez ce numéro.</p>}
+        {order.status === "ready" && (
+          <>
+            <p className="text-base font-semibold">Votre commande est prête : allez la chercher et montrez ce numéro.</p>
+            <button type="button" onClick={() => setBig(true)} className="mt-1 h-12 rounded-full bg-white px-5 text-[15px] font-bold text-clay-dark">
+              Afficher le numéro en grand
+            </button>
+          </>
+        )}
       </header>
 
       {step !== undefined && (
@@ -162,8 +182,32 @@ export function OrderTracker({ id }: { id: string }) {
         )}
       </section>
 
+      {big && (
+        <PickupScreen code={order.pickup_code ?? order.reference} vendor={order.partner.name} onClose={() => setBig(false)} />
+      )}
+
       {error && <p role="alert" className="mx-5 mt-3 text-sm text-clay-dark">{error}</p>}
       {!done && <p className="mx-5 mt-4 text-[13px] text-muted">Mise à jour automatique toutes les 10 secondes. Vous recevrez aussi un WhatsApp quand ce sera prêt.</p>}
+    </div>
+  );
+}
+
+/** Plein écran « Prête » : le numéro à montrer au comptoir, lisible à bout de bras et au soleil. */
+function PickupScreen({ code, vendor, onClose }: { code: string; vendor: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Numéro de retrait" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-lagoon px-6 text-center text-white">
+      <span className="rounded-full bg-white/20 px-4 py-1.5 text-base font-bold">Prête chez {vendor}</span>
+      <span className="font-display text-[clamp(72px,26vw,160px)] leading-none font-black tracking-wide">{code}</span>
+      <p className="max-w-sm text-lg font-semibold">Montrez ce numéro au vendeur.</p>
+      <button type="button" onClick={onClose} autoFocus className="mt-4 h-14 rounded-full bg-white px-8 text-base font-bold text-clay-dark">
+        Fermer
+      </button>
     </div>
   );
 }
