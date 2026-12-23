@@ -28,12 +28,16 @@ async function parse<T>(res: Response): Promise<T> {
 async function serverGet<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(`${SERVER_BASE}${path}`, { headers: { Accept: "application/json" } });
-    // 404 : fiche absente ; 422 : ville inconnue (base vide ou slug périmé). Page vide, pas d'erreur.
-    if (res.status === 404 || res.status === 422) return null;
+    // 404 : fiche absente ; 422 : ville inconnue (base vide ou slug périmé).
+    // 5xx : API en panne ou en redémarrage. Dans tous les cas : page vide, jamais d'écran d'erreur.
+    if (!res.ok) {
+      if (res.status >= 500) console.error(`[catalogue] ${path} : l'API a répondu ${res.status}`);
+      return null;
+    }
     return await parse<T>(res);
-  } catch (e) {
-    if (e instanceof ApiError) throw e;
-    return null; // API injoignable : la page affiche un état vide
+  } catch {
+    // API injoignable (ou pré-rendu interrompu par Next) : la page affiche un état vide
+    return null;
   }
 }
 
