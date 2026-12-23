@@ -6,6 +6,7 @@ import { MinusIcon, PlusIcon } from "@/components/icons";
 import { PhotoSlot } from "@/components/ui";
 import { API_BASE, ApiError, apiFetch, photoUrl } from "@/lib/api";
 import { money } from "@/lib/format";
+import { useT } from "@/lib/lang";
 import type { MenuCategory, Order } from "@/lib/types";
 import { ensureLoggedIn } from "@/lib/useSession";
 
@@ -15,6 +16,7 @@ import { ensureLoggedIn } from "@/lib/useSession";
  */
 export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen = true }: { partnerId: number; categories: MenuCategory[]; delivers: boolean; deliveryFee: number; isOpen?: boolean }) {
   const router = useRouter();
+  const t = useT();
   const [tab, setTab] = useState(categories[0]?.id);
   const [cart, setCart] = useState<Record<number, number>>({});
   // Vodun Days : le retrait est privilégié (foule, centre-ville piéton)
@@ -56,7 +58,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
       // Livraison à l'hôtel : rattachée à la réservation en cours de l'agent
       const bookings = mode === "delivery" ? await apiFetch<{ id: number; status: string }[]>("/bookings") : [];
       const current = bookings.find((b) => b.status === "paid" || b.status === "confirmed");
-      if (mode === "delivery" && !current) throw new Error("La livraison à l'hôtel nécessite une réservation payée. Choisissez « À emporter ».");
+      if (mode === "delivery" && !current) throw new Error(t("La livraison à l'hôtel nécessite une réservation payée. Choisissez « À emporter ».", "Hotel delivery needs a paid booking. Choose “Takeaway”."));
 
       const created = await apiFetch<Order>("/orders", {
         method: "POST",
@@ -94,12 +96,12 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
       </div>
 
       <ul className="flex flex-col gap-2.5 px-5 py-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:px-0 lg:py-4">
-        {visible.length === 0 && <li className="rounded-2xl bg-white p-4 text-center text-sm text-muted">Rien dans cette catégorie pour le moment.</li>}
+        {visible.length === 0 && <li className="rounded-2xl bg-white p-4 text-center text-sm text-muted">{t("Rien dans cette catégorie pour le moment.", "Nothing in this category yet.")}</li>}
         {visible.map((item) => {
           const qty = cart[item.id] ?? 0;
           return (
             <li key={item.id} className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-2.5 ${qty ? "border-lagoon" : "border-transparent"}`}>
-              <PhotoSlot src={item.photos?.[0] && photoUrl(item.photos[0].path)} alt={item.name} label="Plat" className="size-[72px] shrink-0 rounded-[14px] text-[13px]" />
+              <PhotoSlot src={item.photos?.[0] && photoUrl(item.photos[0].path)} alt={item.name} label={t("Plat", "Dish")} className="size-[72px] shrink-0 rounded-[14px] text-[13px]" />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[15px] font-semibold">{item.name}</span>
                 {item.description && <span className="text-[13px] text-muted">{item.description}</span>}
@@ -107,16 +109,16 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
               </div>
               {qty ? (
                 <div className="flex items-center gap-2 rounded-xl bg-sand p-1">
-                  <button aria-label={`Retirer ${item.name}`} onClick={() => change(item.id, -1)} className="flex size-8 items-center justify-center rounded-[10px] bg-white">
+                  <button aria-label={`${t("Retirer", "Remove")} ${item.name}`} onClick={() => change(item.id, -1)} className="flex size-8 items-center justify-center rounded-[10px] bg-white">
                     <MinusIcon size={16} />
                   </button>
                   <span className="min-w-2.5 text-center font-semibold">{qty}</span>
-                  <button aria-label={`Ajouter ${item.name}`} onClick={() => change(item.id, 1)} className="flex size-8 items-center justify-center rounded-[10px] bg-clay text-white">
+                  <button aria-label={`${t("Ajouter", "Add")} ${item.name}`} onClick={() => change(item.id, 1)} className="flex size-8 items-center justify-center rounded-[10px] bg-clay text-white">
                     <PlusIcon size={16} />
                   </button>
                 </div>
               ) : (
-                <button aria-label={`Ajouter ${item.name}`} onClick={() => change(item.id, 1)} className="flex size-10 items-center justify-center rounded-xl bg-forest text-white">
+                <button aria-label={`${t("Ajouter", "Add")} ${item.name}`} onClick={() => change(item.id, 1)} className="flex size-10 items-center justify-center rounded-xl bg-forest text-white">
                   <PlusIcon size={18} />
                 </button>
               )}
@@ -127,7 +129,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
       </div>
 
       <aside className="flex flex-1 flex-col lg:sticky lg:top-24 lg:flex-none lg:rounded-3xl lg:bg-white lg:p-5 lg:shadow-float">
-      <h2 className="hidden pb-3 font-display text-lg font-semibold lg:block">Votre commande</h2>
+      <h2 className="hidden pb-3 font-display text-lg font-semibold lg:block">{t("Votre commande", "Your order")}</h2>
       {count > 0 ? (
         <ul className="hidden flex-col gap-1.5 pb-4 text-sm lg:flex">
           {items.filter((i) => cart[i.id]).map((i) => (
@@ -137,35 +139,37 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
             </li>
           ))}
           {mode === "delivery" && deliveryFee > 0 && (
-            <li className="flex justify-between text-muted"><span>Livraison</span><span>{money(deliveryFee)}</span></li>
+            <li className="flex justify-between text-muted"><span>{t("Livraison", "Delivery")}</span><span>{money(deliveryFee)}</span></li>
           )}
           {fee > 0 && (
-            <li className="flex justify-between text-muted"><span>Frais de service (paiement en ligne)</span><span>{money(fee)}</span></li>
+            <li className="flex justify-between text-muted"><span>{t("Frais de service (paiement en ligne)", "Service fee (online payment)")}</span><span>{money(fee)}</span></li>
           )}
         </ul>
       ) : (
-        <p className="hidden pb-4 text-sm text-muted lg:block">Ajoutez des plats depuis le menu.</p>
+        <p className="hidden pb-4 text-sm text-muted lg:block">{t("Ajoutez des plats depuis le menu.", "Add dishes from the menu.")}</p>
       )}
 
       <div className="grid grid-cols-2 gap-2 px-5 pt-1.5 lg:px-0 lg:pt-0">
         {(["delivery", "pickup"] as const).map((m) => (
           <label key={m} className={`flex cursor-pointer items-center gap-2.5 rounded-[14px] border-2 bg-white p-3 lg:bg-sand text-[13px] font-semibold ${mode === m ? "border-lagoon" : "border-transparent"} ${m === "delivery" && !delivers ? "opacity-50" : ""}`}>
             <input type="radio" name="mode" disabled={m === "delivery" && !delivers} checked={mode === m} onChange={() => setMode(m)} className="m-0 size-[18px]" />
-            {m === "delivery" ? "Livré à l'hôtel" : "À emporter"}
+            {m === "delivery" ? t("Livré à l'hôtel", "Delivered to hotel") : t("À emporter", "Takeaway")}
           </label>
         ))}
       </div>
 
       {mode === "pickup" && (
         <fieldset className="mt-2 grid grid-cols-2 gap-2 px-5 lg:px-0">
-          <legend className="sr-only">Paiement</legend>
+          <legend className="sr-only">{t("Paiement", "Payment")}</legend>
           {(["online", "on_site"] as const).map((p) => (
             <label key={p} className={`flex cursor-pointer items-start gap-2.5 rounded-[14px] border-2 bg-white p-3 text-[13px] font-semibold lg:bg-sand ${payment === p ? "border-lagoon" : "border-transparent"}`}>
               <input type="radio" name="payment" checked={payment === p} onChange={() => setPayment(p)} className="m-0 mt-0.5 size-[18px]" />
               <span>
-                {p === "online" ? "Payer maintenant" : "Payer sur place"}
+                {p === "online" ? t("Payer maintenant", "Pay now") : t("Payer sur place", "Pay at pickup")}
                 <span className="block text-[13px] font-normal text-muted">
-                  {p === "online" ? `MoMo, Moov${serviceFee ? ` · frais ${money(serviceFee)} F` : ""}` : "Au vendeur, au retrait · sans frais"}
+                  {p === "online"
+                    ? `MoMo, Moov${serviceFee ? ` · ${t("frais", "fee")} ${money(serviceFee)} F` : ""}`
+                    : t("Au vendeur, au retrait · sans frais", "To the seller, in cash · no fee")}
                 </span>
               </span>
             </label>
@@ -174,10 +178,10 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
       )}
       {count > 0 && fee > 0 && (
         <p className="mx-5 mt-2 text-[13px] text-muted lg:mx-0">
-          Plats {money(subtotal)} F + frais de service {money(fee)} F = <strong className="text-ink">{money(total)} FCFA</strong>
+          {t("Plats", "Dishes")} {money(subtotal)} F + {t("frais de service", "service fee")} {money(fee)} F = <strong className="text-ink">{money(total)} FCFA</strong>
         </p>
       )}
-      {!isOpen && <p role="status" className="mx-5 mt-3 rounded-xl bg-blush px-3 py-2 text-sm font-medium text-clay-dark lg:mx-0">Ce vendeur est fermé pour le moment.</p>}
+      {!isOpen && <p role="status" className="mx-5 mt-3 rounded-xl bg-blush px-3 py-2 text-sm font-medium text-clay-dark lg:mx-0">{t("Ce vendeur est fermé pour le moment.", "This seller is closed right now.")}</p>}
       {error && <p role="alert" className="mx-5 mt-3 lg:mx-0 text-sm font-medium text-clay-dark">{error}</p>}
 
       <div className="flex-1" />
@@ -189,7 +193,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
         >
           <span className="flex items-center gap-2.5 text-[15px] font-semibold">
             <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[13px]">{count}</span>
-            {busy ? "Un instant…" : "Commander"}
+            {busy ? t("Un instant…", "One moment…") : t("Commander", "Order")}
           </span>
           <span className="rounded-xl bg-white px-3.5 py-2.5 font-display text-sm font-bold text-clay-dark">{money(total)} FCFA</span>
         </button>

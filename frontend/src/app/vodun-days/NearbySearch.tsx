@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { API_BASE, photoUrl } from "@/lib/api";
 import { money } from "@/lib/format";
+import { KIND_TEXT, useT } from "@/lib/lang";
 import type { NearbyPlace, NearbyResponse, Zone } from "@/lib/types";
 
 /** Carte chargée seulement si le visiteur la demande : Leaflet ne pèse rien sur la liste en 3G. */
@@ -18,8 +19,9 @@ type Filters = { ouvert: boolean; type: string; plat: string; prix_max: string }
 
 // Ouidah centre, en attendant la position du visiteur ou les zones saisies dans l'admin
 const OUIDAH: Center = { lat: 6.3622, lng: 2.0851, label: "Ouidah centre" };
-const TYPES: [string, string][] = [["", "Tous"], ["maquis", "Maquis"], ["stand", "Stands"], ["restaurant", "Restaurants"]];
-const PRICES: [string, string][] = [["", "Tous les prix"], ["1000", "≤ 1 000 F"], ["2000", "≤ 2 000 F"], ["3500", "≤ 3 500 F"], ["5000", "≤ 5 000 F"]];
+const TYPES: [string, string, string][] = [["", "Tous", "All sellers"], ["maquis", "Maquis", "Maquis"], ["stand", "Stands", "Food stalls"], ["restaurant", "Restaurants", "Restaurants"]];
+const PRICES: [string, string, string][] = [["", "Tous les prix", "Any price"], ["1000", "≤ 1 000 F", "≤ 1,000 F"], ["2000", "≤ 2 000 F", "≤ 2,000 F"], ["3500", "≤ 3 500 F", "≤ 3,500 F"], ["5000", "≤ 5 000 F", "≤ 5,000 F"]];
+const MY_POSITION = "Ma position";
 const POSTER = "font-poster";
 
 /**
@@ -52,7 +54,7 @@ export function NearbySearch({ city }: { city: string }) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocated("ok");
-        setCenter({ lat: pos.coords.latitude, lng: pos.coords.longitude, label: "Ma position" });
+        setCenter({ lat: pos.coords.latitude, lng: pos.coords.longitude, label: MY_POSITION });
       },
       () => setLocated("refused"),
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
@@ -81,7 +83,7 @@ export function NearbySearch({ city }: { city: string }) {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: NearbyResponse) => setResult({ key, data: d, error: null }))
       .catch((e) => {
-        if (e?.name !== "AbortError") setResult((prev) => ({ key, data: prev?.data ?? null, error: "Réseau trop lent ou coupé. Réessayez dans un instant." }));
+        if (e?.name !== "AbortError") setResult((prev) => ({ key, data: prev?.data ?? null, error: "network" }));
       });
     return () => ctrl.abort();
   }, [key]);
@@ -97,31 +99,39 @@ export function NearbySearch({ city }: { city: string }) {
   }
 
   const places = data?.partners ?? [];
+  const t = useT();
 
   return (
     <section aria-labelledby="autour" className="px-4 pt-6">
       <h2 id="autour" className={`text-[2rem] leading-none tracking-[0.01em] ${POSTER}`}>
-        Manger <span className="text-flame">autour de moi</span>
+        {t("Manger", "Food")} <span className="text-flame">{t("autour de moi", "around me")}</span>
       </h2>
-      <p className="mt-2 text-[15px] text-muted">Commandez, payez en Mobile Money ou sur place, et récupérez votre plat avec votre numéro de retrait.</p>
+      <p className="mt-2 text-[15px] text-muted">
+        {t(
+          "Commandez, payez en Mobile Money ou sur place, et récupérez votre plat avec votre numéro de retrait.",
+          "Order, pay by Mobile Money or cash at pickup, and collect your meal with your pickup number.",
+        )}
+      </p>
 
       {/* Position */}
       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-        {located === "pending" && !center && <span className="rounded-full bg-sand px-3 py-2">Recherche de votre position…</span>}
+        {located === "pending" && !center && <span className="rounded-full bg-sand px-3 py-2">{t("Recherche de votre position…", "Finding your location…")}</span>}
         {effective && (
-          <span className="rounded-full bg-night px-3 py-2 font-semibold text-sun">Autour de : {effective.label}</span>
+          <span className="rounded-full bg-night px-3 py-2 font-semibold text-sun">
+            {t("Autour de :", "Around:")} {effective.label === MY_POSITION ? t("Ma position", "My location") : effective.label}
+          </span>
         )}
         <label className="flex items-center gap-2">
-          <span className="sr-only">Choisir une zone</span>
+          <span className="sr-only">{t("Choisir une zone", "Choose an area")}</span>
           <select
             className="h-10 rounded-full border-2 border-night/15 bg-white px-3 text-sm font-semibold"
             value=""
             onChange={(e) => chooseZone(e.target.value)}
           >
             <option value="" disabled>
-              Choisir une zone
+              {t("Choisir une zone", "Choose an area")}
             </option>
-            <option value="gps">📍 Ma position</option>
+            <option value="gps">📍 {t("Ma position", "My location")}</option>
             {zones.map((z) => (
               <option key={z.id} value={z.id}>
                 {z.name}
@@ -131,26 +141,31 @@ export function NearbySearch({ city }: { city: string }) {
         </label>
       </div>
       {located === "refused" && !center && (
-        <p className="mt-2 text-[13px] text-muted">Position non disponible : choisissez une zone ci-dessus, ou autorisez la localisation dans votre navigateur.</p>
+        <p className="mt-2 text-[13px] text-muted">
+          {t(
+            "Position non disponible : choisissez une zone ci-dessus, ou autorisez la localisation dans votre navigateur.",
+            "Location unavailable: choose an area above, or allow location access in your browser.",
+          )}
+        </p>
       )}
 
       {/* Filtres */}
       <div className="mt-3 flex flex-wrap gap-2 text-sm">
         <label className="flex h-10 items-center gap-2 rounded-full border-2 border-night/15 bg-white px-3 font-semibold">
           <input type="checkbox" checked={filters.ouvert} onChange={(e) => setFilters({ ...filters, ouvert: e.target.checked })} />
-          Ouvert maintenant
+          {t("Ouvert maintenant", "Open now")}
         </label>
-        <select className="h-10 rounded-full border-2 border-night/15 bg-white px-3 font-semibold" value={filters.type} onChange={(e) => setFilters({ ...filters, type: e.target.value })} aria-label="Type de vendeur">
-          {TYPES.map(([v, l]) => (
+        <select className="h-10 rounded-full border-2 border-night/15 bg-white px-3 font-semibold" value={filters.type} onChange={(e) => setFilters({ ...filters, type: e.target.value })} aria-label={t("Type de vendeur", "Type of seller")}>
+          {TYPES.map(([v, l, en]) => (
             <option key={v} value={v}>
-              {l}
+              {t(l, en)}
             </option>
           ))}
         </select>
-        <select className="h-10 rounded-full border-2 border-night/15 bg-white px-3 font-semibold" value={filters.prix_max} onChange={(e) => setFilters({ ...filters, prix_max: e.target.value })} aria-label="Prix maximum">
-          {PRICES.map(([v, l]) => (
+        <select className="h-10 rounded-full border-2 border-night/15 bg-white px-3 font-semibold" value={filters.prix_max} onChange={(e) => setFilters({ ...filters, prix_max: e.target.value })} aria-label={t("Prix maximum", "Maximum price")}>
+          {PRICES.map(([v, l, en]) => (
             <option key={v} value={v}>
-              {l}
+              {t(l, en)}
             </option>
           ))}
         </select>
@@ -165,9 +180,9 @@ export function NearbySearch({ city }: { city: string }) {
             type="search"
             value={plat}
             onChange={(e) => setPlat(e.target.value)}
-            placeholder="Un plat : poisson, akassa…"
+            placeholder={t("Un plat : poisson, akassa…", "A dish: fish, akassa…")}
             className="h-10 w-48 rounded-l-full border-2 border-r-0 border-night/15 bg-white px-3"
-            aria-label="Type de plat"
+            aria-label={t("Type de plat", "Dish")}
           />
           <button type="submit" className="h-10 rounded-r-full bg-night px-3 font-semibold text-sun">
             OK
@@ -185,16 +200,18 @@ export function NearbySearch({ city }: { city: string }) {
             onClick={() => setView(v)}
             className={`rounded-full px-4 py-2 text-[17px] tracking-wide ${POSTER} ${view === v ? "bg-night text-sun" : "border-2 border-night/15 bg-white text-night"}`}
           >
-            {v === "liste" ? "Liste" : "Carte"}
+            {v === "liste" ? t("Liste", "List") : t("Carte", "Map")}
           </button>
         ))}
-        {loading && <span className="self-center text-sm text-muted">Mise à jour…</span>}
+        {loading && <span className="self-center text-sm text-muted">{t("Mise à jour…", "Updating…")}</span>}
       </div>
 
       <div className="mt-3">
-        {error && <p className="rounded-[18px] bg-white p-4 text-[15px] text-flame">{error}</p>}
+        {error && <p className="rounded-[18px] bg-white p-4 text-[15px] text-flame">{t("Réseau trop lent ou coupé. Réessayez dans un instant.", "Network too slow or down. Try again in a moment.")}</p>}
         {!error && data && places.length === 0 && (
-          <p className="rounded-[18px] bg-white p-4 text-[15px]">Aucun vendeur ne correspond à moins de 3 km. Essayez sans filtre ou une autre zone.</p>
+          <p className="rounded-[18px] bg-white p-4 text-[15px]">
+            {t("Aucun vendeur ne correspond à moins de 3 km. Essayez sans filtre ou une autre zone.", "No seller matches within 3 km. Try without filters or another area.")}
+          </p>
         )}
         {view === "carte" && effective && places.length > 0 && <NearbyMap center={effective} places={places} />}
         {view === "liste" && places.length > 0 && (
@@ -205,12 +222,18 @@ export function NearbySearch({ city }: { city: string }) {
           </ul>
         )}
       </div>
-      <p className="mt-3 text-[13px] text-muted">Temps à pied estimés (rues et foule non comptées précisément). Carte © contributeurs OpenStreetMap.</p>
+      <p className="mt-3 text-[13px] text-muted">
+        {t(
+          "Temps à pied estimés (rues et foule non comptées précisément). Carte © contributeurs OpenStreetMap.",
+          "Estimated walking times (streets and crowds not precisely counted). Map © OpenStreetMap contributors.",
+        )}
+      </p>
     </section>
   );
 }
 
 function NearbyItem({ place }: { place: NearbyPlace }) {
+  const t = useT();
   const distance = place.walk_meters >= 1000 ? `${(place.walk_meters / 1000).toLocaleString("fr-FR")} km` : `${place.walk_meters} m`;
   return (
     <li className="overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)]">
@@ -223,7 +246,7 @@ function NearbyItem({ place }: { place: NearbyPlace }) {
           )}
           <span className="absolute inset-x-1.5 bottom-1.5 flex items-baseline justify-center gap-1 rounded-full bg-forest/90 px-2 py-0.5 text-cream backdrop-blur">
             <span className="font-poster text-base leading-none">{place.walk_minutes}</span>
-            <span className="text-[13px] font-bold">min à pied</span>
+            <span className="text-[13px] font-bold">{t("min à pied", "min walk")}</span>
           </span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col py-0.5">
@@ -231,14 +254,14 @@ function NearbyItem({ place }: { place: NearbyPlace }) {
             <h3 className={`min-w-0 text-[1.08rem] leading-tight ${POSTER}`}>{place.name}</h3>
             {place.price_from != null && (
               <p className="shrink-0 text-right text-[13px] text-muted">
-                dès <span className="block font-poster text-base leading-none text-clay">{money(place.price_from)} F</span>
+                {t("dès", "from")} <span className="block font-poster text-base leading-none text-clay">{money(place.price_from)} F</span>
               </p>
             )}
           </div>
           <p className="text-[14px] text-muted">
-            {place.type_label}
+            {t(...KIND_TEXT[place.type])}
             {place.district && ` · ${place.district}`} · {distance}
-            {!place.is_open && <strong className="ml-1 text-flame">· Fermé</strong>}
+            {!place.is_open && <strong className="ml-1 text-flame">· {t("Fermé", "Closed")}</strong>}
           </p>
           {place.dishes.length > 0 && <p className="mt-1 line-clamp-1 text-[14px]">{place.dishes.map((d) => d.name).join(" · ")}</p>}
           <span className="mt-auto flex items-center justify-between gap-2 pt-1.5">
@@ -247,7 +270,7 @@ function NearbyItem({ place }: { place: NearbyPlace }) {
             ) : (
               <span />
             )}
-            <span className="rounded-full bg-clay px-3.5 py-1 text-[13px] font-bold text-white">Commander</span>
+            <span className="rounded-full bg-clay px-3.5 py-1 text-[13px] font-bold text-white">{t("Commander", "Order")}</span>
           </span>
         </div>
       </Link>
