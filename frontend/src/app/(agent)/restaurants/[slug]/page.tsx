@@ -8,7 +8,8 @@ import { ScoreBadge } from "@/components/ScoreBadge";
 import { BackLink, VerifiedBadge } from "@/components/ui";
 import { catalog } from "@/lib/api";
 import { mapUrl, money } from "@/lib/format";
-import { KIND_TEXT, LangSwitch, T } from "@/lib/lang";
+import { LangSwitch, T } from "@/lib/lang";
+import { KIND_TEXT } from "@/lib/texts";
 import { MenuCart } from "./MenuCart";
 
 /**

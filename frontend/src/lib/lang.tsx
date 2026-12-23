@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import type { OrderStatus } from "./types";
 
 /**
  * Français / anglais pour les visiteurs des Vodun Days (parcours repas uniquement).
@@ -12,6 +11,9 @@ import type { OrderStatus } from "./types";
  * Les textes sont écrits côte à côte (`t("Bonjour", "Hello")`) : aucun fichier de traduction.
  */
 export type Lang = "fr" | "en";
+
+// Tables de libellés : dans un module sans "use client", lisibles aussi par les pages serveur
+export { KIND_TEXT, ORDER_STATUS_TEXT } from "./texts";
 
 const KEY = "tz.lang";
 const EVENT = "tz:lang";
@@ -83,23 +85,3 @@ export function LangSwitch({ tone = "dark", className = "" }: { tone?: "light" |
     </button>
   );
 }
-
-/** Statut d'une commande, dans la langue du visiteur. */
-export const ORDER_STATUS_TEXT: Record<OrderStatus, [fr: string, en: string]> = {
-  pending_payment: ["En attente de paiement", "Waiting for payment"],
-  received: ["Payée", "Paid"],
-  pay_on_site: ["À payer sur place", "Pay at pickup"],
-  preparing: ["En préparation", "Being prepared"],
-  ready: ["Prête", "Ready"],
-  delivered: ["Récupérée", "Picked up"],
-  cancelled: ["Annulée", "Cancelled"],
-  refunded: ["Remboursée", "Refunded"],
-};
-
-/** Type de vendeur, dans la langue du visiteur. */
-export const KIND_TEXT: Record<"maquis" | "stand" | "restaurant" | "hotel", [fr: string, en: string]> = {
-  maquis: ["Maquis", "Maquis (local eatery)"],
-  stand: ["Stand", "Food stall"],
-  restaurant: ["Restaurant", "Restaurant"],
-  hotel: ["Hébergement", "Accommodation"],
-};

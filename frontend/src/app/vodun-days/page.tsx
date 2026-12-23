@@ -8,7 +8,8 @@ import { SITE_URL } from "@/lib/site";
 import type { GuidePlace, Landmark } from "@/lib/types";
 import { BottomNav } from "@/components/BottomNav";
 import { Logo } from "@/components/Logo";
-import { KIND_TEXT, LangSwitch, T } from "@/lib/lang";
+import { LangSwitch, T } from "@/lib/lang";
+import { KIND_TEXT } from "@/lib/texts";
 import { Band } from "./Band";
 import { NearbySearch } from "./NearbySearch";
 

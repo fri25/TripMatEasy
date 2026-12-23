@@ -6,11 +6,11 @@ import { defaultCity, FESTIVAL_CITY } from "./festival";
 import type { City } from "./types";
 
 /**
- * Ville proposée tant que le visiteur n'en a pas choisi une autre : Ouidah jusqu'à la fin des
- * Vodun Days, Tanguiéta ensuite (date lue au chargement du module).
+ * Ville du pré-rendu (aucune date lue côté serveur). Dans le navigateur, la ville proposée suit
+ * la date : Ouidah jusqu'à la fin des Vodun Days, Tanguiéta ensuite (voir `read`).
  */
-export const DEFAULT_CITY = defaultCity();
-export const FALLBACK_CITIES: City[] = [{ id: 0, slug: DEFAULT_CITY, name: DEFAULT_CITY === FESTIVAL_CITY ? "Ouidah" : "Tanguiéta" }];
+export const DEFAULT_CITY = FESTIVAL_CITY;
+export const FALLBACK_CITIES: City[] = [{ id: 0, slug: FESTIVAL_CITY, name: "Ouidah" }];
 
 const KEY = "tme.city";
 const EVENT = "tme:city";
@@ -26,9 +26,9 @@ const subscribe = (onChange: () => void) => {
 
 function read(): string {
   try {
-    return localStorage.getItem(KEY) ?? DEFAULT_CITY;
+    return localStorage.getItem(KEY) ?? defaultCity();
   } catch {
-    return DEFAULT_CITY;
+    return defaultCity();
   }
 }
 

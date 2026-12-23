@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { eateryKind } from "@/components/EateryResult";
@@ -83,13 +84,16 @@ const cityOf = (q: Record<string, string | string[] | undefined>) => (typeof q.c
 
 async function HomeSearch({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const [q, cities] = await Promise.all([searchParams, catalog.cities()]);
+  await connection(); // ville par défaut selon la date : calculée à la requête, jamais au pré-rendu
   const city = cityOf(q);
   return <SearchCard city={city ?? defaultCity()} fromUrl={!!city} cities={cities} />;
 }
 
 /** Raccourcis, repas et hôtels mis en avant pour la ville choisie dans la recherche. */
 async function CityContent({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const city = cityOf(await searchParams) ?? defaultCity();
+  const q = await searchParams;
+  await connection();
+  const city = cityOf(q) ?? defaultCity();
   const [name, hotels, eateries] = await Promise.all([cityName(city), catalog.hotels(city), catalog.eateries(city)]);
 
   return (
