@@ -69,7 +69,7 @@ export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">
       {/* Repas à emporter autour du visiteur : la recherche s'ouvre directement, centrée sur Ouidah */}
       <NearbySearch city={CITY} />
 
-      <h2 className={`px-5 pt-8 pb-1 text-2xl leading-tight tracking-[0.01em] ${POSTER}`}>Où dormir et manger à Ouidah</h2>
+      <h2 className={`px-5 pt-8 pb-1 text-2xl leading-tight tracking-[0.01em] ${POSTER}`}>Où dormir à Ouidah, et toutes les adresses</h2>
 
       <Suspense fallback={<p className="px-5 py-6 text-[15px] text-muted">Chargement des établissements…</p>}>
         <Guide searchParams={searchParams} />
@@ -119,7 +119,10 @@ async function Guide({ searchParams }: Pick<PageProps<"/vodun-days">, "searchPar
   const filter: Filter = q.type === "hebergement" || q.type === "restauration" ? q.type : "tout";
   const guide = await cityGuide(CITY);
   // Réponse inattendue de l'API : liste vide plutôt qu'une page en erreur
-  const places = (Array.isArray(guide?.partners) ? guide.partners : []).filter((p) => filter === "tout" || p.category === filter);
+  const places = (Array.isArray(guide?.partners) ? guide.partners : [])
+    .filter((p) => filter === "tout" || p.category === filter)
+    // Les repas sont déjà listés au-dessus (« Manger autour de moi ») : l'hébergement passe en tête
+    .sort((a, b) => Number(b.category === "hebergement") - Number(a.category === "hebergement"));
   const landmarks = Array.isArray(guide?.landmarks) ? guide.landmarks : [];
 
   return (
