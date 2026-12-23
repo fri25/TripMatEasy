@@ -7,7 +7,7 @@ import { BookingsIcon, ChatIcon, HomeIcon, PinIcon, ReceiptIcon } from "./icons"
 const TABS = [
   { href: "/", label: "Accueil", Icon: HomeIcon },
   { href: "/vodun-days", label: "Autour", Icon: PinIcon },
-  { href: "/reservations", label: "Réservations", Icon: BookingsIcon },
+  { href: "/reservations", label: "Commandes", Icon: BookingsIcon },
   { href: "/recus", label: "Reçus", Icon: ReceiptIcon },
   { href: "/aide", label: "Aide", Icon: ChatIcon },
 ];

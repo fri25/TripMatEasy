@@ -2,11 +2,15 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { apiFetch } from "./api";
+import { defaultCity, FESTIVAL_CITY } from "./festival";
 import type { City } from "./types";
 
-/** Ville de lancement, utilisée tant que l'agent n'en a pas choisi une autre. */
-export const DEFAULT_CITY = "tanguieta";
-export const FALLBACK_CITIES: City[] = [{ id: 0, slug: DEFAULT_CITY, name: "Tanguiéta" }];
+/**
+ * Ville proposée tant que le visiteur n'en a pas choisi une autre : Ouidah jusqu'à la fin des
+ * Vodun Days, Tanguiéta ensuite (date lue au chargement du module).
+ */
+export const DEFAULT_CITY = defaultCity();
+export const FALLBACK_CITIES: City[] = [{ id: 0, slug: DEFAULT_CITY, name: DEFAULT_CITY === FESTIVAL_CITY ? "Ouidah" : "Tanguiéta" }];
 
 const KEY = "tme.city";
 const EVENT = "tme:city";
@@ -28,7 +32,7 @@ function read(): string {
   }
 }
 
-/** Dernière ville choisie par l'agent (navigateur uniquement ; Tanguiéta au prérendu). */
+/** Dernière ville choisie (navigateur uniquement ; ville par défaut au prérendu). */
 export function useRememberedCity(): string {
   return useSyncExternalStore(subscribe, read, () => DEFAULT_CITY);
 }
