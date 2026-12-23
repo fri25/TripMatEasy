@@ -6,6 +6,7 @@ import { DailyBarChart, type DailyPoint } from "@/components/dashboard/DailyBarC
 import { Loading, PageTitle, Panel, StatTile } from "@/components/dashboard/ui";
 import { apiFetch } from "@/lib/api";
 import { useResource } from "@/lib/dashboard";
+import { TodoBlock } from "./TodoBlock";
 import { money } from "@/lib/format";
 
 interface Stats {
@@ -32,14 +33,10 @@ export default function AdminDashboard() {
     <>
       <PageTitle title="Vue d'ensemble" subtitle="30 derniers jours" />
 
-      {(data.failed_payouts > 0 || data.pending_partners > 0) && (
+      <TodoBlock />
+
+      {data.pending_partners > 0 && (
         <div className="mb-5 flex flex-col gap-2">
-          {data.failed_payouts > 0 && (
-            <Link href="/admin/reversements?status=failed" className="flex items-center justify-between rounded-[14px] bg-blush px-4 py-3 text-sm text-clay-dark">
-              <span><strong>✕ {data.failed_payouts} reversement{data.failed_payouts > 1 ? "s" : ""} en échec</strong> : un partenaire attend son argent.</span>
-              <span className="font-semibold">Traiter →</span>
-            </Link>
-          )}
           {data.pending_partners > 0 && (
             <Link href="/admin/partenaires?status=pending" className="flex items-center justify-between rounded-[14px] bg-[#FCEBC8] px-4 py-3 text-sm text-[#7A4B00]">
               <span><strong>! {data.pending_partners} établissement{data.pending_partners > 1 ? "s" : ""} à vérifier</strong> sur place avant mise en ligne.</span>

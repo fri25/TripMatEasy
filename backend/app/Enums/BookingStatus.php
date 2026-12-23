@@ -10,6 +10,8 @@ enum BookingStatus: string
     case Cancelled = 'cancelled';
     case Completed = 'completed';
     case Refunded = 'refunded';
+    /** Payée trop tard : la chambre a été reprise entre-temps, l'admin doit rembourser. */
+    case ToRefund = 'to_refund';
 
     public function label(): string
     {
@@ -20,6 +22,7 @@ enum BookingStatus: string
             self::Cancelled => 'Annulée',
             self::Completed => 'Séjour terminé',
             self::Refunded => 'Remboursée',
+            self::ToRefund => 'À rembourser',
         };
     }
 

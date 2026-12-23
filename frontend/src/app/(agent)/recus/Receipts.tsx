@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { EmptyState, LoadError } from "@/components/ui";
-import { API_BASE, apiFetch, session } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import { downloadDocument } from "@/lib/receipts";
 import { day, money } from "@/lib/format";
 import type { DocumentItem } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useSession";
@@ -21,12 +22,9 @@ export function Receipts() {
   }, [ready, attempt]);
 
   async function download(path: string, filename: string) {
-    const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${session.token()}` } }).catch(() => null);
-    if (!res?.ok) return setError("Téléchargement impossible sans réseau. Le reçu vous a aussi été envoyé par SMS.");
-    const url = URL.createObjectURL(await res.blob());
-    const a = Object.assign(document.createElement("a"), { href: url, download: filename });
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await downloadDocument(path, filename))) {
+      setError("Ce reçu n'a pas encore été ouvert sur ce téléphone : il faut du réseau la première fois. Il vous a aussi été envoyé par SMS.");
+    }
   }
 
   if (error && !docs) return <div className="pt-4"><LoadError message={error} onRetry={() => setAttempt((a) => a + 1)} /></div>;
@@ -39,6 +37,7 @@ export function Receipts() {
           Exporter l&apos;historique (CSV)
         </button>
       )}
+      {error && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 text-sm text-clay-dark">{error}</p>}
       {docs.length === 0 && <EmptyState>Vos reçus apparaîtront ici après chaque paiement.</EmptyState>}
       {docs.map((d) => (
         <button key={d.id} onClick={() => download(`/documents/${d.number}`, `${d.number}.pdf`)} className="flex items-center justify-between rounded-[18px] bg-white p-3.5 text-left">

@@ -1,27 +1,23 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BottomNav } from "@/components/BottomNav";
-import { HotelCard } from "@/components/HotelCard";
-import { BackLink, CardSkeleton, EmptyState } from "@/components/ui";
-import { CitySwitcher } from "@/components/CitySwitcher";
-import { catalog } from "@/lib/api";
-import { day } from "@/lib/format";
+import { HotelResult } from "@/components/HotelResult";
+import { ClearFilters, FilterGroup, FilterLink, ResultsShell, ResultsSkeleton, searchLink, SortLinks } from "@/components/Results";
+import { SearchBar } from "@/components/SearchBar";
+import { EmptyState } from "@/components/ui";
+import { catalog, cityName } from "@/lib/api";
+import { day, nightsBetween } from "@/lib/format";
+import type { Partner } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Hôtels" };
 
+const str = (v: string | string[] | undefined) => (typeof v === "string" && v ? v : undefined);
+
+/** Résultats de recherche d'hôtels, disposés comme sur les sites de réservation. */
 export default function HotelsPage({ searchParams }: PageProps<"/hotels">) {
   return (
     <>
-      <header className="flex items-center gap-3 bg-forest px-5 pt-6 pb-5 text-white lg:px-page lg:py-10">
-        <BackLink href="/" variant="glass" className="lg:hidden" />
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h1 className="font-display text-xl font-semibold lg:text-3xl">Hôtels à</h1>
-          <Suspense fallback={<span className="font-display text-xl font-semibold lg:text-3xl">…</span>}>
-            <CityPicker searchParams={searchParams} />
-          </Suspense>
-        </div>
-      </header>
-      <Suspense fallback={<div className="pt-4"><CardSkeleton count={4} /></div>}>
+      <Suspense fallback={<ResultsSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
       <div className="h-4 lg:h-16" />
@@ -32,31 +28,89 @@ export default function HotelsPage({ searchParams }: PageProps<"/hotels">) {
 
 async function Results({ searchParams }: Pick<PageProps<"/hotels">, "searchParams">) {
   const q = await searchParams;
-  const city = typeof q.city === "string" ? q.city : "tanguieta";
-  const checkIn = typeof q.check_in === "string" ? q.check_in : undefined;
-  const checkOut = typeof q.check_out === "string" ? q.check_out : undefined;
-  const hotels = await catalog.hotels(city, checkIn, checkOut);
-  const dates = checkIn && checkOut ? `?check_in=${checkIn}&check_out=${checkOut}` : "";
+  const city = str(q.city) ?? "tanguieta";
+  const checkIn = str(q.check_in);
+  const checkOut = str(q.check_out);
+  const picked = (str(q.equipements) ?? "").split(",").filter(Boolean);
+  const verifiedOnly = q.verifie === "1";
+  const sort = str(q.tri) ?? "";
+
+  const [all, name, cities] = await Promise.all([catalog.hotels(city, checkIn, checkOut), cityName(city), catalog.cities()]);
+  const hotels = all ?? [];
+  const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
+  const dates = nights ? `?check_in=${checkIn}&check_out=${checkOut}` : "";
+
+  // Filtres et tri appliqués ici : la liste d'une ville est courte et reste en cache.
+  const shown = sortHotels(
+    hotels.filter((h) => (!verifiedOnly || h.verified_at) && picked.every((code) => h.amenities?.some((a) => a.code === code))),
+    sort,
+  );
+
+  const base = { city, check_in: checkIn, check_out: checkOut, equipements: picked.join(",") || undefined, verifie: verifiedOnly ? "1" : undefined, tri: sort || undefined };
+  const link = (change: Record<string, string | undefined>) => searchLink("/hotels", base, change);
+  const toggle = (code: string) => link({ equipements: (picked.includes(code) ? picked.filter((c) => c !== code) : [...picked, code]).join(",") || undefined });
+  const activeFilters = picked.length + (verifiedOnly ? 1 : 0);
 
   return (
-    <div className="flex flex-col gap-2.5 px-4 pt-4 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-3 lg:gap-5 lg:px-8 lg:pt-8">
-      {checkIn && checkOut && (
-        <p className="px-1 text-[13px] text-muted lg:col-span-3">
-          Disponibles du {day(checkIn)} au {day(checkOut)}
-        </p>
-      )}
-      {!hotels?.length ? (
-        <EmptyState>Aucun hôtel disponible pour cette recherche.</EmptyState>
+    <ResultsShell
+      title={`Hôtels à ${name}`}
+      subtitle={nights ? `Du ${day(checkIn!)} au ${day(checkOut!)} · ${nights} nuit${nights > 1 ? "s" : ""}` : "Choisissez vos dates pour voir les chambres libres et le prix du séjour"}
+      search={<SearchBar key={`${city}|${checkIn}|${checkOut}`} path="/hotels" city={city} checkIn={checkIn} checkOut={checkOut} cities={cities} />}
+      activeFilters={activeFilters}
+      sorted={!!sort}
+      count={`${name} : ${shown.length} établissement${shown.length > 1 ? "s" : ""} trouvé${shown.length > 1 ? "s" : ""}`}
+      filters={
+        <>
+          <FilterGroup>
+            <FilterLink href={link({ verifie: verifiedOnly ? undefined : "1" })} checked={verifiedOnly} count={hotels.filter((h) => h.verified_at).length}>
+              Vérifié sur place
+            </FilterLink>
+          </FilterGroup>
+          <FilterGroup title="Équipements">
+            {amenityFacets(hotels).map((f) => (
+              <FilterLink key={f.code} href={toggle(f.code)} checked={picked.includes(f.code)} count={f.count}>
+                {f.label}
+              </FilterLink>
+            ))}
+          </FilterGroup>
+          {activeFilters > 0 && <ClearFilters href={link({ equipements: undefined, verifie: undefined })} />}
+        </>
+      }
+      sorts={
+        <SortLinks
+          options={[
+            { href: link({ tri: undefined }), label: "Nos recommandations", active: !sort },
+            { href: link({ tri: "prix" }), label: "Prix le plus bas", active: sort === "prix" },
+            { href: link({ tri: "note" }), label: "Mieux notés", active: sort === "note" },
+          ]}
+        />
+      }
+    >
+      {!shown.length ? (
+        <EmptyState>
+          {hotels.length ? "Aucun hôtel ne correspond à ces filtres." : nights ? "Aucun hôtel n'a de chambre libre à ces dates. Essayez d'autres dates." : "Aucun hôtel disponible pour cette recherche."}
+        </EmptyState>
       ) : (
-        hotels.map((h, i) => <HotelCard key={h.id} hotel={h} href={`/hotels/${h.slug}${dates}`} featured={i === 0} />)
+        shown.map((h) => <HotelResult key={h.id} hotel={h} href={`/hotels/${h.slug}${dates}`} nights={nights} />)
       )}
-    </div>
+    </ResultsShell>
   );
 }
 
-const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+function sortHotels(list: Partner[], sort: string): Partner[] {
+  if (sort === "prix") return [...list].sort((a, b) => (a.price_from ?? Infinity) - (b.price_from ?? Infinity));
+  if (sort === "note") return [...list].sort((a, b) => Number(b.rating_avg) - Number(a.rating_avg) || b.reviews_count - a.reviews_count);
+  return list;
+}
 
-async function CityPicker({ searchParams }: Pick<PageProps<"/hotels">, "searchParams">) {
-  const [q, cities] = await Promise.all([searchParams, catalog.cities()]);
-  return <CitySwitcher cities={cities} path="/hotels" city={str(q.city) ?? "tanguieta"} keep={{ check_in: str(q.check_in), check_out: str(q.check_out) }} />;
+function amenityFacets(hotels: Partner[]) {
+  const map = new Map<string, { code: string; label: string; count: number }>();
+  hotels.forEach((h) =>
+    h.amenities?.forEach((a) => {
+      const f = map.get(a.code) ?? { code: a.code, label: a.code === "generator" ? "Groupe électrogène" : a.label, count: 0 };
+      f.count++;
+      map.set(a.code, f);
+    }),
+  );
+  return [...map.values()].sort((a, b) => b.count - a.count);
 }

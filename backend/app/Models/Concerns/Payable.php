@@ -2,7 +2,9 @@
 
 namespace App\Models\Concerns;
 
+use App\Models\Partner;
 use App\Models\Payment;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
@@ -21,13 +23,18 @@ trait Payable
         return (int) $this->total_amount;
     }
 
-    /** Appelé une fois le paiement confirmé par webhook. */
-    abstract public function markAsPaid(): void;
+    /**
+     * Appelé une fois le paiement confirmé par l'agrégateur, dans une transaction, paiement
+     * verrouillé. Renvoie null si le paiement est accepté ; sinon le motif pour lequel il
+     * doit être remboursé (paiement tardif impossible à honorer, double paiement…) :
+     * aucun reversement n'est alors créé.
+     */
+    abstract public function markAsPaid(Payment $payment): ?string;
 
     /**
      * Parts à reverser : une entrée par partenaire concerné.
      *
-     * @return list<array{partner: \App\Models\Partner, amount: int, source: \Illuminate\Database\Eloquent\Model}>
+     * @return list<array{partner: Partner, amount: int, source: Model}>
      */
     abstract public function payoutShares(): array;
 }

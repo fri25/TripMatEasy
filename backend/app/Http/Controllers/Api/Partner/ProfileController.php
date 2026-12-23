@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers\Api\Partner;
 
-use App\Models\Partner;
+use App\Http\Controllers\Api\CityGuideController;
+use App\Models\Booking;
 use App\Models\MenuItem;
+use App\Models\Partner;
 use App\Models\RoomAvailability;
 use App\Models\RoomType;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Gestion de la fiche : infos, chambres, tarifs, calendrier, menus (CDC 4.3.2 et 4.3.3).
@@ -38,7 +43,11 @@ class ProfileController extends PartnerController
             'opening_hours' => ['nullable', 'array'],
             'delivers_to_hotel' => ['boolean'],
             'delivery_fee' => ['integer', 'min:0'],
+            // Position GPS : distances à pied sur les pages d'évènement (Vodun Days)
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
         ]));
+        Cache::forget(CityGuideController::cacheKey((string) $partner->city?->slug));
 
         return response()->json($partner);
     }
@@ -65,19 +74,19 @@ class ProfileController extends PartnerController
     public function availability(Request $request, RoomType $roomType): JsonResponse
     {
         abort_unless($roomType->partner_id === $this->partner($request)->id, 404);
-        $from = \Carbon\CarbonImmutable::parse($request->query('from', today()->toDateString()));
-        $to = \Carbon\CarbonImmutable::parse($request->query('to', $from->addDays(13)->toDateString()));
+        $from = CarbonImmutable::parse($request->query('from', today()->toDateString()));
+        $to = CarbonImmutable::parse($request->query('to', $from->addDays(13)->toDateString()));
         abort_if($to->lt($from) || $from->diffInDays($to) > 92, 422, 'Période invalide (92 jours maximum).');
 
         $overrides = $roomType->availabilities()->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->get()->keyBy(fn ($a) => $a->date->toDateString());
-        $bookings = \App\Models\Booking::where('room_type_id', $roomType->id)
-            ->whereIn('status', \App\Services\Booking\AvailabilityService::BLOCKING)
+        $bookings = Booking::where('room_type_id', $roomType->id)
+            ->holdingRooms()
             ->where('check_in', '<=', $to->toDateString())->where('check_out', '>', $from->toDateString())
             ->get(['check_in', 'check_out', 'rooms']);
 
         $days = [];
-        foreach (\Carbon\CarbonPeriod::create($from, $to) as $day) {
+        foreach (CarbonPeriod::create($from, $to) as $day) {
             $d = $day->toDateString();
             $override = $overrides->get($d);
             $days[] = [

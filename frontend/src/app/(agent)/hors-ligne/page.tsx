@@ -15,7 +15,7 @@ export default function OfflinePage() {
           Cette page n&apos;a pas encore été ouverte sur ce téléphone. Vos réservations et vos reçus déjà consultés restent disponibles.
         </p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Link href="/reservations" className="flex h-12 items-center rounded-2xl bg-clay px-5 font-semibold text-white">Mes réservations</Link>
+          <Link href="/reservations" className="flex h-12 items-center rounded-2xl bg-lagoon px-5 font-semibold text-white">Mes réservations</Link>
           <Link href="/recus" className="flex h-12 items-center rounded-2xl bg-white px-5 font-semibold text-ink">Mes reçus</Link>
         </div>
         <p className="text-xs text-muted">Un paiement confirmé vous est aussi envoyé par SMS.</p>

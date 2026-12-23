@@ -99,7 +99,7 @@ cd backend
 composer install
 php artisan migrate:fresh --seed
 php artisan serve                 # http://localhost:8000
-php artisan queue:work            # autre terminal : reversements, reçus, notifications
+php artisan queue:work --queue=webhooks,payouts,default   # autre terminal : paiements, reversements, reçus
 
 # PWA
 cd frontend
@@ -125,15 +125,30 @@ Pour simuler la confirmation d'un paiement avec `PAYMENT_GATEWAY=fake`, envoyez 
 
 ```bash
 cp backend/.env.example backend/.env    # renseigner FedaPay, WhatsApp, SMS
-docker compose up -d --build
+docker compose up -d --build            # sauvegarde, puis migrations (service « migrate »)
 docker compose exec api php artisan key:generate
-docker compose exec api php artisan migrate --seed
+# Données réelles, à la main et jamais au déploiement (simulation d'abord) :
+docker compose exec api php artisan tripmateasy:import-data --dry-run
+docker compose exec api php artisan tripmateasy:import-data
 ```
+
+Chaque déploiement sauvegarde la base **avant** les migrations, puis une fois par jour (volume `pgbackups`, 7 jours, copie chiffrée hors serveur en option). Restauration et configuration : [docs/restauration.md](docs/restauration.md). `migrate --seed` (données de démo) est refusé hors local.
 
 ## Tests
 
 ```bash
-cd backend && php artisan test              # parcours paiement, idempotence, rôles, OTP
+cd backend && php artisan test              # parcours paiement, idempotence, rôles, OTP (SQLite)
+```
+
+Avant chaque mise en production, relancer aussi la suite sur **PostgreSQL**, comme en production :
+SQLite ignore les verrous de ligne et accepte des requêtes que PostgreSQL refuse. Les tests de
+course sur la dernière chambre (`--group=postgres`) ne tournent que là.
+
+```bash
+docker run -d --name tme-pg-test -p 55432:5432 -e POSTGRES_PASSWORD=test postgres:17-alpine
+cd backend && DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=55432 DB_DATABASE=postgres \
+  DB_USERNAME=postgres DB_PASSWORD=test php -d extension=pdo_pgsql vendor/bin/phpunit
+docker rm -f tme-pg-test
 cd frontend && npx tsc --noEmit && npx eslint src && npm run build
 ```
 

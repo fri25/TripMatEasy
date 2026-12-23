@@ -2,17 +2,27 @@
 
 namespace App\Services\Payments\Gateways;
 
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Exceptions\PaymentGatewayException;
 use App\Models\Payment;
 use App\Models\Payout;
 use App\Services\Payments\Contracts\PaymentGateway;
+use App\Services\Payments\GatewayInitiation;
+use App\Services\Payments\TransactionState;
 use App\Services\Payments\WebhookPayload;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
  * Agrégateur simulé pour le développement local et les tests (PAYMENT_GATEWAY=fake).
  * Signature : HMAC-SHA256 du corps brut avec APP_KEY, en-tête X-Fake-Signature.
+ *
+ * fetchTransaction() renvoie le dernier statut reçu par webhook signé pour la transaction,
+ * avec le montant du paiement en base. Les tests peuvent imposer un autre état avec
+ * FakeGateway::setTransaction() (paiement encore en attente, montant falsifié…) ou simuler
+ * une panne avec FakeGateway::$unreachable.
  */
 class FakeGateway implements PaymentGateway
 {
@@ -21,9 +31,17 @@ class FakeGateway implements PaymentGateway
         return 'fake';
     }
 
-    public function initiate(Payment $payment): string
+    public function initiate(Payment $payment): GatewayInitiation
     {
-        return 'fake_tx_'.Str::lower(Str::random(12));
+        if (self::$unreachable) {
+            throw new PaymentGatewayException('Agrégateur simulé injoignable.');
+        }
+        $id = 'fake_tx_'.Str::lower(Str::random(12));
+
+        // Carte : page de paiement simulée = retour direct sur la PWA (le webhook se simule à la main)
+        return new GatewayInitiation($id, $payment->method === PaymentMethod::Card
+            ? rtrim((string) config('platform.frontend_url'), '/')."/paiement/retour/{$payment->reference}?simulation=1"
+            : null);
     }
 
     public function verifyWebhookSignature(Request $request): bool
@@ -35,6 +53,12 @@ class FakeGateway implements PaymentGateway
 
     public function parseWebhook(Request $request): WebhookPayload
     {
+        // Simule l'état côté agrégateur, relu ensuite par fetchTransaction()
+        if ($tx = $request->input('transaction_id')) {
+            Cache::put("fake_tx_status:{$tx}", (string) $request->input('status'), now()->addDay());
+            Cache::put("fake_tx_fee:{$tx}", (int) $request->input('fee', 0), now()->addDay());
+        }
+
         return new WebhookPayload(
             eventId: (string) $request->input('id'),
             type: (string) $request->input('type', 'transaction.approved'),
@@ -42,6 +66,39 @@ class FakeGateway implements PaymentGateway
             status: PaymentStatus::tryFrom((string) $request->input('status')),
             fee: (int) $request->input('fee', 0),
             raw: $request->all(),
+        );
+    }
+
+    /** @var array<string, TransactionState> */
+    private static array $transactions = [];
+
+    public static bool $unreachable = false;
+
+    public static function setTransaction(string $transactionId, ?PaymentStatus $status, ?int $amount = null): void
+    {
+        $amount ??= (int) Payment::where('provider_transaction_id', $transactionId)->value('amount');
+        self::$transactions[$transactionId] = new TransactionState($status, $amount);
+    }
+
+    public static function reset(): void
+    {
+        self::$transactions = [];
+        self::$unreachable = false;
+    }
+
+    public function fetchTransaction(string $transactionId): TransactionState
+    {
+        if (self::$unreachable) {
+            throw new PaymentGatewayException('Agrégateur simulé injoignable.');
+        }
+        if (isset(self::$transactions[$transactionId])) {
+            return self::$transactions[$transactionId];
+        }
+
+        return new TransactionState(
+            status: PaymentStatus::tryFrom((string) Cache::get("fake_tx_status:{$transactionId}")),
+            amount: (int) Payment::where('provider_transaction_id', $transactionId)->value('amount'),
+            fee: (int) Cache::get("fake_tx_fee:{$transactionId}", 0),
         );
     }
 

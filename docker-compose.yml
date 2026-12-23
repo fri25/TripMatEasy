@@ -4,7 +4,10 @@
 #   cp backend/.env.example backend/.env
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build  (local)
 #   docker compose exec api php artisan key:generate
-#   docker compose exec api php artisan migrate --seed
+#   docker compose exec api php artisan migrate --seed   (local seulement : données de démo)
+#
+# Production : le service « migrate » ne lance que les migrations. Import manuel des
+# données réelles : php artisan tripmateasy:import-data [fichier.csv] --dry-run
 
 x-api: &api
   build: ./backend
@@ -32,6 +35,31 @@ x-api: &api
     redis: { condition: service_started }
   restart: unless-stopped
 
+# Sauvegardes : même image pour la sauvegarde avant déploiement et la quotidienne.
+# Variables facultatives (copie chiffrée hors serveur) : voir docs/restauration.md
+x-backup: &backup
+  build: ./docker/backup
+  environment:
+    PGHOST: postgres
+    PGUSER: missions
+    PGDATABASE: missions
+    PGPASSWORD: ${POSTGRES_PASSWORD:-missions}
+    BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+    BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-2}
+    BACKUP_ENCRYPTION_PASSPHRASE: ${BACKUP_ENCRYPTION_PASSPHRASE:-}
+    BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+    BACKUP_S3_PREFIX: ${BACKUP_S3_PREFIX:-tripmateasy}
+    RCLONE_CONFIG_OFFSITE_TYPE: s3
+    RCLONE_CONFIG_OFFSITE_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+    RCLONE_CONFIG_OFFSITE_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+    RCLONE_CONFIG_OFFSITE_REGION: ${BACKUP_S3_REGION:-}
+    RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+    RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+  volumes:
+    - pgbackups:/backups
+  depends_on:
+    postgres: { condition: service_healthy }
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -53,12 +81,14 @@ services:
     restart: unless-stopped
 
   # API REST : réservations, commandes, paiements, répartition 10 % / 90 %
+  # /p/ : liens signés envoyés par WhatsApp (écran vendeur, confirmations) servis par Laravel.
+  # APP_URL doit valoir https://tripmateasy.eflex.app pour que ces liens soient valides.
   api:
     <<: *api
     expose: ["8000"]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.tripmateasy-api.rule=Host(`tripmateasy.eflex.app`) && (PathPrefix(`/api`) || PathPrefix(`/storage`))
+      - traefik.http.routers.tripmateasy-api.rule=Host(`tripmateasy.eflex.app`) && (PathPrefix(`/api`) || PathPrefix(`/storage`) || PathPrefix(`/p/`))
       - traefik.http.routers.tripmateasy-api.entrypoints=websecure
       - traefik.http.routers.tripmateasy-api.tls=true
       - traefik.http.routers.tripmateasy-api.tls.certresolver=letsencrypt
@@ -66,17 +96,29 @@ services:
       - traefik.http.routers.tripmateasy-api.priority=100
       - traefik.http.services.tripmateasy-api.loadbalancer.server.port=8000
 
-  # Migrations puis données réelles à chaque déploiement (service ponctuel).
-  # ProductionSeeder est rejouable : pas de doublon, fiches modifiées et suspendues intactes.
+  # Migrations à chaque déploiement (service ponctuel), et RIEN d'autre :
+  # ni db:seed, ni migrate:fresh, ni truncate. Les données réelles s'importent à la main :
+  #   docker compose exec api php artisan tripmateasy:import-data --dry-run
   migrate:
     <<: *api
-    command: sh -c "php artisan migrate --force && php artisan db:seed --class=ProductionSeeder --force"
+    command: php artisan migrate --force
+    restart: "no"
+    # Pas de migration sans sauvegarde réussie juste avant
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      predeploy-backup: { condition: service_completed_successfully }
+
+  # Sauvegarde à chaque déploiement, avant les migrations (service ponctuel)
+  predeploy-backup:
+    <<: *backup
+    command: ["once", "avant-deploiement"]
     restart: "no"
 
-  # Reversements aux partenaires (file prioritaire), notifications, reçus PDF
+  # Webhooks de paiement (file prioritaire), reversements, notifications, reçus PDF
   worker:
     <<: *api
-    command: php artisan queue:work redis --queue=payouts,default --tries=5 --max-time=3600
+    command: php artisan queue:work redis --queue=webhooks,payouts,default --tries=5 --max-time=3600
 
   # Expiration des réservations non payées, relances des partenaires
   scheduler:
@@ -105,30 +147,20 @@ services:
     depends_on: [api]
     restart: unless-stopped
 
-  # Sauvegarde quotidienne de la base (CDC 7) dans ./backups, 14 jours conservés
+  # Sauvegarde quotidienne (CDC 7) : volume pgbackups, séparé de pgdata, 7 jours conservés,
+  # copie chiffrée hors serveur si BACKUP_S3_BUCKET est défini. Restauration : docs/restauration.md
+  # Sauvegarde manuelle : docker compose exec backup backup.sh once manuel
   backup:
-    image: postgres:17-alpine
-    environment:
-      PGPASSWORD: ${POSTGRES_PASSWORD:-missions}
-    volumes:
-      - ./backups:/backups
-    entrypoint: ["/bin/sh", "/backup.sh"]
-    configs:
-      - source: backup_script
-        target: /backup.sh
-    depends_on:
-      postgres: { condition: service_healthy }
+    <<: *backup
+    command: ["daemon"]
+    healthcheck:
+      # En échec si la dernière sauvegarde réussie a plus de 26 h
+      test: ["CMD", "/usr/local/bin/backup.sh", "health"]
+      interval: 10m
+      start_period: 1m
     restart: unless-stopped
-
-configs:
-  backup_script:
-    content: |
-      while true; do
-        pg_dump -h postgres -U missions missions | gzip > "/backups/missions-$$(date +%F).sql.gz"
-        ls -1t /backups/missions-*.sql.gz | tail -n +15 | xargs -r rm -f
-        sleep 86400
-      done
 
 volumes:
   pgdata:
+  pgbackups:
   storage:

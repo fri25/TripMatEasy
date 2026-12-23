@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Enums\BookingStatus;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\VendorScreenController;
 use App\Models\Booking;
 use App\Models\GroupBooking;
 use App\Models\Order;
@@ -80,7 +81,13 @@ class WhatsAppWebhookController extends Controller
         $payload = $message['button']['payload'] ?? $message['interactive']['button_reply']['id'] ?? null;
         $text = mb_strtolower(trim((string) ($message['text']['body'] ?? $message['button']['text'] ?? '')));
 
-        $reply = $payload ? $this->runPayload($payload, $partners) : ($this->isYes($text) ? $this->runPending($partners) : null);
+        $reply = match (true) {
+            (bool) $payload => $this->runPayload($payload, $partners),
+            $this->isYes($text) => $this->runPending($partners),
+            // « LIEN », « COMMANDES », « MENU » : nouveau lien vers l'écran vendeur (valable 24 h)
+            in_array($text, ['lien', 'commandes', 'commande', 'menu', 'ouvrir'], true) => $this->vendorLinks($partners),
+            default => null,
+        };
         if ($reply) {
             $this->notifications->reply('+'.$from, $reply);
         }
@@ -110,7 +117,7 @@ class WhatsAppWebhookController extends Controller
     {
         $ids = $partners->pluck('id');
         $bookings = Booking::whereIn('partner_id', $ids)->where('status', BookingStatus::Paid)->orderBy('check_in')->get();
-        $orders = Order::whereIn('partner_id', $ids)->whereIn('status', [OrderStatus::Received, OrderStatus::Preparing, OrderStatus::Ready])->oldest()->get();
+        $orders = Order::whereIn('partner_id', $ids)->whereIn('status', [OrderStatus::Received, OrderStatus::PayOnSite, OrderStatus::Preparing, OrderStatus::Ready])->oldest()->get();
         $total = $bookings->count() + $orders->count();
 
         if ($total === 0) {
@@ -123,6 +130,12 @@ class WhatsAppWebhookController extends Controller
         return $bookings->isNotEmpty()
             ? $this->runPayload("booking.confirm:{$bookings->first()->id}", $partners)
             : $this->runPayload("order.advance:{$orders->first()->id}", $partners);
+    }
+
+    private function vendorLinks(Collection $partners): string
+    {
+        return $partners->map(fn (Partner $p) => "{$p->name} (commandes, Ouvert / Fermé, plats épuisés) : ".VendorScreenController::link($p))
+            ->implode("\n")."\nLien valable 24 h.";
     }
 
     private function nextHint(OrderStatus $status): string

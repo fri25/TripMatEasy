@@ -82,7 +82,7 @@ export function LoginForm({ next }: { next: string }) {
 
       {error && <p role="alert" className="text-sm font-medium text-clay-dark">{error}</p>}
 
-      <button type="submit" disabled={busy} className="h-14 rounded-[18px] bg-clay text-base font-semibold text-white disabled:opacity-60">
+      <button type="submit" disabled={busy} className="h-14 rounded-[18px] bg-lagoon text-base font-semibold text-white disabled:opacity-60">
         {busy ? "Un instant…" : step === "phone" ? "Recevoir le code" : step === "code" ? "Valider" : "Continuer"}
       </button>
       {step === "code" && (

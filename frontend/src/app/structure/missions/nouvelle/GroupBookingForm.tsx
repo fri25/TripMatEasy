@@ -182,7 +182,7 @@ export function GroupBookingForm() {
           <button type="button" onClick={downloadQuote} disabled={busy} className="h-[52px] flex-1 rounded-2xl border-2 border-forest bg-white text-sm font-semibold text-forest disabled:opacity-60">
             Télécharger le devis
           </button>
-          <button type="button" onClick={pay} disabled={busy} className="h-[52px] flex-1 rounded-2xl bg-clay text-sm font-semibold text-white disabled:opacity-60">
+          <button type="button" onClick={pay} disabled={busy} className="h-[52px] flex-1 rounded-2xl bg-lagoon text-sm font-semibold text-white disabled:opacity-60">
             {busy ? "Un instant…" : "Valider et payer"}
           </button>
         </div>

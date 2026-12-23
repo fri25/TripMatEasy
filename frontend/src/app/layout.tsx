@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Anton, Inter, Sora } from "next/font/google";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500", "600"] });
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["500", "600", "700"] });
+// Titres « affiche » condensés en capitales (proche de l'esprit Vodun Days, police libre)
+const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: "400", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Mission&Séjour", template: "%s · Mission&Séjour" },
@@ -24,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${inter.variable} ${sora.variable} antialiased`}>
+    <html lang="fr" className={`${inter.variable} ${sora.variable} ${anton.variable} antialiased`}>
       <body className="min-h-dvh">
         <OfflineBanner />
         {children}

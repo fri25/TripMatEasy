@@ -6,11 +6,148 @@ import { apiFetch } from "@/lib/api";
 import { errorMessage, useResource } from "@/lib/dashboard";
 import { money } from "@/lib/format";
 
-/** Paramétrage du taux de commission (CDC 4.4.3). */
+type Settings = {
+  commission_rate: number;
+  booking_hold_minutes: number;
+  payout_trigger: PayoutTrigger;
+  payout_delay_hours: number;
+  service_fee: number;
+  order_expiry_minutes: number;
+  payout_after_ready_hours: number;
+  max_pay_on_site_orders: number;
+};
+type OrderSettings = Pick<Settings, "service_fee" | "order_expiry_minutes" | "payout_after_ready_hours" | "max_pay_on_site_orders">;
+type PayoutTrigger = "immediate" | "after_checkin" | "after_checkout";
+
+/** Taux de commission (CDC 4.4.3) et délai de paiement d'une réservation. */
 export default function SettingsPage() {
-  const { data, reload } = useResource(useCallback(() => apiFetch<{ commission_rate: number }>("/admin/settings"), []));
+  const { data, reload } = useResource(useCallback(() => apiFetch<Settings>("/admin/settings"), []));
   if (!data) return <Loading />;
-  return <SettingsForm key={data.commission_rate} initial={data.commission_rate} onSaved={reload} />;
+  return (
+    <>
+      <SettingsForm key={data.commission_rate} initial={data.commission_rate} onSaved={reload} />
+      <OrdersForm
+        key={`o-${data.service_fee}-${data.order_expiry_minutes}-${data.payout_after_ready_hours}-${data.max_pay_on_site_orders}`}
+        initial={data}
+        onSaved={reload}
+      />
+      <HoldForm key={`hold-${data.booking_hold_minutes}`} initial={data.booking_hold_minutes} onSaved={reload} />
+      <PayoutForm key={`payout-${data.payout_trigger}-${data.payout_delay_hours}`} trigger={data.payout_trigger} delay={data.payout_delay_hours} onSaved={reload} />
+    </>
+  );
+}
+
+/** Commandes à emporter (Vodun Days) : frais de service, délai de paiement, reversement, anti-abus. */
+function OrdersForm({ initial, onSaved }: { initial: OrderSettings; onSaved: () => void }) {
+  const [values, setValues] = useState<Record<keyof OrderSettings, string>>({
+    service_fee: String(initial.service_fee),
+    order_expiry_minutes: String(initial.order_expiry_minutes),
+    payout_after_ready_hours: String(initial.payout_after_ready_hours),
+    max_pay_on_site_orders: String(initial.max_pay_on_site_orders),
+  });
+  const [message, setMessage] = useState<string | null>(null);
+  const set = (k: keyof OrderSettings) => (e: React.ChangeEvent<HTMLInputElement>) => setValues({ ...values, [k]: e.target.value });
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await apiFetch("/admin/settings", { method: "PUT", json: Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)])) });
+      setMessage("Réglages enregistrés. Ils s'appliquent aux prochaines commandes.");
+      onSaved();
+    } catch (err) {
+      setMessage(errorMessage(err));
+    }
+  }
+
+  return (
+    <Panel title="Commandes à emporter (Vodun Days)" className="mt-4 max-w-2xl">
+      <form onSubmit={save} className="flex flex-col gap-4 p-4 lg:p-5">
+        <Field label="Frais de service client (FCFA)" hint="Ajoutés seulement aux paiements en ligne, affichés au client avant de payer. Gardés par la plateforme, jamais reversés au vendeur. 0 = pas de frais.">
+          <input type="number" min={0} max={5000} step={25} required className={`${inputCls} max-w-40`} value={values.service_fee} onChange={set("service_fee")} />
+        </Field>
+        <Field label="Délai de paiement en ligne (minutes)" hint="Passé ce délai sans paiement, la commande est annulée. Un paiement reçu ensuite est à rembourser.">
+          <input type="number" min={3} max={60} required className={`${inputCls} max-w-40`} value={values.order_expiry_minutes} onChange={set("order_expiry_minutes")} />
+        </Field>
+        <Field label="Reversement automatique après « Prête » (heures)" hint="La part du vendeur part quand il touche « Récupérée », ou automatiquement après ce délai.">
+          <input type="number" min={1} max={72} required className={`${inputCls} max-w-40`} value={values.payout_after_ready_hours} onChange={set("payout_after_ready_hours")} />
+        </Field>
+        <Field label="Commandes « payer sur place » en cours par client" hint="Anti-abus : au-delà, le client doit payer en ligne. 0 = paiement sur place désactivé.">
+          <input type="number" min={0} max={10} required className={`${inputCls} max-w-40`} value={values.max_pay_on_site_orders} onChange={set("max_pay_on_site_orders")} />
+        </Field>
+        {message && <p role="status" className="text-sm font-medium text-forest">{message}</p>}
+        <Button type="submit" className="self-start">Enregistrer</Button>
+      </form>
+    </Panel>
+  );
+}
+
+/** Moment du reversement de la part du partenaire (90 %). */
+function PayoutForm({ trigger, delay, onSaved }: { trigger: PayoutTrigger; delay: number; onSaved: () => void }) {
+  const [value, setValue] = useState<PayoutTrigger>(trigger);
+  const [hours, setHours] = useState(String(delay));
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await apiFetch("/admin/settings", { method: "PUT", json: { payout_trigger: value, payout_delay_hours: Number(hours) } });
+      setMessage("Réglage enregistré. Il s'applique aux prochains paiements.");
+      onSaved();
+    } catch (err) {
+      setMessage(errorMessage(err));
+    }
+  }
+
+  return (
+    <Panel title="Reversement aux partenaires" className="mt-4 max-w-2xl">
+      <form onSubmit={save} className="flex flex-col gap-4 p-4 lg:p-5">
+        <Field label="Chambres : verser la part du partenaire" hint="Les repas sont versés quand la commande est marquée livrée (sauf « dès le paiement »). Une réservation annulée avant le versement ne coûte rien.">
+          <select className={`${inputCls} max-w-80`} value={value} onChange={(e) => setValue(e.target.value as PayoutTrigger)}>
+            <option value="after_checkin">Après l&apos;arrivée du client (conseillé)</option>
+            <option value="after_checkout">Après le départ du client</option>
+            <option value="immediate">Dès le paiement</option>
+          </select>
+        </Field>
+        <Field label="Arrivée confirmée automatiquement après (heures)" hint="Compté depuis minuit (heure du Bénin) le jour d'arrivée, si le partenaire n'a pas cliqué « Client arrivé » et sans litige. 36 h = le lendemain à midi. Même délai après le jour de départ.">
+          <input type="number" min={1} max={168} step={1} required className={`${inputCls} max-w-40`} value={hours} onChange={(e) => setHours(e.target.value)} />
+        </Field>
+        {message && <p role="status" className="text-sm font-medium text-forest">{message}</p>}
+        <Button type="submit" className="self-start">Enregistrer</Button>
+      </form>
+    </Panel>
+  );
+}
+
+/** Durée pendant laquelle la chambre est bloquée en attendant le paiement Mobile Money. */
+function HoldForm({ initial, onSaved }: { initial: number; onSaved: () => void }) {
+  const [minutes, setMinutes] = useState(String(initial));
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await apiFetch("/admin/settings", { method: "PUT", json: { booking_hold_minutes: Number(minutes) } });
+      setMessage("Délai enregistré. Il s'applique aux prochaines réservations.");
+      onSaved();
+    } catch (err) {
+      setMessage(errorMessage(err));
+    }
+  }
+
+  return (
+    <Panel title="Délai de paiement d'une réservation" className="mt-4 max-w-2xl">
+      <form onSubmit={save} className="flex flex-col gap-4 p-4 lg:p-5">
+        <Field label="Chambre bloquée pendant (minutes)" hint="Passé ce délai sans paiement, la réservation expire et la chambre est libérée. Un paiement reçu en retard est accepté si la chambre est encore libre, sinon il est à rembourser.">
+          <input type="number" min={5} max={60} step={1} required className={`${inputCls} max-w-40`} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+        </Field>
+        {message && <p role="status" className="text-sm font-medium text-forest">{message}</p>}
+        <Button type="submit" className="self-start">Enregistrer</Button>
+      </form>
+    </Panel>
+  );
 }
 
 function SettingsForm({ initial, onSaved }: { initial: number; onSaved: () => void }) {

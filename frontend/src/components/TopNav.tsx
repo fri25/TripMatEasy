@@ -23,7 +23,7 @@ export function TopNav() {
           <ActiveNavLinks />
         </Suspense>
 
-        <Link href="/structure/missions/nouvelle" className="flex h-10 items-center gap-2 rounded-xl bg-clay px-4 text-sm font-semibold text-white hover:text-white">
+        <Link href="/structure/missions/nouvelle" className="flex h-10 items-center gap-2 rounded-xl bg-lagoon px-4 text-sm font-semibold text-white hover:text-white">
           <GroupIcon size={18} />
           Réservation de groupe
         </Link>

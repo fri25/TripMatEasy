@@ -35,6 +35,15 @@ class ActivityController extends PartnerController
         return response()->json($booking->refresh());
     }
 
+    /** Le client est arrivé (bouton « Client arrivé ») : sa part est alors reversée. */
+    public function checkIn(Request $request, Booking $booking, PartnerActionService $actions): JsonResponse
+    {
+        abort_unless($booking->partner_id === $this->partner($request)->id, 404);
+        abort_unless($actions->checkIn($booking), 409, 'Arrivée impossible à enregistrer : réservation non payée, déjà enregistrée, ou date d\'arrivée pas encore atteinte.');
+
+        return response()->json($booking->refresh());
+    }
+
     public function orders(Request $request): JsonResponse
     {
         return response()->json(

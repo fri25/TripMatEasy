@@ -1,49 +1,117 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink, PhotoSlot } from "@/components/ui";
-import { catalog, photoUrl } from "@/lib/api";
-import { rating } from "@/lib/format";
+import { eateryKind, hoursToday } from "@/components/EateryResult";
+import { PinIcon } from "@/components/icons";
+import { DesktopGallery, MobileGallery, Reviews, Strong } from "@/components/PartnerParts";
+import { ScoreBadge } from "@/components/ScoreBadge";
+import { BackLink, VerifiedBadge } from "@/components/ui";
+import { catalog } from "@/lib/api";
+import { mapUrl, money } from "@/lib/format";
 import { MenuCart } from "./MenuCart";
 
-/** Écran 3 de la maquette : restaurant / maquis et commande. */
+/**
+ * Fiche restaurant / maquis, même disposition que la fiche hôtel :
+ * nom, adresse et note en tête, photos, infos pratiques, menu et commande, avis.
+ */
 export default function RestaurantPage(props: PageProps<"/restaurants/[slug]">) {
   return (
-    <Suspense fallback={<div className="h-[170px] animate-pulse bg-sand-deep" />}>
+    <Suspense fallback={<div className="h-[220px] animate-pulse bg-sand-deep lg:mx-auto lg:mt-8 lg:h-[320px] lg:w-full lg:max-w-6xl lg:rounded-2xl" />}>
       <Restaurant {...props} />
     </Suspense>
   );
-}
-
-function hoursToday(hours: Record<string, [string, string][]> | null) {
-  const slots = hours && Object.values(hours)[0];
-  return slots?.length ? slots.map(([a, b]) => `${a}–${b}`).join(", ") : null;
 }
 
 async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
   const { slug } = await params;
   const place = await catalog.partner(slug);
   if (!place || place.type === "hotel") notFound();
+
   const hours = hoursToday(place.opening_hours);
+  const back = `/restaurants?city=${place.city?.slug ?? "tanguieta"}` as const;
+  const where = [place.address, place.district, place.city?.name].filter(Boolean).join(", ");
+  const map = mapUrl(place.latitude, place.longitude);
+  const photos = place.photos ?? [];
 
   return (
-    <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-6xl lg:px-8 lg:py-8">
-      <PhotoSlot src={place.photos?.[0] && photoUrl(place.photos[0].path)} alt={place.name} label="Photo du maquis" className="h-[170px] shrink-0 text-[13px] lg:h-[260px] lg:rounded-3xl">
-        <span className="absolute top-5 left-4">
-          <BackLink href={`/restaurants?city=${place.city?.slug ?? "tanguieta"}`} />
-        </span>
-      </PhotoSlot>
+    <div className="flex flex-1 flex-col pb-4 lg:mx-auto lg:w-full lg:max-w-6xl lg:gap-6 lg:px-8 lg:pt-5 lg:pb-12">
+      <nav aria-label="Fil d'Ariane" className="hidden text-[13px] text-muted lg:block">
+        <Link href="/" className="text-lagoon hover:underline">Accueil</Link> ›{" "}
+        <Link href={back} className="text-lagoon hover:underline">Restos et maquis à {place.city?.name ?? "Tanguiéta"}</Link> › {place.name}
+      </nav>
 
-      <div className="relative -mt-[22px] flex flex-1 flex-col rounded-t-3xl bg-sand lg:mt-0 lg:rounded-none">
-        <div className="flex flex-col gap-1.5 px-5 pt-5 lg:px-0 lg:pt-6">
-          <h1 className="font-display text-[22px] font-semibold lg:text-4xl">{place.name}</h1>
-          <div className="flex flex-wrap gap-2 text-xs">
-            {hours && <span className="rounded-[10px] bg-mint px-2.5 py-1.5 font-semibold text-forest">Ouvert · {hours}</span>}
-            {place.reviews_count > 0 && <span className="rounded-[10px] bg-white px-2.5 py-1.5 font-semibold text-amber">★ {rating(place.rating_avg)}</span>}
-            {place.delivers_to_hotel && <span className="rounded-[10px] bg-white px-2.5 py-1.5 text-muted">Livraison à l&apos;hôtel</span>}
-          </div>
-        </div>
-        <MenuCart partnerId={place.id} categories={place.menu_categories ?? []} delivers={place.delivers_to_hotel} deliveryFee={place.delivery_fee} />
+      <div className="relative lg:hidden">
+        <MobileGallery photos={photos} name={place.name} label="Photo du maquis" />
+        <span className="absolute top-5 left-4">
+          <BackLink href={back} />
+        </span>
       </div>
+
+      <header className="flex flex-col gap-2 px-5 pt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6 lg:px-0 lg:pt-0">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-[10px] bg-sand-deep/60 px-2.5 py-1.5 text-[11px] font-semibold text-clay-dark">{eateryKind(place)}</span>
+            {place.verified_at && <VerifiedBadge tone="mint" />}
+          </div>
+          <h1 className="font-display text-[26px] lg:text-4xl">{place.name}</h1>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] lg:text-sm">
+            <PinIcon className="size-4 shrink-0 text-lagoon" />
+            <span>{where || "Adresse communiquée à la commande"}</span>
+            {map && (
+              <a href={map} target="_blank" rel="noopener noreferrer" className="font-semibold text-lagoon underline">
+                Voir sur la carte
+              </a>
+            )}
+          </p>
+        </div>
+        <div className="flex items-center justify-between gap-4 pt-1 lg:flex-col lg:items-end lg:pt-0">
+          <ScoreBadge partner={place} align="left" />
+          <a href="#menu" className="hidden h-11 items-center rounded-lg bg-lagoon px-6 text-[15px] font-semibold text-white hover:bg-lagoon-dark hover:text-white lg:flex">
+            Voir le menu
+          </a>
+        </div>
+      </header>
+
+      {photos.length > 0 && (
+        <div className="hidden lg:block">
+          <DesktopGallery photos={photos} name={place.name} label="Photo du maquis" />
+        </div>
+      )}
+
+      <div className="flex flex-col gap-4 px-5 pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8 lg:px-0 lg:pt-0">
+        <div className="flex flex-col gap-3">
+          {place.description && <p className="text-[15px] leading-relaxed whitespace-pre-line">{place.description}</p>}
+          <dl className="grid grid-cols-2 gap-2 text-[13px] lg:max-w-xl">
+            <Info label="Horaires du jour" value={hours ?? "Non communiqués"} />
+            <Info label="Livraison à l'hôtel" value={place.delivers_to_hotel ? (place.delivery_fee > 0 ? `Oui · ${money(place.delivery_fee)} FCFA` : "Oui · offerte") : "Non, à emporter"} />
+          </dl>
+        </div>
+        <aside className="flex flex-col gap-3 rounded-2xl bg-mint p-4 lg:p-5">
+          <h2 className="font-display text-base font-semibold">Pourquoi commander ici</h2>
+          <ul className="flex flex-col gap-2 text-[13px]">
+            {place.verified_at && <Strong>Visité et vérifié sur place par notre équipe</Strong>}
+            <Strong>Paiement MTN MoMo ou Moov Money</Strong>
+            <Strong>Reçu officiel pour vos frais de mission</Strong>
+            {place.delivers_to_hotel && <Strong>Livré à l&apos;hôtel où vous avez réservé</Strong>}
+          </ul>
+        </aside>
+      </div>
+
+      <section id="menu" className="flex scroll-mt-24 flex-col pt-6 lg:pt-2">
+        <h2 className="px-5 pb-1 font-display text-xl font-semibold lg:px-0 lg:text-2xl">Menu</h2>
+        <MenuCart partnerId={place.id} categories={place.menu_categories ?? []} delivers={place.delivers_to_hotel} deliveryFee={place.delivery_fee} isOpen={place.is_open ?? true} />
+      </section>
+
+      {(place.reviews?.length ?? 0) > 0 && <Reviews partner={place} />}
+    </div>
+  );
+}
+
+function Info({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-xl border border-line bg-white px-3 py-2.5">
+      <dt className="text-[11px] text-muted">{label}</dt>
+      <dd className="font-semibold">{value}</dd>
     </div>
   );
 }

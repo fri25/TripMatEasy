@@ -23,6 +23,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Comptes et fiches fictifs : jamais hors du poste de développement ni des tests.
+        if (! app()->environment('local', 'testing')) {
+            throw new \RuntimeException('DatabaseSeeder (démo) refusé hors local/testing. En production : php artisan tripmateasy:import-data');
+        }
+
         Setting::put('commission_rate', config('platform.commission.default_rate'));
 
         foreach (['Tanguiéta' => true, 'Natitingou' => false, 'Boukoumbé' => false, 'Matéri' => false, 'Toucountouna' => false] as $name => $active) {

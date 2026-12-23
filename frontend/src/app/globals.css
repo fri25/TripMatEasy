@@ -15,10 +15,21 @@
   --color-mint-ink: #bfd3c7;
   --color-amber: #8a4a1e;
   --color-blush: #f3ded3;
-  --color-zigzag: #d98a5f;
+  --color-zigzag: #f2d22f;
+
+  /* Ambiance « festival » inspirée des Vodun Days (palette seulement : ni logo, ni photos,
+     ni motif de l'organisateur officiel). */
+  --color-sun: #f2d22f;        /* jaune : dates, points forts */
+  --color-lagoon: #067963;     /* sarcelle : boutons d'action */
+  --color-lagoon-dark: #05614f;
+  --color-flame: #dd193a;      /* rouge : appels forts, en petite dose */
+  --color-night: #1d1e22;      /* fond sombre de la page Vodun Days */
+  --color-cream: #fffcf2;
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-sora), var(--font-inter), sans-serif;
+  /* Titres « affiche » : capitales très condensées (Anton, libre) */
+  --font-poster: var(--font-anton), "Arial Narrow", sans-serif;
 
   --radius-card: 18px;
   --shadow-float: 0 6px 20px rgb(20 56 43 / 0.12);
@@ -36,6 +47,15 @@ body {
 
 a:hover {
   color: inherit;
+}
+
+/* Titres de page : style affiche (capitales condensées), dans toute l'application */
+h1.font-display {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
 }
 
 input[type="radio"],

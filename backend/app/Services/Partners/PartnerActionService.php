@@ -9,6 +9,7 @@ use App\Models\GroupBooking;
 use App\Models\Order;
 use App\Models\Partner;
 use App\Services\Notifications\NotificationService;
+use App\Services\Payments\PayoutRelease;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -17,9 +18,10 @@ use Illuminate\Support\Facades\DB;
  */
 class PartnerActionService
 {
-    /** Étapes d'une commande : reçue → en préparation → prête → livrée. */
+    /** Étapes : payée (ou à payer sur place) → en préparation → prête → récupérée (ou livrée). */
     public const ORDER_STEPS = [
         'received' => OrderStatus::Preparing,
+        'pay_on_site' => OrderStatus::Preparing,
         'preparing' => OrderStatus::Ready,
         'ready' => OrderStatus::Delivered,
     ];
@@ -46,6 +48,38 @@ class PartnerActionService
         return $done;
     }
 
+    /**
+     * Le client est arrivé : déclenche le reversement si le réglage est « après l'arrivée ».
+     * Possible à partir du jour d'arrivée (heure du Bénin), une seule fois. Une réservation
+     * payée mais pas encore confirmée l'est du même coup.
+     *
+     * @return bool false si l'arrivée ne peut pas (ou plus) être enregistrée
+     */
+    public function checkIn(Booking $booking): bool
+    {
+        $done = DB::transaction(function () use ($booking) {
+            $fresh = Booking::lockForUpdate()->find($booking->id);
+            $today = now(config('platform.payouts.timezone'))->toDateString();
+            if (! $fresh || $fresh->checked_in_at
+                || ! in_array($fresh->status, [BookingStatus::Paid, BookingStatus::Confirmed], true)
+                || $fresh->check_in->toDateString() > $today) {
+                return false;
+            }
+            $fresh->update([
+                'checked_in_at' => now(), 'checked_in_by' => 'partner',
+                'status' => BookingStatus::Confirmed, 'confirmed_at' => $fresh->confirmed_at ?? now(),
+            ]);
+
+            return true;
+        });
+
+        if ($done) {
+            app(PayoutRelease::class)->releaseIfDue($booking);
+        }
+
+        return $done;
+    }
+
     /** Confirme toutes les chambres d'une mission de groupe chez un même hôtel. */
     public function confirmGroup(GroupBooking $mission, Partner $partner): int
     {
@@ -64,7 +98,12 @@ class PartnerActionService
                 return null;
             }
             $next = $target ?? $next;
-            $fresh->update(['status' => $next, 'status_changed_at' => now()]);
+            $fresh->update(array_filter([
+                'status' => $next, 'status_changed_at' => now(),
+                // « Prête » : départ du délai de reversement automatique ; « Récupérée » : retrait
+                'ready_at' => $next === OrderStatus::Ready ? now() : null,
+                'picked_up_at' => $next === OrderStatus::Delivered ? now() : null,
+            ]));
 
             return $next;
         });

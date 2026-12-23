@@ -43,7 +43,7 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
   }
 
   return (
-    <form onSubmit={search} className="relative mx-4 -mt-11 flex flex-col gap-0.5 rounded-[18px] bg-white p-2 shadow-float lg:mx-auto lg:-mt-14 lg:w-full lg:max-w-4xl lg:flex-row lg:items-center lg:gap-2 lg:p-3">
+    <form onSubmit={search} className="relative mx-4 -mt-11 flex flex-col gap-0.5 rounded-[18px] bg-white p-2 shadow-float ring-[3px] ring-sun lg:mx-auto lg:-mt-14 lg:w-full lg:max-w-4xl lg:flex-row lg:items-center lg:gap-2 lg:p-3">
       <label className="flex items-center gap-3 px-3 py-2.5 lg:w-64 lg:shrink-0">
         <PinIcon className="text-clay" />
         <span className="flex flex-1 flex-col">
@@ -54,7 +54,7 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
       <div className="mx-3 h-px bg-line lg:mx-0 lg:h-10 lg:w-px" />
       <div className="flex items-center gap-2 py-1.5 pr-1 pl-3 lg:flex-1">
         <CalendarIcon className="shrink-0 text-clay" />
-        <fieldset className="flex flex-1 flex-col pl-1">
+        <fieldset className="flex min-w-0 flex-1 flex-col pl-1">
           <legend className="text-[11px] text-muted">Séjour</legend>
           <div className="flex items-center gap-1 text-[15px] font-semibold">
             <input type="date" aria-label="Arrivée" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className="w-full min-w-0 bg-transparent outline-none" />
@@ -62,7 +62,7 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
             <input type="date" aria-label="Départ" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="w-full min-w-0 bg-transparent outline-none" />
           </div>
         </fieldset>
-        <button type="submit" aria-label="Rechercher" className="flex size-12 shrink-0 items-center justify-center gap-2 rounded-[14px] bg-clay text-white lg:w-auto lg:px-6">
+        <button type="submit" aria-label="Rechercher" className="flex size-12 shrink-0 items-center justify-center gap-2 rounded-[14px] bg-lagoon text-white lg:w-auto lg:px-6">
           <SearchIcon />
           <span className="hidden font-semibold lg:inline">Rechercher</span>
         </button>

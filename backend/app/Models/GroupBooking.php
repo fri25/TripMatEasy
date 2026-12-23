@@ -73,11 +73,18 @@ class GroupBooking extends Model
         return $this->morphMany(Document::class, 'documentable');
     }
 
-    public function markAsPaid(): void
+    public function markAsPaid(Payment $payment): ?string
     {
+        $mission = static::lockForUpdate()->findOrFail($this->id);
+        if ($mission->status === GroupBookingStatus::Paid) {
+            return "Mission {$mission->reference} déjà payée : paiement en double.";
+        }
+
         $this->update(['status' => GroupBookingStatus::Paid]);
         $this->bookings()->update(['status' => BookingStatus::Paid]);
         $this->orders()->update(['status' => OrderStatus::Received, 'status_changed_at' => now()]);
+
+        return null;
     }
 
     public function payoutShares(): array

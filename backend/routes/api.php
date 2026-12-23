@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminController;
+use App\Http\Controllers\Api\Admin\FestivalController;
+use App\Http\Controllers\Api\Admin\FieldSignupController;
+use App\Http\Controllers\Api\Admin\LandmarkController;
+use App\Http\Controllers\Api\Admin\TodoController;
 use App\Http\Controllers\Api\Agent\BookingController;
 use App\Http\Controllers\Api\Agent\DocumentController;
 use App\Http\Controllers\Api\Agent\OrderController;
@@ -8,6 +12,8 @@ use App\Http\Controllers\Api\Agent\PaymentController;
 use App\Http\Controllers\Api\Agent\ReviewController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\CityGuideController;
+use App\Http\Controllers\Api\NearbyController;
 use App\Http\Controllers\Api\Partner\ActivityController;
 use App\Http\Controllers\Api\Partner\PhotoController;
 use App\Http\Controllers\Api\Partner\ProfileController;
@@ -31,6 +37,11 @@ Route::prefix('v1')->group(function () {
     Route::get('hotels', [CatalogController::class, 'hotels']);
     Route::get('eateries', [CatalogController::class, 'eateries']);
     Route::get('partners/{partner:slug}', [CatalogController::class, 'show']);
+    // Guide d'évènement (page /vodun-days) : établissements et distances à pied
+    Route::get('cities/{city}/guide', [CityGuideController::class, 'show']);
+    // Vodun Days : vendeurs de repas autour du client, triés par distance
+    Route::get('nearby', [NearbyController::class, 'index'])->middleware('throttle:60,1');
+    Route::get('cities/{city}/zones', [NearbyController::class, 'zones']);
 
     // Webhook de l'agrégateur : authentifié par signature (CDC 5.4)
     Route::post('webhooks/payments', [WebhookController::class, 'payment'])->name('webhooks.payments');
@@ -47,7 +58,10 @@ Route::prefix('v1')->group(function () {
 
         // Agent (et tout utilisateur qui réserve pour lui-même)
         Route::apiResource('bookings', BookingController::class)->only(['index', 'store', 'show']);
+        Route::get('orders/fees', [OrderController::class, 'fees']);
         Route::apiResource('orders', OrderController::class)->only(['index', 'store', 'show']);
+        Route::post('orders/{order}/cancel', [OrderController::class, 'cancel']);
+        Route::get('payment-methods', [PaymentController::class, 'methods']);
         Route::post('payments', [PaymentController::class, 'store']);
         Route::get('payments/{payment:reference}', [PaymentController::class, 'show']);
         Route::post('reviews', [ReviewController::class, 'store']);
@@ -84,6 +98,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('bookings', [ActivityController::class, 'bookings']);
             Route::post('bookings/{booking}/confirm', [ActivityController::class, 'confirmBooking']);
+            Route::post('bookings/{booking}/check-in', [ActivityController::class, 'checkIn']);
             Route::get('orders', [ActivityController::class, 'orders']);
             Route::put('orders/{order}/status', [ActivityController::class, 'updateOrderStatus']);
             Route::get('payouts', [ActivityController::class, 'payouts']);
@@ -94,11 +109,21 @@ Route::prefix('v1')->group(function () {
             Route::get('stats', [AdminController::class, 'stats']);
             Route::get('partners', [AdminController::class, 'partners']);
             Route::post('partners', [AdminController::class, 'storePartner']);
+            // Vodun Days : inscription d'un vendeur sur le terrain (GPS du téléphone de l'agent)
+            Route::post('vendors/field-signup', [FieldSignupController::class, 'store']);
             Route::put('partners/{partner}/status', [AdminController::class, 'setPartnerStatus']);
             Route::put('partners/{partner}/owner', [AdminController::class, 'assignOwner']);
+            Route::put('partners/{partner}/commission', [AdminController::class, 'setPartnerCommission']);
             Route::get('payments', [AdminController::class, 'payments']);
             Route::get('payouts', [AdminController::class, 'payouts']);
             Route::post('payouts/{payout}/retry', [AdminController::class, 'retryPayout']);
+            Route::put('bookings/{booking}/dispute', [AdminController::class, 'dispute']);
+            Route::apiResource('landmarks', LandmarkController::class)->except('show');
+            // Bloc « À traiter » du tableau de bord
+            Route::get('todo', [TodoController::class, 'index']);
+            // Tableau de bord du festival, jour par jour
+            Route::get('festival', [FestivalController::class, 'index']);
+            Route::put('payments/{payment}/refunded', [TodoController::class, 'markRefunded']);
             Route::get('cities', [AdminController::class, 'cities']);
             Route::get('settings', [AdminController::class, 'settings']);
             Route::put('settings', [AdminController::class, 'updateSettings']);

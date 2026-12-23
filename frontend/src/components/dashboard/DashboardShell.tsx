@@ -61,7 +61,7 @@ export function DashboardShell({
           L&apos;{space.toLowerCase()} est réservé aux comptes habilités. Connectez-vous avec le numéro enregistré par l&apos;équipe Mission&amp;Séjour.
         </p>
         <div className="flex gap-2">
-          <button onClick={logout} className="h-11 rounded-[14px] bg-clay px-4 text-sm font-semibold text-white">Changer de compte</button>
+          <button onClick={logout} className="h-11 rounded-[14px] bg-lagoon px-4 text-sm font-semibold text-white">Changer de compte</button>
           <Link href="/" className="flex h-11 items-center rounded-[14px] bg-white px-4 text-sm font-semibold">Accueil</Link>
         </div>
       </div>
@@ -86,7 +86,7 @@ export function DashboardShell({
               key={href}
               href={href}
               aria-current={isActive(href) ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${isActive(href) ? "bg-white/12 text-white" : "text-mint-ink hover:bg-white/8 hover:text-white"}`}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${isActive(href) ? "bg-white/12 text-white shadow-[inset_3px_0_0_var(--color-sun)] [&>svg]:text-sun" : "text-mint-ink hover:bg-white/8 hover:text-white"}`}
             >
               <Icon size={18} />
               <span className="flex-1">{label}</span>
@@ -123,7 +123,7 @@ export function DashboardShell({
               key={href}
               href={href}
               aria-current={isActive(href) ? "page" : undefined}
-              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold ${isActive(href) ? "bg-white text-forest" : "bg-white/10 text-mint-ink"}`}
+              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold ${isActive(href) ? "bg-sun text-night" : "bg-white/10 text-mint-ink"}`}
             >
               {label}
               {!!badge && <span className="rounded-full bg-clay px-1.5 text-[11px] text-white">{badge}</span>}

@@ -36,7 +36,8 @@ export default function PartnerOrdersPage() {
             <li key={o.id} className={`flex flex-col gap-3 rounded-[18px] bg-white p-4 ${o.id === focus ? "ring-2 ring-clay" : ""}`}>
               <div className="flex items-start justify-between gap-3">
                 <span className="flex flex-col">
-                  <span className="font-semibold">{o.reference}</span>
+                  <span className="font-semibold">{o.pickup_code ? <><span className="text-lg">{o.pickup_code}</span> · {o.reference}</> : o.reference}</span>
+                  {o.payment_mode === "on_site" && <span className="text-xs font-bold text-clay-dark">À encaisser : {money(o.total_amount)} FCFA</span>}
                   <span className="text-xs text-muted">{when(o.created_at)} · {o.fulfillment === "delivery" ? "Livraison à l'hôtel" : "À emporter"}</span>
                 </span>
                 <StatusBadge status={o.status} map={ORDER_STATUS} />

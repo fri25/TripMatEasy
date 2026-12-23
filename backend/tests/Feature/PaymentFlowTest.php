@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Enums\BookingStatus;
 use App\Enums\PayoutStatus;
 use App\Models\Booking;
+use App\Models\OtpCode;
 use App\Models\Payout;
 use App\Models\RoomType;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -54,7 +56,8 @@ class PaymentFlowTest extends TestCase
         $payout = Payout::sole();
         $this->assertSame(3000, (int) $payout->commission_amount);
         $this->assertSame(27000, (int) $payout->net_amount);
-        $this->assertSame(PayoutStatus::Sent, $payout->status);
+        // Par défaut, la part du partenaire attend l'arrivée du client (PayoutReleaseTest)
+        $this->assertSame(PayoutStatus::OnHold, $payout->status);
         $this->assertDatabaseHas('documents', ['type' => 'receipt', 'amount' => 30000]);
 
         // Rejeu du même évènement puis nouvel évènement pour la même transaction : aucun second reversement
@@ -82,9 +85,9 @@ class PaymentFlowTest extends TestCase
     public function test_otp_login_creates_agent(): void
     {
         $this->postJson('/api/v1/auth/otp', ['phone' => '+22991112233'])->assertOk();
-        $otp = \App\Models\OtpCode::latest('id')->first();
+        $otp = OtpCode::latest('id')->first();
         // Le code n'est stocké que haché : on force un code connu pour le test
-        $otp->update(['code_hash' => \Illuminate\Support\Facades\Hash::make('123456')]);
+        $otp->update(['code_hash' => Hash::make('123456')]);
 
         $this->postJson('/api/v1/auth/verify', ['phone' => '+22991112233', 'code' => '000000'])->assertUnprocessable();
         $this->postJson('/api/v1/auth/verify', ['phone' => '+22991112233', 'code' => '123456'])

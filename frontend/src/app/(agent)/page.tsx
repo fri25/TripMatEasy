@@ -5,6 +5,7 @@ import { HotelCard } from "@/components/HotelCard";
 import { BedIcon, ForkIcon, GroupIcon, LogoIcon, UserIcon } from "@/components/icons";
 import { CardSkeleton, EmptyState, SectionTitle, Zigzag } from "@/components/ui";
 import { catalog, cityName } from "@/lib/api";
+import { VodunBanner } from "@/components/VodunBanner";
 import { SearchCard } from "./SearchCard";
 
 /** Écran 1 de la maquette : Accueil. */
@@ -33,6 +34,10 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
 
       <Suspense fallback={<SearchCard city="tanguieta" />}>
         <HomeSearch searchParams={searchParams} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <VodunBanner />
       </Suspense>
 
       <Suspense

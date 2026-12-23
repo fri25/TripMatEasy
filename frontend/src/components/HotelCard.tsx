@@ -1,16 +1,12 @@
 import Link from "next/link";
 import { photoUrl } from "@/lib/api";
-import { money, rating } from "@/lib/format";
+import { money } from "@/lib/format";
 import type { Partner } from "@/lib/types";
+import { ScoreBadge } from "./ScoreBadge";
 import { PhotoSlot, VerifiedBadge } from "./ui";
 
 function Rating({ partner }: { partner: Partner }) {
-  if (!partner.reviews_count) return <span className="text-xs text-muted">Nouveau</span>;
-  return (
-    <span className="text-xs font-semibold text-amber">
-      ★ {rating(partner.rating_avg)} · {partner.reviews_count} avis d&apos;agents
-    </span>
-  );
+  return <ScoreBadge partner={partner} size="sm" align="left" />;
 }
 
 function Price({ amount }: { amount?: number }) {

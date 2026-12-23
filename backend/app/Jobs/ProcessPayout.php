@@ -38,8 +38,10 @@ class ProcessPayout implements ShouldQueue
     {
         $payout = DB::transaction(function () {
             $payout = Payout::lockForUpdate()->find($this->payoutId);
-            if (! $payout || in_array($payout->status, [PayoutStatus::Sent, PayoutStatus::Processing], true)) {
-                return null; // déjà versé ou en cours : idempotence
+            // Seul un reversement « en attente » part : déjà versé, en cours, encore programmé
+            // (arrivée du client non confirmée) ou annulé → rien à faire (idempotence).
+            if ($payout?->status !== PayoutStatus::Pending) {
+                return null;
             }
             $payout->update(['status' => PayoutStatus::Processing, 'attempts' => $payout->attempts + 1]);
 

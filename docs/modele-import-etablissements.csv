@@ -1,0 +1,3 @@
+nom;type;ville;adresse;telephone;latitude;longitude;quartier;description;whatsapp
+EXEMPLE Hôtel à remplacer;hebergement;Ouidah;Route des Esclaves;+2290100000000;6.3550;2.0860;Centre;Ligne ignorée à l'import : supprimez-la;
+EXEMPLE Maquis à remplacer;restauration;Ouidah;Près du marché;0100000000;6,3640;2,0850;Marché;Ligne ignorée à l'import : supprimez-la;+2290100000000

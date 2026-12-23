@@ -51,7 +51,7 @@ export function Missions() {
 
 export function NewMissionLink() {
   return (
-    <Link href="/structure/missions/nouvelle" className="mx-4 mt-4 flex h-12 lg:mx-auto lg:mt-8 lg:w-full lg:max-w-[calc(48rem-4rem)] items-center justify-center rounded-2xl bg-clay text-sm font-semibold text-white">
+    <Link href="/structure/missions/nouvelle" className="mx-4 mt-4 flex h-12 lg:mx-auto lg:mt-8 lg:w-full lg:max-w-[calc(48rem-4rem)] items-center justify-center rounded-2xl bg-lagoon text-sm font-semibold text-white">
       + Nouvelle mission de groupe
     </Link>
   );

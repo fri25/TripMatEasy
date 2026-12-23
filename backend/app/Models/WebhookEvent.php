@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class WebhookEvent extends Model
 {
-    protected $fillable = ['provider', 'event_id', 'type', 'payload', 'signature_valid', 'processed_at', 'error'];
+    protected $fillable = ['provider', 'event_id', 'transaction_id', 'type', 'payload', 'signature_valid', 'processed_at', 'error'];
 
     protected function casts(): array
     {

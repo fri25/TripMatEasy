@@ -2,28 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Enums\PartnerStatus;
-use App\Enums\PartnerType;
-use App\Enums\PaymentMethod;
-use App\Enums\UserRole;
-use App\Models\Amenity;
-use App\Models\City;
-use App\Models\Partner;
-use App\Models\User;
+use App\Services\Import\DataImporter;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Hébergements de l'Atacora repérés sur Google Maps et Booking (prospection du 10/12/2026).
  *
- * Ils sont créés « en attente de vérification » : rien n'est visible dans le catalogue
- * tant qu'un admin ne les a pas validés après la visite sur place (fiche terrain).
  * Les chambres et les tarifs ne sont pas saisis : ils doivent venir des établissements.
  * Les photos sont des illustrations libres de droits (Wikimedia Commons), à remplacer
  * par les vraies photos prises sur place. Les fichiers et leurs crédits sont versionnés dans
- * database/seeders/illustrations et copiés sur le disque public au lancement du seeder.
+ * database/seeders/illustrations et copiés sur le disque public à l'import.
  *
- * php artisan db:seed --class=AtacoraProspectsSeeder
+ * En production : php artisan tripmateasy:import-data, lancé à la main, jamais au déploiement.
+ * Une fiche existante n'est jamais modifiée (voir DataImporter).
  */
 class AtacoraProspectsSeeder extends Seeder
 {
@@ -35,78 +26,11 @@ class AtacoraProspectsSeeder extends Seeder
 
     public function run(): void
     {
-        foreach (['Kouandé', 'Péhunco', 'Kérou', 'Cobly'] as $name) {
-            City::firstOrCreate(['slug' => str($name)->slug()], ['name' => $name, 'is_active' => false]);
-        }
-
-        // Propriétaire provisoire : chaque fiche sera rattachée au vrai gérant à la signature.
-        $owner = User::updateOrCreate(
-            ['phone' => '+22990000099'],
-            ['name' => 'Prospection Atacora (provisoire)', 'role' => UserRole::Partner, 'is_active' => false],
-        );
-
-        $amenities = Amenity::pluck('id', 'code');
-        $this->publishIllustrations();
-        $credits = json_decode(Storage::disk('public')->get('illustrations/credits.json'), true);
-        $rooms = ['room-1', 'room-2', 'room-3', 'room-4', 'room-5', 'room-6'];
-
-        foreach ($this->hotels() as $i => $h) {
-            $city = City::where('slug', $h['city'])->firstOrFail();
-
-            $partner = Partner::withTrashed()->firstOrNew(['slug' => str($h['name'].' '.$h['city'])->slug()]);
-            $partner->fill([
-                'owner_id' => $owner->id,
-                'city_id' => $city->id,
-                'type' => PartnerType::Hotel,
-                'name' => $h['name'],
-                'description' => $h['description']."\n\nFiche de prospection (source : {$h['source']}). Informations à confirmer lors de la visite.",
-                'district' => $h['district'] ?? null,
-                'address' => $h['address'],
-                'phone' => $h['phone'] ?? '',
-                'whatsapp' => null,
-                'payout_phone' => '',
-                'payout_method' => PaymentMethod::MtnMomo,
-            ]);
-            // Ne jamais rétrograder une fiche déjà validée par un admin.
-            if (! $partner->exists) {
-                $partner->status = PartnerStatus::Pending;
-            }
-            $partner->save();
-
-            $partner->amenities()->syncWithoutDetaching(
-                collect($h['amenities'] ?? [])->map(fn ($code) => $amenities[$code])->all()
-            );
-
-            // Photos : n'écrase pas les vraies photos si le partenaire en a déjà ajouté.
-            if ($partner->photos()->where('path', 'not like', 'illustrations/%')->doesntExist()) {
-                $partner->photos()->where('path', 'like', 'illustrations/%')->delete();
-                $keys = array_values(array_filter([$rooms[$i % 6], $rooms[($i + 3) % 6], $h['photo'] ?? null]));
-                foreach ($keys as $pos => $key) {
-                    $c = $credits[$key];
-                    $partner->photos()->create([
-                        'path' => 'illustrations/'.$c['file'],
-                        'alt' => "Photo d'illustration, pas de l'établissement ({$c['author']}, {$c['license']}, Wikimedia Commons)",
-                        'position' => $pos,
-                    ]);
-                }
-            }
-        }
-    }
-
-    /** Copie les illustrations versionnées sur le disque public (volume vide en production). */
-    private function publishIllustrations(): void
-    {
-        $disk = Storage::disk('public');
-        foreach (glob(database_path('seeders/illustrations/*')) as $file) {
-            $target = 'illustrations/'.basename($file);
-            if (! $disk->exists($target)) {
-                $disk->put($target, file_get_contents($file));
-            }
-        }
+        app(DataImporter::class)->baseline();
     }
 
     /** @return list<array<string, mixed>> */
-    private function hotels(): array
+    public static function hotels(): array
     {
         return [
             // Tanguiéta (ville de lancement)

@@ -30,7 +30,7 @@ interface AdminPartner {
 /** Compte provisoire des fiches de prospection (AtacoraProspectsSeeder) : aucun gérant ne s'y connecte. */
 const PROSPECT_OWNER_PHONE = "+22990000099";
 
-type Filter = "" | "pending" | "active" | "suspended";
+type Filter = "" | "prospect" | "pending" | "active" | "suspended";
 
 /** Partenaires : inscription accompagnée, validation après visite, suspension (CDC 4.3.1 et 4.4.1). */
 export default function AdminPartnersPage() {
@@ -39,6 +39,17 @@ export default function AdminPartnersPage() {
   const [creating, setCreating] = useState(false);
   const [assigning, setAssigning] = useState<AdminPartner | null>(null);
   const { data, reload } = useResource(useCallback(() => apiFetch<Paginated<AdminPartner>>(`/admin/partners?page=${page}${status ? `&status=${status}` : ""}`), [page, status]));
+  /** Commission propre au vendeur (vide = taux global). Ex. 0 % pendant le festival. */
+  async function editCommission(p: AdminPartner) {
+    const value = window.prompt(`Commission de ${p.name} en % (vide = taux global) :`, p.commission_rate === null ? "" : String(Number(p.commission_rate)));
+    if (value === null) return;
+    try {
+      await apiFetch(`/admin/partners/${p.id}/commission`, { method: "PUT", json: { commission_rate: value.trim() === "" ? null : Number(value.replace(",", ".")) } });
+      reload();
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
 
   const [error, setError] = useState<string | null>(null);
 
@@ -63,7 +74,7 @@ export default function AdminPartnersPage() {
       {creating && <NewPartnerForm onDone={() => (setCreating(false), setStatus("pending"), reload())} onCancel={() => setCreating(false)} />}
 
       {error && <p role="alert" className="mb-3 text-sm font-medium text-clay-dark">{error}</p>}
-      <Tabs value={status} onChange={(v) => (setStatus(v), setPage(1))} options={[["", "Tous"], ["pending", "À vérifier"], ["active", "Actifs"], ["suspended", "Suspendus"]]} />
+      <Tabs value={status} onChange={(v) => (setStatus(v), setPage(1))} options={[["", "Tous"], ["prospect", "Prospects"], ["pending", "À vérifier"], ["active", "Actifs"], ["suspended", "Suspendus"]]} />
       <Panel>
         {!data ? <Loading /> : data.data.length === 0 ? <Empty>Aucun partenaire dans cette liste.</Empty> : (
           <>
@@ -91,7 +102,10 @@ export default function AdminPartnersPage() {
                     )}
                   </td>
                   <td className="whitespace-nowrap text-muted">{p.payout_phone ? <>{p.payout_phone}<br /><span className="text-xs">{p.payout_method === "moov_money" ? "Moov" : "MTN"}</span></> : "—"}</td>
-                  <td className="whitespace-nowrap">{p.commission_rate !== null ? `${Number(p.commission_rate)} %` : <span className="text-muted">taux global</span>}</td>
+                  <td className="whitespace-nowrap">
+                    {p.commission_rate !== null ? `${Number(p.commission_rate)} %` : <span className="text-muted">taux global</span>}
+                    <button type="button" onClick={() => editCommission(p)} className="block text-xs text-muted hover:text-clay hover:underline">Modifier</button>
+                  </td>
                   <td className="whitespace-nowrap">{p.reviews_count ? `★ ${rating(p.rating_avg)} (${p.reviews_count})` : <span className="text-muted">—</span>}</td>
                   <td>
                     <StatusBadge status={p.status} map={PARTNER_STATUS} />

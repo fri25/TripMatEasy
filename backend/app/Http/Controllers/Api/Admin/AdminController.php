@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Enums\BookingStatus;
 use App\Enums\PartnerStatus;
 use App\Enums\PartnerType;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\PayoutStatus;
+use App\Enums\PayoutTrigger;
 use App\Enums\ReviewStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
@@ -20,6 +22,8 @@ use App\Models\Payout;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Payments\PayoutRelease;
+use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -115,6 +119,16 @@ class AdminController extends Controller
         return response()->json($partner->load('owner:id,name,phone', 'city:id,name')->makeVisible(Partner::PRIVATE_FIELDS), 201);
     }
 
+    /** Commission propre à un vendeur (null : taux global). Ex. 0 % pendant le festival. */
+    public function setPartnerCommission(Request $request, Partner $partner): JsonResponse
+    {
+        $data = $request->validate(['commission_rate' => ['present', 'nullable', 'numeric', 'between:0,50']]);
+        $partner->commission_rate = $data['commission_rate'];
+        $partner->save();
+
+        return response()->json($partner->makeVisible(Partner::PRIVATE_FIELDS));
+    }
+
     public function cities(): JsonResponse
     {
         return response()->json(City::orderBy('name')->get(['id', 'name', 'is_active']));
@@ -158,7 +172,7 @@ class AdminController extends Controller
     public function payouts(Request $request): JsonResponse
     {
         return response()->json(
-            Payout::with('partner:id,name')
+            Payout::with('partner:id,name', 'source')
                 ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
                 ->latest()->paginate(50)
         );
@@ -173,15 +187,83 @@ class AdminController extends Controller
         return response()->json($payout);
     }
 
+    /**
+     * Litige sur une réservation (le client signale un problème au support) :
+     *  - hold : bloque le reversement au partenaire tant que le litige est ouvert ;
+     *  - pay_partner : litige clos en faveur du partenaire, le reversement part s'il est dû ;
+     *  - refund_client : réservation « à rembourser », reversement annulé, paiement à rembourser.
+     */
+    public function dispute(Request $request, Booking $booking, PayoutRelease $release): JsonResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['hold', 'pay_partner', 'refund_client'])],
+            'reason' => ['required', 'string', 'max:1000'],
+        ]);
+        $sent = $booking->hasMany(Payout::class, 'source_id')->where('source_type', $booking->getMorphClass())
+            ->whereIn('status', [PayoutStatus::Processing, PayoutStatus::Sent])->exists();
+
+        switch ($data['action']) {
+            case 'hold':
+                abort_if($sent, 409, 'Le reversement est déjà parti : réglez le litige directement avec le partenaire.');
+                $booking->update(['disputed_at' => now(), 'dispute_reason' => $data['reason'], 'dispute_resolution' => null]);
+                break;
+
+            case 'pay_partner':
+                abort_unless($booking->disputed_at, 409, 'Aucun litige ouvert sur cette réservation.');
+                $booking->update(['disputed_at' => null, 'dispute_resolution' => 'Partenaire payé : '.$data['reason']]);
+                $release->releaseIfDue($booking);
+                break;
+
+            case 'refund_client':
+                abort_if($sent, 409, 'Le reversement est déjà parti : remboursement à régler avec le partenaire.');
+                $payment = $booking->payments()->where('status', PaymentStatus::Approved)->first();
+                abort_unless($payment, 409, 'Pas de paiement individuel à rembourser (mission de groupe : à traiter à la main).');
+                DB::transaction(function () use ($booking, $payment, $data) {
+                    $booking->update(['status' => BookingStatus::ToRefund, 'disputed_at' => null, 'dispute_resolution' => 'Client remboursé : '.$data['reason']]);
+                    $payment->update(['refund_reason' => "Litige : {$data['reason']}", 'refund_required_at' => now()]);
+                });
+                break;
+        }
+
+        return response()->json($booking->refresh());
+    }
+
     public function settings(): JsonResponse
     {
-        return response()->json(['commission_rate' => (float) Setting::get('commission_rate', config('platform.commission.default_rate'))]);
+        return response()->json([
+            'commission_rate' => (float) Setting::get('commission_rate', config('platform.commission.default_rate')),
+            'booking_hold_minutes' => Booking::holdMinutes(),
+            'payout_trigger' => PayoutRelease::trigger()->value,
+            'payout_delay_hours' => PayoutRelease::delayHours(),
+            // Commandes à emporter (Vodun Days)
+            'service_fee' => Settings::serviceFee(),
+            'order_expiry_minutes' => Settings::orderExpiryMinutes(),
+            'payout_after_ready_hours' => Settings::payoutAfterReadyHours(),
+            'max_pay_on_site_orders' => Settings::maxPayOnSiteOrders(),
+        ]);
     }
 
     public function updateSettings(Request $request): JsonResponse
     {
-        $data = $request->validate(['commission_rate' => ['required', 'numeric', 'between:0,50']]);
-        Setting::put('commission_rate', $data['commission_rate']);
+        $data = $request->validate([
+            'commission_rate' => ['sometimes', 'numeric', 'between:0,50'],
+            // Durée du blocage de la chambre pendant le paiement
+            'booking_hold_minutes' => ['sometimes', 'integer', 'between:5,60'],
+            // Reversement des chambres : dès le paiement, après l'arrivée ou après le départ
+            'payout_trigger' => ['sometimes', Rule::enum(PayoutTrigger::class)],
+            // Arrivée confirmée automatiquement X heures après le jour d'arrivée, sans litige
+            'payout_delay_hours' => ['sometimes', 'integer', 'between:1,168'],
+            // Frais de service client, seulement sur les paiements en ligne (FCFA)
+            'service_fee' => ['sometimes', 'integer', 'between:0,5000'],
+            'order_expiry_minutes' => ['sometimes', 'integer', 'between:3,60'],
+            // Reversement automatique X heures après « Prête » sans « Récupérée »
+            'payout_after_ready_hours' => ['sometimes', 'integer', 'between:1,72'],
+            'max_pay_on_site_orders' => ['sometimes', 'integer', 'between:0,10'],
+        ]);
+        abort_if($data === [], 422, 'Aucun réglage à enregistrer.');
+        foreach ($data as $key => $value) {
+            Setting::put($key, $value);
+        }
 
         return $this->settings();
     }

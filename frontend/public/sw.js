@@ -6,27 +6,57 @@
  *  pages (navigation)                réseau avec délai max, sinon copie en cache, sinon /hors-ligne
  *  catalogue API (hôtels, menus…)    copie en cache immédiate + mise à jour en arrière-plan
  *  données personnelles API          réseau avec délai max, sinon dernière copie (réservations, reçus…)
+ *  reçus PDF (/documents/REC-…)      idem : le reçu se montre sans réseau s'il a été ouvert ou préchargé
  *  paiements, commandes (POST…)      jamais mis en cache
+ *
+ * Hors ligne dès la première visite : à l'installation, les pages clés ET leurs fichiers
+ * JavaScript/CSS sont mis en cache ; la page envoie aussi la liste des fichiers qu'elle a
+ * chargés avant que le service worker ne la contrôle (message « warm »).
  *
  * Quand une réponse vient du cache, la page est prévenue (message « cached ») pour
  * afficher la date des données.
  */
-const VERSION = "ms-v2";
+const VERSION = "ms-v3";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const CATALOG = `${VERSION}-catalog`;
 const PRIVATE = `${VERSION}-private`;
 
-const PRECACHE = ["/", "/hors-ligne", "/reservations", "/recus", "/aide", "/manifest.webmanifest", "/icons/icon.svg"];
+const PRECACHE = ["/", "/hors-ligne", "/reservations", "/recus", "/aide", "/vodun-days", "/manifest.webmanifest", "/icons/icon.svg"];
 const CATALOG_API = /\/api\/v1\/(cities|hotels|eateries|partners\/[^/?]+)(\?|$)/;
-const PRIVATE_API = /\/api\/v1\/(me|bookings(\/\d+)?|orders(\/\d+)?|documents|partner\/(establishments|profile|bookings|orders|payouts))(\?|$)/;
+const PRIVATE_API = /\/api\/v1\/(me|bookings(\/\d+)?|orders(\/\d+)?|documents(\/[A-Z]{3}-\d{4}-\d+)?|partner\/(establishments|profile|bookings|orders|payouts))(\?|$)/;
 const PAGE_TIMEOUT = 4000; // au-delà, on montre la copie en cache plutôt que de laisser attendre
 const API_TIMEOUT = 6000;
 
+/** Fichiers /_next/static (JS, CSS, polices) cités par une page HTML. */
+function staticAssetsOf(html) {
+  return [...new Set(html.match(/\/_next\/static\/[^"'\s)\\]+/g) ?? [])];
+}
+
+/** Met en cache des fichiers statiques (immuables), sans échouer si l'un manque. */
+async function cacheStatic(urls) {
+  const cache = await caches.open(STATIC);
+  await Promise.all(urls.map(async (url) => {
+    if (await cache.match(url)) return;
+    try {
+      const res = await fetch(url);
+      if (res.ok) await cache.put(url, res);
+    } catch {}
+  }));
+}
+
+/** Page HTML + tout ce qu'il faut pour l'afficher sans réseau. */
+async function precachePage(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return;
+    await (await caches.open(PAGES)).put(url, await stamp(res.clone()));
+    if ((res.headers.get("content-type") ?? "").includes("text/html")) await cacheStatic(staticAssetsOf(await res.text()));
+  } catch {}
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(PAGES).then((cache) => Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => {})))),
-  );
+  event.waitUntil(Promise.all(PRECACHE.map(precachePage)));
   self.skipWaiting();
 });
 
@@ -37,9 +67,14 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Déconnexion : on efface les données personnelles mises en cache
 self.addEventListener("message", (event) => {
+  // Déconnexion : on efface les données personnelles mises en cache
   if (event.data?.type === "logout") event.waitUntil(caches.delete(PRIVATE));
+  // Fichiers chargés par la page avant que le service worker ne la contrôle
+  if (event.data?.type === "warm" && Array.isArray(event.data.urls)) {
+    const own = event.data.urls.filter((u) => typeof u === "string" && new URL(u, self.location.origin).pathname.startsWith("/_next/static/"));
+    event.waitUntil(cacheStatic(own));
+  }
 });
 
 function withTimeout(promise, ms) {
