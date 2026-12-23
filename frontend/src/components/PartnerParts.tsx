@@ -67,7 +67,7 @@ export function Reviews({ partner: hotel }: { partner: Partner }) {
   return (
     <section className="flex flex-col gap-3 pt-8 lg:pt-4">
       <div className="flex items-center justify-between gap-4 px-5 lg:justify-start lg:px-0">
-        <h2 className="font-display text-lg font-semibold lg:text-2xl">Ce qu&apos;en disent les agents</h2>
+        <h2 className="font-display text-lg font-semibold lg:text-2xl">Ce qu&apos;en disent les clients</h2>
         <span className="shrink-0"><ScoreBadge partner={hotel} size="sm" /></span>
       </div>
       <ul className="flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">

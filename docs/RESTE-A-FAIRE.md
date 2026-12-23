@@ -1,4 +1,4 @@
-# Mission&Séjour : ce qui reste à faire
+# Tripizi : ce qui reste à faire
 
 État au 10 décembre 2026. Le code couvre le parcours du CDC : catalogue, réservation, commande, paiement simulé, répartition 10 / 90, reversement, reçus, missions de groupe, espace partenaire, back-office, notifications WhatsApp/SMS et mode hors ligne. 21 tests automatiques passent.
 
@@ -81,7 +81,7 @@ Catégorie « Utility », langue « fr ». Les noms sont configurables dans `con
 | `nouvelle_mission_groupe` | Hôtel | Mission de groupe {{1}} ({{2}}) : {{3}}, du {{4}} au {{5}}. Déjà payée : {{6}}. Touchez « Confirmer » ou répondez OK. | « Confirmer » |
 | `nouvelle_commande` | Restaurant / maquis | Nouvelle commande {{1}}, {{2}} : {{3}}. Déjà payée : {{4}}. Touchez « En préparation » ou répondez OK. | « En préparation » |
 | `rappel_confirmation` | Hôtel | Rappel : la réservation {{1}} ({{2}}, arrivée le {{3}}) attend votre confirmation. | « Confirmer » |
-| `versement_partenaire` | Partenaire | Mission&Séjour vous a versé {{1}} (commission {{2}} retenue). | — |
+| `versement_partenaire` | Partenaire | Tripizi vous a versé {{1}} (commission {{2}} retenue). | — |
 | `reservation_payee` | Agent | Réservation {{1}} payée : {{2}}, {{3}}, du {{4}} au {{5}}. L'hôtel va la confirmer. | — |
 | `reservation_confirmee` | Agent | {{1}} a confirmé votre réservation {{2}} (arrivée le {{3}}). Contact : {{4}}. | — |
 | `suivi_commande` | Agent | Commande {{1}} ({{2}}) : {{3}}. | — |

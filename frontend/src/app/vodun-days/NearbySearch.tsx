@@ -3,7 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { API_BASE } from "@/lib/api";
+import { API_BASE, photoUrl } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { NearbyPlace, NearbyResponse, Zone } from "@/lib/types";
 
@@ -20,7 +20,7 @@ type Filters = { ouvert: boolean; type: string; plat: string; prix_max: string }
 const OUIDAH: Center = { lat: 6.3622, lng: 2.0851, label: "Ouidah centre" };
 const TYPES: [string, string][] = [["", "Tous"], ["maquis", "Maquis"], ["stand", "Stands"], ["restaurant", "Restaurants"]];
 const PRICES: [string, string][] = [["", "Tous les prix"], ["1000", "≤ 1 000 F"], ["2000", "≤ 2 000 F"], ["3500", "≤ 3 500 F"], ["5000", "≤ 5 000 F"]];
-const POSTER = "font-[family-name:var(--font-poster)] uppercase";
+const POSTER = "font-poster";
 
 /**
  * « Manger autour de moi » : position du navigateur (ou zone choisie), vendeurs triés par
@@ -211,31 +211,44 @@ export function NearbySearch({ city }: { city: string }) {
 }
 
 function NearbyItem({ place }: { place: NearbyPlace }) {
+  const distance = place.walk_meters >= 1000 ? `${(place.walk_meters / 1000).toLocaleString("fr-FR")} km` : `${place.walk_meters} m`;
   return (
-    <li className="overflow-hidden rounded-[18px] border-2 border-night/8 bg-white">
-      <Link href={`/restaurants/${place.slug}`} className="flex items-stretch text-ink hover:text-ink">
-        <div className="flex w-20 shrink-0 flex-col items-center justify-center bg-lagoon px-2 py-3 text-center text-cream">
-          <span className="font-[family-name:var(--font-poster)] text-[2rem] leading-none">{place.walk_minutes}</span>
-          <span className="text-[11px] font-semibold tracking-wide uppercase">min à pied</span>
+    <li className="overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)]">
+      <Link href={`/restaurants/${place.slug}`} className="flex items-stretch gap-3 p-2.5 text-ink hover:text-ink">
+        {/* Photo du vendeur, temps de marche en pastille */}
+        <div className="relative size-[104px] shrink-0 overflow-hidden rounded-[16px] bg-sand-deep">
+          {place.photo && (
+            // eslint-disable-next-line @next/next/no-img-element -- photos déjà compressées par l'API (3G)
+            <img src={photoUrl(place.photo)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+          )}
+          <span className="absolute inset-x-1.5 bottom-1.5 flex items-baseline justify-center gap-1 rounded-full bg-forest/90 px-2 py-0.5 text-cream backdrop-blur">
+            <span className="font-poster text-base leading-none">{place.walk_minutes}</span>
+            <span className="text-[10px] font-bold">min à pied</span>
+          </span>
         </div>
-        <div className="min-w-0 flex-1 p-3.5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className={`text-[1.3rem] leading-tight tracking-[0.01em] ${POSTER}`}>{place.name}</h3>
-              <p className="text-[13px] text-muted">
-                {place.type_label}
-                {place.district && ` · ${place.district}`} · {place.walk_meters >= 1000 ? `${(place.walk_meters / 1000).toLocaleString("fr-FR")} km` : `${place.walk_meters} m`}
-                {!place.is_open && <strong className="ml-1 text-flame">· Fermé</strong>}
-              </p>
-            </div>
+        <div className="flex min-w-0 flex-1 flex-col py-0.5">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className={`min-w-0 text-[1.08rem] leading-tight ${POSTER}`}>{place.name}</h3>
             {place.price_from != null && (
-              <p className="shrink-0 text-right text-[12px] text-muted">
-                dès <span className="block font-[family-name:var(--font-poster)] text-xl leading-none text-flame">{money(place.price_from)} F</span>
+              <p className="shrink-0 text-right text-[11px] text-muted">
+                dès <span className="block font-poster text-base leading-none text-clay">{money(place.price_from)} F</span>
               </p>
             )}
           </div>
-          {place.dishes.length > 0 && <p className="mt-1.5 truncate text-[13px]">{place.dishes.map((d) => d.name).join(" · ")}</p>}
-          <span className="mt-2 inline-block rounded-full bg-lagoon px-4 py-1.5 text-sm font-semibold text-white">Commander</span>
+          <p className="text-[12.5px] text-muted">
+            {place.type_label}
+            {place.district && ` · ${place.district}`} · {distance}
+            {!place.is_open && <strong className="ml-1 text-flame">· Fermé</strong>}
+          </p>
+          {place.dishes.length > 0 && <p className="mt-1 line-clamp-1 text-[12.5px]">{place.dishes.map((d) => d.name).join(" · ")}</p>}
+          <span className="mt-auto flex items-center justify-between gap-2 pt-1.5">
+            {place.rating_avg > 0 ? (
+              <span className="text-[12px] font-bold text-forest">★ {place.rating_avg.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}</span>
+            ) : (
+              <span />
+            )}
+            <span className="rounded-full bg-clay px-3.5 py-1 text-[13px] font-bold text-white">Commander</span>
+          </span>
         </div>
       </Link>
     </li>

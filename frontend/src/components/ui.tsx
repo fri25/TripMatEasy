@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BackIcon } from "./icons";
+import { LoopMotif } from "./Logo";
 import { TopNav } from "./TopNav";
 
 /** Cadre : colonne mobile de 430 px max, pleine largeur sur PC (≥ lg) avec barre de navigation haute. */
@@ -13,14 +14,9 @@ export function MobileFrame({ children }: { children: ReactNode }) {
   );
 }
 
-/** Bordure en zigzag, motif de l'en-tête de la maquette. */
+/** Ancien zigzag de l'en-tête : remplacé par la boucle du logo Tripizi. */
 export function Zigzag({ className = "" }: { className?: string }) {
-  const d = Array.from({ length: 40 }, (_, i) => `L${i * 10 + 10} ${i % 2 ? 14 : 2}`).join(" ");
-  return (
-    <svg viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true" className={`h-3.5 w-full opacity-35 ${className}`}>
-      <path d={`M0 14 ${d}`} fill="none" stroke="var(--color-zigzag)" strokeWidth="1.5" />
-    </svg>
-  );
+  return <LoopMotif className={className} />;
 }
 
 export function BackLink({ href, variant = "light", className = "" }: { href: string; variant?: "light" | "glass"; className?: string }) {

@@ -30,6 +30,7 @@ export interface MenuItem {
   description: string | null;
   price: number;
   menu_category_id: number | null;
+  photos?: Photo[];
 }
 
 export interface MenuCategory {

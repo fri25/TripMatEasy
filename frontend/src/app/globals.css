@@ -1,38 +1,43 @@
 @import "tailwindcss";
 
-/* Jetons de design issus de la maquette « Mission&Séjour » */
+/*
+ * Jetons de design Tripizi, tirés du logo : vert profond (lettres), terre cuite (la boucle),
+ * beige (le fond). Les noms historiques sont gardés (forest, clay, sand, lagoon…) pour que
+ * toute l'application suive la nouvelle identité sans renommer chaque classe.
+ */
 @theme {
-  --color-forest: #14382b;
-  --color-forest-dark: #0e281f;
-  --color-clay: #b5522b;
-  --color-clay-dark: #8a3a1c;
-  --color-sand: #f4efe6;
-  --color-sand-deep: #e3d6c2;
-  --color-line: #efe9de;
-  --color-ink: #1d1a16;
-  --color-muted: #6b655c;
-  --color-mint: #e2ece6;
-  --color-mint-ink: #bfd3c7;
-  --color-amber: #8a4a1e;
-  --color-blush: #f3ded3;
-  --color-zigzag: #f2d22f;
+  --color-forest: #12362a;      /* vert Tripizi : en-têtes, texte fort */
+  --color-forest-dark: #0b2419;
+  --color-clay: #bf5a2c;        /* terre cuite Tripizi : accents */
+  --color-clay-dark: #9a4420;
+  --color-clay-light: #e0804c;
+  --color-sand: #f5f0e8;        /* beige Tripizi : fond */
+  --color-sand-deep: #e8dfd1;
+  --color-line: #ebe3d6;
+  --color-ink: #16241e;
+  --color-muted: #66706a;
+  --color-mint: #e3ede6;
+  --color-mint-ink: #b9d0c3;
+  --color-amber: #9a5a1e;
+  --color-blush: #f6e2d6;
+  --color-zigzag: #e0804c;
 
-  /* Ambiance « festival » inspirée des Vodun Days (palette seulement : ni logo, ni photos,
-     ni motif de l'organisateur officiel). */
-  --color-sun: #f2d22f;        /* jaune : dates, points forts */
-  --color-lagoon: #067963;     /* sarcelle : boutons d'action */
-  --color-lagoon-dark: #05614f;
-  --color-flame: #dd193a;      /* rouge : appels forts, en petite dose */
-  --color-night: #1d1e22;      /* fond sombre de la page Vodun Days */
-  --color-cream: #fffcf2;
+  /* Action et festival */
+  --color-lagoon: #c25a2a;      /* boutons d'action : terre cuite */
+  --color-lagoon-dark: #9a4420;
+  --color-sun: #f0b941;         /* safran : dates, points forts */
+  --color-flame: #c8372d;       /* rouge : alertes, en petite dose */
+  --color-night: #0f2c22;       /* vert nuit : page Vodun Days */
+  --color-cream: #fbf7f0;
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-sora), var(--font-inter), sans-serif;
-  /* Titres « affiche » : capitales très condensées (Anton, libre) */
-  --font-poster: var(--font-anton), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-nunito), var(--font-body), sans-serif;
+  /* Titres « affiche » : Nunito très gras, aux terminaisons rondes comme le logo */
+  --font-poster: var(--font-nunito), var(--font-body), sans-serif;
 
-  --radius-card: 18px;
-  --shadow-float: 0 6px 20px rgb(20 56 43 / 0.12);
+  --radius-card: 22px;
+  --shadow-float: 0 10px 30px rgb(18 54 42 / 0.1);
+  --shadow-card: 0 1px 2px rgb(18 54 42 / 0.06), 0 6px 18px rgb(18 54 42 / 0.06);
 }
 
 html {
@@ -49,13 +54,17 @@ a:hover {
   color: inherit;
 }
 
-/* Titres de page : style affiche (capitales condensées), dans toute l'application */
-h1.font-display {
-  font-family: var(--font-poster);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 1.05;
+/* Titres : Nunito très gras, serré, comme le logo */
+h1.font-display,
+h2.font-display {
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.font-poster {
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 
 input[type="radio"],

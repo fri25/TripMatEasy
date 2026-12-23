@@ -43,7 +43,7 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
   }
 
   return (
-    <form onSubmit={search} className="relative mx-4 -mt-11 flex flex-col gap-0.5 rounded-[18px] bg-white p-2 shadow-float ring-[3px] ring-sun lg:mx-auto lg:-mt-14 lg:w-full lg:max-w-4xl lg:flex-row lg:items-center lg:gap-2 lg:p-3">
+    <form onSubmit={search} className="relative mx-4 -mt-12 flex flex-col gap-0.5 rounded-[24px] bg-white p-2 shadow-float ring-1 ring-line lg:mx-auto lg:-mt-14 lg:w-full lg:max-w-4xl lg:flex-row lg:items-center lg:gap-2 lg:p-3">
       <label className="flex items-center gap-3 px-3 py-2.5 lg:w-64 lg:shrink-0">
         <PinIcon className="text-clay" />
         <span className="flex flex-1 flex-col">

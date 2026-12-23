@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { LogoIcon, LogoutIcon } from "@/components/icons";
+import { LogoutIcon } from "@/components/icons";
+import { Logo, LogoMark } from "@/components/Logo";
 import { apiFetch, session } from "@/lib/api";
 import { LOAD_ERROR, RETRY, useMe } from "@/lib/dashboard";
 import type { User } from "@/lib/types";
@@ -58,7 +59,7 @@ export function DashboardShell({
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-sand p-8 text-center">
         <h1 className="font-display text-2xl font-semibold">Accès réservé</h1>
         <p className="max-w-sm text-sm text-muted">
-          L&apos;{space.toLowerCase()} est réservé aux comptes habilités. Connectez-vous avec le numéro enregistré par l&apos;équipe Mission&amp;Séjour.
+          L&apos;{space.toLowerCase()} est réservé aux comptes habilités. Connectez-vous avec le numéro enregistré par l&apos;équipe Tripizi.
         </p>
         <div className="flex gap-2">
           <button onClick={logout} className="h-11 rounded-[14px] bg-lagoon px-4 text-sm font-semibold text-white">Changer de compte</button>
@@ -73,10 +74,9 @@ export function DashboardShell({
       {/* Menu latéral (PC) */}
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 bg-forest px-4 py-6 text-white lg:flex">
         <Link href="/" className="flex items-center gap-2.5 px-2 text-white hover:text-white">
-          <span className="flex size-[34px] items-center justify-center rounded-[10px] bg-clay"><LogoIcon /></span>
-          <span className="flex flex-col leading-tight">
-            <span className="font-display text-base font-bold">Mission&amp;Séjour</span>
-            <span className="text-[11px] font-semibold tracking-[0.08em] text-mint-ink uppercase">{space}</span>
+          <span className="flex flex-col gap-1.5 leading-tight">
+            <Logo tone="light" className="h-9 w-auto" />
+            <span className="text-[11px] font-bold tracking-[0.08em] text-mint-ink uppercase">{space}</span>
           </span>
         </Link>
         {top}
@@ -109,8 +109,8 @@ export function DashboardShell({
       <header className="sticky top-0 z-20 flex flex-col gap-3 bg-forest px-4 pt-4 pb-3 text-white lg:hidden">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-[10px] bg-clay"><LogoIcon size={18} /></span>
-            <span className="font-display text-base font-bold">{space}</span>
+            <LogoMark className="size-8" />
+            <span className="font-display text-base font-extrabold">{space}</span>
           </span>
           <button onClick={logout} aria-label="Se déconnecter" className="flex size-9 items-center justify-center rounded-full bg-white/12 text-white">
             <LogoutIcon size={18} />

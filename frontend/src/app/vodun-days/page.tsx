@@ -6,6 +6,8 @@ import { cityGuide } from "@/lib/api";
 import { money } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 import type { GuidePlace, Landmark } from "@/lib/types";
+import { BottomNav } from "@/components/BottomNav";
+import { Logo } from "@/components/Logo";
 import { Band } from "./Band";
 import { NearbySearch } from "./NearbySearch";
 
@@ -18,12 +20,12 @@ import { NearbySearch } from "./NearbySearch";
  * nécessaire (filtre et partage sont des liens). Données mises en cache 5 minutes.
  */
 const CITY = "ouidah";
-const TITLE = "Vodun Days à Ouidah : où dormir et manger";
+const TITLE = "Vodun Days à Ouidah : manger et dormir à pied du festival";
 const DESCRIPTION = "Du 2 au 9 janvier 2027 : hôtels, auberges, restaurants et maquis de Ouidah, avec la distance à pied jusqu'à la plage et au centre historique.";
 const OFFICIAL_SITE = "https://vodundays.bj/";
 const START = "2027-01-02";
 const END = "2027-01-09";
-const POSTER = "font-[family-name:var(--font-poster)] uppercase";
+const POSTER = "font-poster";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -39,18 +41,24 @@ export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">
   return (
     <main className="mx-auto min-h-dvh max-w-3xl bg-cream text-ink">
       {/* En-tête statique, pré-rendu : s'affiche tout de suite, même sur un réseau lent */}
-      <header className="relative overflow-hidden bg-night px-5 pt-9 pb-8 text-cream">
-        <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full bg-[radial-gradient(circle,rgb(242_210_47/0.28),transparent_65%)]" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-16 size-64 rounded-full bg-[radial-gradient(circle,rgb(221_25_58/0.22),transparent_65%)]" />
-        <p className={`relative inline-flex rounded-full bg-sun px-3 py-1 text-[15px] tracking-wide text-night ${POSTER}`}>2 – 9 janvier 2027 · Ouidah</p>
-        <h1 className={`relative mt-4 text-[2.6rem] leading-[1.02] tracking-[0.01em] sm:text-6xl ${POSTER}`}>
-          Vodun Days&nbsp;:<br />
-          <span className="text-sun">où dormir et manger</span>
+      <header className="relative isolate overflow-hidden px-5 pt-5 pb-8 text-cream">
+        {/* Photo du festival (Wikimedia Commons, crédits sur /credits-photos) sous un voile vert nuit */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- image locale compressée */}
+        <img src="/images/vodun-2.jpg" alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(15_44_34/0.7)_0%,rgb(15_44_34/0.88)_50%,rgb(15_44_34/0.98)_100%)]" />
+        <Link href="/" aria-label="Tripizi, accueil" className="flex w-fit">
+          <Logo tone="light" className="h-9 w-auto" />
+        </Link>
+        <p className="mt-8 inline-flex rounded-full bg-sun px-3 py-1 text-[14px] font-extrabold text-night">2 – 9 janvier 2027 · Ouidah</p>
+        <h1 className={`mt-3 text-[2.5rem] leading-[1.02] sm:text-6xl ${POSTER}`}>
+          Vodun Days&nbsp;:
+          <br />
+          <span className="text-clay-light">manger et dormir</span>
           <br />à pied du festival
         </h1>
-        <p className="relative mt-4 max-w-xl text-[15px] leading-relaxed text-cream/85">
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-cream/85">
           Cérémonies, danses et concerts envahissent Ouidah. Le centre-ville risque d&apos;être réservé aux piétons :
-          choisissez un hébergement et des repas à distance de marche, réservés et payés en Mobile Money.
+          trouvez les vendeurs de repas autour de vous, commandez, et récupérez votre plat avec votre numéro de retrait.
         </p>
         <Suspense fallback={null}>
           <Countdown />
@@ -80,10 +88,12 @@ export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">
           <p className="text-sm text-cream/70">
             Programme officiel, lieux des cérémonies et billetterie :{" "}
             <a href={OFFICIAL_SITE} className="font-semibold text-sun underline underline-offset-2">vodundays.bj</a>.
-            Mission&amp;Séjour n&apos;est pas l&apos;organisateur des Vodun Days.
+            Tripizi n&apos;est pas l&apos;organisateur des Vodun Days.{" "}
+            <Link href="/credits-photos" className="underline underline-offset-2">Crédits photos</Link>.
           </p>
         </div>
       </footer>
+      <BottomNav />
     </main>
   );
 }
@@ -176,7 +186,7 @@ function Place({ place, landmarks }: { place: GuidePlace; landmarks: Landmark[] 
         <div className={`flex w-20 shrink-0 flex-col items-center justify-center px-2 py-3 text-center ${nearest ? "bg-lagoon text-cream" : "bg-sand text-muted"}`}>
           {nearest ? (
             <>
-              <span className="font-[family-name:var(--font-poster)] text-[2rem] leading-none">{nearest.walk_minutes}</span>
+              <span className="font-poster text-[2rem] leading-none">{nearest.walk_minutes}</span>
               <span className="text-[11px] font-semibold tracking-wide uppercase">min à pied</span>
             </>
           ) : (
@@ -196,7 +206,7 @@ function Place({ place, landmarks }: { place: GuidePlace; landmarks: Landmark[] 
             </div>
             {place.price_from != null && (
               <p className="shrink-0 text-right text-[12px] text-muted">
-                dès <span className="block font-[family-name:var(--font-poster)] text-xl leading-none text-flame">{money(place.price_from)} F</span>
+                dès <span className="block font-poster text-xl leading-none text-flame">{money(place.price_from)} F</span>
               </p>
             )}
           </div>

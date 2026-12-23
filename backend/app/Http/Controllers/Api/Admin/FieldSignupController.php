@@ -112,7 +112,7 @@ class FieldSignupController extends Controller
         $link = VendorScreenController::link($partner);
         $notifications->send($partner->whatsapp, Message::make(
             'vendor_welcome',
-            "Bienvenue sur Mission&Séjour, {$partner->name} ! Les visiteurs des Vodun Days vous trouvent et commandent. Chaque commande arrive ici sur WhatsApp. Vos commandes, Ouvert / Fermé et plats épuisés :",
+            "Bienvenue sur Tripizi, {$partner->name} ! Les visiteurs des Vodun Days vous trouvent et commandent. Chaque commande arrive ici sur WhatsApp. Vos commandes, Ouvert / Fermé et plats épuisés :",
             $partner,
             [$partner->name],
             link: $link,

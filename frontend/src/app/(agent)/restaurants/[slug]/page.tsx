@@ -91,7 +91,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
           <ul className="flex flex-col gap-2 text-[13px]">
             {place.verified_at && <Strong>Visité et vérifié sur place par notre équipe</Strong>}
             <Strong>Paiement MTN MoMo ou Moov Money</Strong>
-            <Strong>Reçu officiel pour vos frais de mission</Strong>
+            <Strong>Reçu officiel à chaque paiement</Strong>
             {place.delivers_to_hotel && <Strong>Livré à l&apos;hôtel où vous avez réservé</Strong>}
           </ul>
         </aside>

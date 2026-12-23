@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { GroupIcon, LogoIcon, UserIcon } from "./icons";
+import { GroupIcon, UserIcon } from "./icons";
+import { Logo } from "./Logo";
 import { ActiveNavLinks, NavLinks } from "./TopNavLinks";
 
 /**
@@ -10,24 +11,21 @@ import { ActiveNavLinks, NavLinks } from "./TopNavLinks";
  */
 export function TopNav() {
   return (
-    <header className="sticky top-0 z-30 hidden border-b border-white/10 bg-forest text-white lg:block">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-8">
-        <Link href="/" className="flex items-center gap-2.5 text-white hover:text-white">
-          <span className="flex size-[34px] items-center justify-center rounded-[10px] bg-clay">
-            <LogoIcon />
-          </span>
-          <span className="font-display text-lg font-bold">Mission&amp;Séjour</span>
+    <header className="sticky top-0 z-30 hidden border-b border-line bg-cream/90 text-ink backdrop-blur-md lg:block">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-8 px-8">
+        <Link href="/" aria-label="Tripizi, accueil" className="flex items-center">
+          <Logo className="h-10 w-auto" />
         </Link>
 
         <Suspense fallback={<NavLinks pathname="" />}>
           <ActiveNavLinks />
         </Suspense>
 
-        <Link href="/structure/missions/nouvelle" className="flex h-10 items-center gap-2 rounded-xl bg-lagoon px-4 text-sm font-semibold text-white hover:text-white">
+        <Link href="/structure/missions/nouvelle" className="flex h-10 items-center gap-2 rounded-full border-2 border-forest/15 px-4 text-sm font-bold text-forest hover:border-forest/40 hover:text-forest">
           <GroupIcon size={18} />
           Réservation de groupe
         </Link>
-        <Link href="/reservations" aria-label="Mon compte" className="flex size-10 items-center justify-center rounded-full bg-white/12 text-white hover:text-white">
+        <Link href="/reservations" aria-label="Mon compte" className="flex size-10 items-center justify-center rounded-full bg-forest text-white hover:text-white">
           <UserIcon />
         </Link>
       </div>

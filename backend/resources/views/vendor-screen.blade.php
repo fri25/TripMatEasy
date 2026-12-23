@@ -6,39 +6,39 @@
 <meta name="robots" content="noindex">
 {{-- Nouvelles commandes visibles sans toucher l'écran --}}
 <meta http-equiv="refresh" content="30">
-<title>Commandes · {{ $partner->name }}</title>
+<title>Commandes · {{ $partner->name }} · Tripizi</title>
 {{-- Page autonome, sans JS ni police externe : quelques Ko, utilisable en 2G --}}
 <style>
-  body{margin:0;background:#F4EFE6;color:#1D1A16;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{background:#14382B;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+  body{margin:0;background:#F5F0E8;color:#16241E;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:#12362A;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
   header h1{font-size:18px;margin:0}
   main{max-width:520px;margin:0 auto;padding:12px}
-  h2{font-size:15px;margin:18px 4px 8px;color:#6B655C;text-transform:uppercase;letter-spacing:.04em}
+  h2{font-size:15px;margin:18px 4px 8px;color:#66706A;text-transform:uppercase;letter-spacing:.04em}
   form{margin:0}
-  .flash{background:#E2ECE6;color:#0E281F;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-weight:600}
+  .flash{background:#E2ECE6;color:#0B2419;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-weight:600}
   .switch{border:0;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:800;color:#fff}
-  .on{background:#067963}.off{background:#8A3A1C}
+  .on{background:#1F5A45}.off{background:#9A4420}
   .order{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;border:3px solid transparent}
   .order.hl{border-color:#F2D22F}
   .order.ready{background:#E2ECE6}
   .order.done{opacity:.55}
   .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .code{font-size:32px;font-weight:900;letter-spacing:.03em}
-  .st{font-size:13px;font-weight:700;border-radius:10px;padding:3px 9px;background:#F4EFE6}
+  .st{font-size:13px;font-weight:700;border-radius:10px;padding:3px 9px;background:#F5F0E8}
   ul{margin:6px 0;padding-left:20px}
   .pay{font-weight:700;font-size:14px}
-  .cash{color:#B5522B}
+  .cash{color:#BF5A2C}
   .act{width:100%;height:56px;border:0;border-radius:14px;color:#fff;font-size:18px;font-weight:800;margin-top:8px}
-  .a-preparing{background:#B5522B}.a-ready{background:#067963}.a-delivered{background:#14382B}
+  .a-preparing{background:#BF5A2C}.a-ready{background:#1F5A45}.a-delivered{background:#12362A}
   .item{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;gap:10px}
   .item button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;min-width:110px}
-  .avail{background:#E2ECE6;color:#14382B}.out{background:#F3DED3;color:#8A3A1C}
-  p.note{color:#6B655C;font-size:13px}
+  .avail{background:#E2ECE6;color:#12362A}.out{background:#F6E2D6;color:#9A4420}
+  p.note{color:#66706A;font-size:13px}
 </style>
 </head>
 <body>
 <header>
-  <h1>{{ $partner->name }}</h1>
+  <div>@include('partials.logo', ['height' => 22])<h1 style="margin-top:6px">{{ $partner->name }}</h1></div>
   <form method="post" action="{{ request()->fullUrl() }}">
     <input type="hidden" name="action" value="{{ $partner->is_open ? 'close' : 'open' }}">
     <button class="switch {{ $partner->is_open ? 'on' : 'off' }}" type="submit">{{ $partner->is_open ? '● OUVERT' : '○ FERMÉ' }}</button>
@@ -46,7 +46,7 @@
 </header>
 <main>
   @if($flash)<div class="flash">✓ {{ $flash }}</div>@endif
-  @unless($partner->is_open)<div class="flash" style="background:#F3DED3;color:#8A3A1C">Vous êtes fermé : les clients ne vous voient pas. Touchez « FERMÉ » pour rouvrir.</div>@endunless
+  @unless($partner->is_open)<div class="flash" style="background:#F6E2D6;color:#9A4420">Vous êtes fermé : les clients ne vous voient pas. Touchez « FERMÉ » pour rouvrir.</div>@endunless
 
   <h2>Commandes du jour ({{ $orders->count() }})</h2>
   @forelse($orders as $order)

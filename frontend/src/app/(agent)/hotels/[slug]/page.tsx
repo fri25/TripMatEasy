@@ -107,7 +107,7 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
           <ul className="flex flex-col gap-2 text-[13px]">
             {hotel.verified_at && <Strong>Visité et vérifié sur place par notre équipe</Strong>}
             <Strong>Paiement MTN MoMo ou Moov Money</Strong>
-            <Strong>Reçu officiel pour vos frais de mission</Strong>
+            <Strong>Reçu officiel à chaque paiement (utile pour les frais de mission)</Strong>
             {hotel.reviews_count > 0 && <Strong>Noté {rating(hotel.rating_avg)}/5 par {hotel.reviews_count} agent{hotel.reviews_count > 1 ? "s" : ""}</Strong>}
           </ul>
           <a href="#disponibilites" className="hidden h-11 items-center justify-center rounded-lg bg-lagoon text-[15px] font-semibold text-white hover:bg-lagoon-dark hover:text-white lg:flex">

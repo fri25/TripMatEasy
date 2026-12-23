@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 640 640" role="img" aria-label="Tripizi">
+  <rect x="-64" y="-64" width="640" height="640" fill="#12362a"/>
+  <path d="M256 290V408" stroke="#fbf7f0" stroke-width="58" stroke-linecap="round"/>
+  <path fill="none" stroke="#e0804c" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"
+    d="M78 196C140 132 196 112 228 110C200 146 198 238 256 244C310 250 330 196 312 158C302 136 284 118 264 112C322 106 392 132 434 196"/>
+  <circle cx="258" cy="182" r="31" fill="#fbf7f0"/>
+</svg>
