@@ -1,24 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Inter, Sora } from "next/font/google";
+import { Nunito, Nunito_Sans } from "next/font/google";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500", "600"] });
-const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["500", "600", "700"] });
-// Titres « affiche » condensés en capitales (proche de l'esprit Vodun Days, police libre)
-const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: "400", display: "swap" });
+// Identité Tripizi : Nunito (terminaisons rondes, comme le logo) pour les titres, Nunito Sans pour le texte
+const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], weight: ["700", "800", "900"], display: "swap" });
+const nunitoSans = Nunito_Sans({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Mission&Séjour", template: "%s · Mission&Séjour" },
-  description: "Hôtels, restaurants et maquis vérifiés pour les agents en mission dans l'Atacora. Paiement Mobile Money et reçus pour vos frais de mission.",
-  applicationName: "Mission&Séjour",
-  appleWebApp: { capable: true, title: "Mission&Séjour", statusBarStyle: "black-translucent" },
+  title: { default: "Tripizi : où dormir et manger au Bénin", template: "%s · Tripizi" },
+  description: "Maquis, vendeurs de repas, restaurants et hôtels vérifiés au Bénin. Commandez, payez par Mobile Money ou sur place, récupérez votre plat.",
+  applicationName: "Tripizi",
+  appleWebApp: { capable: true, title: "Tripizi", statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/icon.svg", apple: "/icons/icon.svg" },
+  openGraph: { siteName: "Tripizi", locale: "fr_FR", type: "website" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#14382B",
+  themeColor: "#12362A",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${inter.variable} ${sora.variable} ${anton.variable} antialiased`}>
+    <html lang="fr" className={`${nunito.variable} ${nunitoSans.variable} antialiased`}>
       <body className="min-h-dvh">
         <OfflineBanner />
         {children}

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LogoIcon } from "@/components/icons";
+import { LogoMark } from "@/components/Logo";
 import { ApiError, apiFetch, session } from "@/lib/api";
 import type { User } from "@/lib/types";
 
@@ -55,9 +55,7 @@ export function LoginForm({ next }: { next: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col gap-4 px-5 pt-10 lg:mx-auto lg:my-12 lg:w-full lg:max-w-md lg:flex-none lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-float">
-      <span className="flex size-12 items-center justify-center rounded-[14px] bg-clay text-white">
-        <LogoIcon size={26} />
-      </span>
+      <LogoMark className="size-14" />
       <h1 className="font-display text-2xl font-semibold">
         {step === "profile" ? "Votre profil" : "Connexion"}
       </h1>

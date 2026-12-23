@@ -15,7 +15,7 @@ export default function HelpPage() {
       </header>
       <div className="flex flex-col gap-3 px-4 pt-4 lg:mx-auto lg:w-full lg:max-w-3xl lg:px-8 lg:pt-8">
         <a
-          href={`https://wa.me/${SUPPORT}?text=${encodeURIComponent("Bonjour, j'ai besoin d'aide sur Mission&Séjour.")}`}
+          href={`https://wa.me/${SUPPORT}?text=${encodeURIComponent("Bonjour, j'ai besoin d'aide sur Tripizi.")}`}
           className="flex items-center gap-3 rounded-[18px] bg-white p-4 text-ink"
         >
           <span className="flex size-11 items-center justify-center rounded-full bg-mint text-forest">

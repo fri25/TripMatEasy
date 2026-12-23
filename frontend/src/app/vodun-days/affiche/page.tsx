@@ -11,7 +11,7 @@ import { Band } from "../Band";
 export const metadata: Metadata = { title: "Affiche QR · Vodun Days à Ouidah", robots: { index: false } };
 
 const URL = `${SITE_URL}/vodun-days`;
-const POSTER = "font-[family-name:var(--font-poster)] uppercase";
+const POSTER = "font-poster";
 
 export default function PosterPage() {
   const qr = qrcode(0, "M"); // correction M : lisible même un peu abîmé
@@ -33,7 +33,7 @@ export default function PosterPage() {
         <p className="text-xl font-semibold">Scannez avec l&apos;appareil photo de votre téléphone</p>
         <p className={`text-3xl tracking-wide ${POSTER}`}>{URL.replace(/^https?:\/\//, "")}</p>
         <p className="text-base text-muted">Hôtels, auberges, restaurants et maquis · Temps à pied · Paiement MTN MoMo et Moov Money</p>
-        <p className="text-sm text-muted">Programme officiel : vodundays.bj · Mission&amp;Séjour n&apos;est pas l&apos;organisateur des Vodun Days.</p>
+        <p className="text-sm text-muted">Programme officiel : vodundays.bj · Tripizi n&apos;est pas l&apos;organisateur des Vodun Days.</p>
         <p className="mt-2 text-sm text-muted print:hidden">Imprimez cette page (Ctrl+P), format A4, sans marges, avec les couleurs d&apos;arrière-plan.</p>
       </div>
       <Band flip className="h-4" />

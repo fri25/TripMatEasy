@@ -1,13 +1,13 @@
 <?php
 
 /*
- * Règles métier de la plateforme Mission&Séjour.
+ * Règles métier de la plateforme Tripizi.
  * Le taux de commission courant est stocké dans la table settings (modifiable par
  * l'administrateur, CDC 4.4.3) ; la valeur ci-dessous sert de défaut.
  */
 return [
 
-    'name' => env('APP_NAME', 'Mission&Séjour'),
+    'name' => env('APP_NAME', 'Tripizi'),
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 

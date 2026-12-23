@@ -40,7 +40,7 @@ function Shell({ children }: { children: ReactNode }) {
       )}
       {current?.status === "suspended" && (
         <p className="mb-5 rounded-[14px] bg-blush px-4 py-3 text-sm text-clay-dark">
-          <strong>Établissement suspendu :</strong> contactez l&apos;équipe Mission&amp;Séjour sur WhatsApp.
+          <strong>Établissement suspendu :</strong> contactez l&apos;équipe Tripizi sur WhatsApp.
         </p>
       )}
       {children}

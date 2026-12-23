@@ -207,7 +207,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
 
       <div className="mx-5 mt-4 flex items-start gap-2.5 rounded-[14px] bg-mint px-3.5 py-3 text-[13px] text-forest-dark">
         <InfoIcon className="shrink-0" />
-        <span>Un reçu PDF est généré automatiquement pour votre remboursement de frais de mission.</span>
+        <span>Un reçu PDF est généré automatiquement (utile pour un remboursement de frais de mission).</span>
       </div>
 
       {payment?.status === "pending" && (

@@ -1,4 +1,4 @@
-# Mission&Séjour : plateforme missions Atacora
+# Tripizi : plateforme missions Atacora
 
 Hôtels, restaurants et maquis pour les agents de l'État en mission dans l'Atacora : réservation, commande de repas, paiement Mobile Money (MTN MoMo, Moov Money), reçus pour les remboursements et réservations de groupe pour les ministères.
 Sources : `Cahier des charges – Plateforme missions Atacora.pdf` (CDC) et `Maquette plateforme missions Atacora.html`.

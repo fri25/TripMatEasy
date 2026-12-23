@@ -72,7 +72,7 @@ class CatalogController extends Controller
         return response()->json($partner->load([
             'amenities', 'photos', 'city',
             'roomTypes' => fn ($q) => $q->where('is_active', true)->with('photos'),
-            'menuCategories.items' => fn ($q) => $q->where('is_available', true),
+            'menuCategories.items' => fn ($q) => $q->where('is_available', true)->with('photos'),
             'reviews' => fn ($q) => $q->where('status', ReviewStatus::Published)->with('user:id,name')->latest()->limit(20),
         ]));
     }

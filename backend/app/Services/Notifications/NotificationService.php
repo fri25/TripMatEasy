@@ -44,7 +44,7 @@ class NotificationService
     public function otp(string $phone, string $code): void
     {
         // SMS et envoi immédiat : l'agent attend le code à l'écran
-        $this->send($phone, Message::make('otp', "Votre code Mission&Séjour : {$code}. Valable 10 minutes.", params: [$code]), preferSms: true, now: true);
+        $this->send($phone, Message::make('otp', "Votre code Tripizi : {$code}. Valable 10 minutes.", params: [$code]), preferSms: true, now: true);
     }
 
     public function bookingPaid(Booking $booking): void
@@ -150,7 +150,7 @@ class NotificationService
         if ($payment->payer_phone) {
             $this->send($payment->payer_phone, Message::make(
                 'payment_refund',
-                "Mission&Séjour : votre paiement de {$payment->amount} FCFA ({$payment->reference}) est bien reçu, "
+                "Tripizi : votre paiement de {$payment->amount} FCFA ({$payment->reference}) est bien reçu, "
                 .'mais il n\'a pas pu être pris en compte (délai de paiement dépassé sans chambre libre, ou paiement en double). '
                 .'Vous serez remboursé : notre équipe vous contacte.',
                 $payment,
@@ -251,7 +251,7 @@ class NotificationService
     {
         $this->send($payout->payout_phone, Message::make(
             'payout_sent',
-            "Mission&Séjour vous a versé {$this->fcfa($payout->net_amount)} (commission {$this->fcfa($payout->commission_amount)} retenue).",
+            "Tripizi vous a versé {$this->fcfa($payout->net_amount)} (commission {$this->fcfa($payout->commission_amount)} retenue).",
             $payout,
             [$this->fcfa($payout->net_amount), $this->fcfa($payout->commission_amount)],
         ));

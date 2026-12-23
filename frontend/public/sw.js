@@ -1,5 +1,5 @@
 /*
- * Service worker Mission&Séjour : application utilisable en réseau faible ou coupé (CDC 6).
+ * Service worker Tripizi : application utilisable en réseau faible ou coupé (CDC 6).
  *
  *  Ressource                         Stratégie
  *  /_next/static, icônes, polices    cache d'abord (fichiers versionnés, immuables)
@@ -16,7 +16,7 @@
  * Quand une réponse vient du cache, la page est prévenue (message « cached ») pour
  * afficher la date des données.
  */
-const VERSION = "ms-v3";
+const VERSION = "tripizi-v4"; // nouvelle identité : les anciennes copies (Mission&Séjour) sont effacées
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const CATALOG = `${VERSION}-catalog`;

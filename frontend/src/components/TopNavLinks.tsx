@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { DEFAULT_CITY, useRememberedCity } from "@/lib/city";
 
 const links = (city: string) => [
+  { href: "/vodun-days", match: "/vodun-days", label: "Autour de moi" },
   { href: `/hotels?city=${city}`, match: "/hotels", label: "Hôtels" },
   { href: `/restaurants?city=${city}`, match: "/restaurants", label: "Restos et maquis" },
   { href: "/reservations", match: "/reservations", label: "Réservations" },
@@ -22,7 +23,7 @@ export function NavLinks({ pathname, city = DEFAULT_CITY }: { pathname: string; 
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${active ? "bg-white/12 text-white" : "text-mint-ink hover:bg-white/8 hover:text-white"}`}
+            className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${active ? "bg-forest text-white hover:text-white" : "text-ink/75 hover:bg-forest/8 hover:text-forest"}`}
           >
             {l.label}
           </Link>

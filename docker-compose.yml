@@ -1,4 +1,4 @@
-# Mission&Séjour : 3 interfaces, 1 API, 3 services (CDC 7)
+# Tripizi : 3 interfaces, 1 API, 3 services (CDC 7)
 #
 # Premier démarrage :
 #   cp backend/.env.example backend/.env

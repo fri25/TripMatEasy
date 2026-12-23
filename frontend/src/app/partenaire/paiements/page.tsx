@@ -19,7 +19,7 @@ export default function PartnerPayoutsPage() {
       <PageTitle title="Paiements reçus" subtitle="La plateforme retient sa commission et verse le reste sur votre Mobile Money dès le paiement du client." />
       <div className="grid grid-cols-1 gap-3 pb-6 sm:grid-cols-3">
         <StatTile label="Encaissé par les clients" value={data ? `${money(data.totals.gross)} F` : "…"} />
-        <StatTile label="Commission Mission&Séjour" value={data ? `${money(data.totals.commission)} F` : "…"} />
+        <StatTile label="Commission Tripizi" value={data ? `${money(data.totals.commission)} F` : "…"} />
         <StatTile label="Versé sur votre Mobile Money" value={data ? `${money(data.totals.net)} F` : "…"} />
       </div>
       <Panel title="Historique des versements">

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { PhotoSlot } from "@/components/ui";
-import { API_BASE, ApiError, apiFetch } from "@/lib/api";
+import { API_BASE, ApiError, apiFetch, photoUrl } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { MenuCategory, Order } from "@/lib/types";
 import { ensureLoggedIn } from "@/lib/useSession";
@@ -99,7 +99,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
           const qty = cart[item.id] ?? 0;
           return (
             <li key={item.id} className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-2.5 ${qty ? "border-lagoon" : "border-transparent"}`}>
-              <PhotoSlot alt={item.name} label="Plat" className="size-[60px] shrink-0 rounded-xl text-[10px]" />
+              <PhotoSlot src={item.photos?.[0] && photoUrl(item.photos[0].path)} alt={item.name} label="Plat" className="size-[72px] shrink-0 rounded-[14px] text-[10px]" />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[15px] font-semibold">{item.name}</span>
                 {item.description && <span className="text-xs text-muted">{item.description}</span>}

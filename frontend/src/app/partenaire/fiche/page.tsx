@@ -94,7 +94,7 @@ function ProfileForm({ initial, hotel, pfetch, onSaved }: { initial: Profile; ho
     <>
       <PageTitle
         title="Ma fiche"
-        subtitle="Ce que voient les agents sur Mission&Séjour."
+        subtitle="Ce que voient les agents sur Tripizi."
         action={<Link href={`/${hotel ? "hotels" : "restaurants"}/${form.slug}`} className="text-sm font-semibold text-clay">Voir ma fiche publique →</Link>}
       />
       <form onSubmit={save} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
