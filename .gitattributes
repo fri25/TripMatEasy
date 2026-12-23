@@ -1,2 +1,5 @@
 # Scripts shell exécutés dans les conteneurs Linux : fins de ligne LF
 *.sh text eol=lf
+# Fichiers YAML lus par Docker et par les tests : fins de ligne LF
+*.yml text eol=lf
+*.yaml text eol=lf
