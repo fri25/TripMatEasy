@@ -77,6 +77,25 @@ class VendorScreenTest extends TestCase
         $this->get($link)->assertSee('Récupérée');
     }
 
+    public function test_orders_are_grouped_by_what_the_vendor_has_to_do(): void
+    {
+        $link = VendorScreenController::link($this->maquis);
+        // Aucune commande : le mode d'emploi est ouvert
+        $this->get($link)->assertSee('<details class="help"  open >', false)->assertSee('Rien à préparer');
+
+        $order = $this->placeOnSite();
+        $this->get($link)
+            ->assertSeeInOrder(['<b>1</b>à préparer', '<b>0</b>prêtes', 'À préparer', 'A-001', 'Prêtes, le client arrive', 'Aucune commande prête'], false)
+            ->assertDontSee('<details class="help"  open >', false);
+
+        $this->post($link, ['action' => 'advance', 'order_id' => $order->id]);
+        $this->post($link, ['action' => 'advance', 'order_id' => $order->id]);
+        $this->get($link)->assertSeeInOrder(['<b>0</b>à préparer', '<b>1</b>prêtes', 'Rien à préparer', 'Prêtes, le client arrive', 'A-001'], false);
+
+        $this->post($link, ['action' => 'advance', 'order_id' => $order->id]);
+        $this->get($link)->assertSeeInOrder(['Terminées aujourd&#039;hui (1)', 'A-001', 'Récupérée'], false);
+    }
+
     public function test_open_closed_switch_and_sold_out_dishes(): void
     {
         $link = VendorScreenController::link($this->maquis);
