@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Band } from "@/app/vodun-days/Band";
-
-const END = "2027-01-09";
+import { beninToday, festivalSeason } from "@/lib/festival";
 
 /**
  * Bandeau d'accueil vers la page Vodun Days. Disparaît de lui-même après la fin du festival
@@ -10,13 +9,12 @@ const END = "2027-01-09";
  */
 export async function VodunBanner() {
   await connection();
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Porto-Novo" }).format(new Date());
-  if (today > END) return null;
+  if (!festivalSeason(beninToday())) return null;
 
   return (
     <Link
       href="/vodun-days"
-      className="group relative isolate mx-4 mt-8 flex min-h-[180px] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] text-cream shadow-float lg:mx-auto lg:mt-14 lg:min-h-[240px] lg:w-full lg:max-w-6xl"
+      className="group relative isolate mx-4 mt-5 flex min-h-[180px] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] text-cream shadow-float lg:mx-auto lg:mt-8 lg:min-h-[240px] lg:w-full lg:max-w-6xl"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- image locale compressée (crédits : /credits-photos) */}
       <img src="/images/vodun-3.jpg" alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BottomNav } from "@/components/BottomNav";
 import { ChatIcon } from "@/components/icons";
 
@@ -14,6 +15,13 @@ export default function HelpPage() {
         <h1 className="font-display text-xl font-semibold lg:text-3xl">Aide</h1>
       </header>
       <div className="flex flex-col gap-3 px-4 pt-4 lg:mx-auto lg:w-full lg:max-w-3xl lg:px-8 lg:pt-8">
+        <Link href="/aide/guide" className="flex items-center gap-3 rounded-[18px] bg-forest p-4 text-white hover:text-white">
+          <span className="flex size-11 items-center justify-center rounded-full bg-clay font-display text-lg font-black">?</span>
+          <span className="flex flex-col">
+            <span className="text-[15px] font-semibold">Comment ça marche · How it works</span>
+            <span className="text-[13px] text-mint-ink">Trouver, commander, payer, retirer : le guide en 4 étapes.</span>
+          </span>
+        </Link>
         <a
           href={`https://wa.me/${SUPPORT}?text=${encodeURIComponent("Bonjour, j'ai besoin d'aide sur Tripizi.")}`}
           className="flex items-center gap-3 rounded-[18px] bg-white p-4 text-ink"
@@ -23,7 +31,7 @@ export default function HelpPage() {
           </span>
           <span className="flex flex-col">
             <span className="text-[15px] font-semibold">Écrire à l&apos;équipe sur WhatsApp</span>
-            <span className="text-xs text-muted">Réservation, paiement, reçu : on vous répond.</span>
+            <span className="text-[13px] text-muted">Réservation, commande, paiement, reçu : on vous répond.</span>
           </span>
         </a>
       </div>

@@ -7,76 +7,108 @@
 {{-- Nouvelles commandes visibles sans toucher l'écran --}}
 <meta http-equiv="refresh" content="30">
 <title>Commandes · {{ $partner->name }} · Tripizi</title>
-{{-- Page autonome, sans JS ni police externe : quelques Ko, utilisable en 2G --}}
+{{-- Page autonome, sans JS ni police externe : quelques Ko, utilisable en 2G et en plein soleil --}}
 <style>
-  body{margin:0;background:#F5F0E8;color:#16241E;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{background:#12362A;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
-  header h1{font-size:18px;margin:0}
-  main{max-width:520px;margin:0 auto;padding:12px}
-  h2{font-size:15px;margin:18px 4px 8px;color:#66706A;text-transform:uppercase;letter-spacing:.04em}
+  body{margin:0;background:#F5F0E8;color:#16241E;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:#12362A;color:#fff;padding:14px 16px 16px}
+  .bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  header h1{font-size:19px;margin:6px 0 0}
+  .count{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .count span{background:#0B2419;border-radius:14px;padding:8px 12px;font-size:15px;font-weight:700}
+  .count b{font-size:26px;color:#F0B941;margin-right:4px}
+  .count .r b{color:#9FE0BC}
+  .upd{font-size:14px;color:#C9DBD1;margin-top:10px}
+  main{max-width:560px;margin:0 auto;padding:12px}
+  h2{font-size:18px;margin:20px 4px 10px;color:#12362A}
+  h2 small{font-weight:600;color:#4F5853;font-size:15px}
   form{margin:0}
-  .flash{background:#E2ECE6;color:#0B2419;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-weight:600}
-  .switch{border:0;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:800;color:#fff}
+  .flash{background:#E2ECE6;color:#0B2419;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-weight:700}
+  .closed{background:#F6E2D6;color:#7A3418}
+  .switch{border:0;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:800;color:#fff;min-height:48px}
   .on{background:#1F5A45}.off{background:#9A4420}
-  .order{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;border:3px solid transparent}
-  .order.hl{border-color:#F2D22F}
+  .order{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;border:4px solid transparent}
+  .order.hl{border-color:#F0B941}
   .order.ready{background:#E2ECE6}
-  .order.done{opacity:.55}
-  .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .code{font-size:32px;font-weight:900;letter-spacing:.03em}
-  .st{font-size:13px;font-weight:700;border-radius:10px;padding:3px 9px;background:#F5F0E8}
-  ul{margin:6px 0;padding-left:20px}
-  .pay{font-weight:700;font-size:14px}
-  .cash{color:#BF5A2C}
-  .act{width:100%;height:56px;border:0;border-radius:14px;color:#fff;font-size:18px;font-weight:800;margin-top:8px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .code{font-size:44px;line-height:1;font-weight:900;letter-spacing:.02em}
+  .st{font-size:15px;font-weight:800;border-radius:10px;padding:5px 10px;background:#F5F0E8}
+  ul{margin:10px 0 6px;padding-left:22px;font-size:18px}
+  li{margin-bottom:2px}
+  .cash{background:#BF5A2C;color:#fff;border-radius:12px;padding:10px 12px;font-weight:900;font-size:18px;margin-top:8px}
+  .paid{background:#E2ECE6;color:#12362A;border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px;margin-top:8px}
+  .act{width:100%;height:60px;border:0;border-radius:14px;color:#fff;font-size:20px;font-weight:800;margin-top:10px}
   .a-preparing{background:#BF5A2C}.a-ready{background:#1F5A45}.a-delivered{background:#12362A}
-  .item{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;gap:10px}
-  .item button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;min-width:110px}
+  .note{color:#4F5853;font-size:15px}
+  .empty{background:#fff;border-radius:16px;padding:14px;color:#4F5853;font-size:16px}
+  details{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  summary{font-weight:800;font-size:17px;cursor:pointer;min-height:28px}
+  .done-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #EBE3D6;font-size:16px}
+  .done-row b{font-size:18px}
+  .help ol{margin:10px 0 4px;padding-left:22px;font-size:16px}
+  .help li{margin-bottom:8px}
+  .item{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;gap:10px;font-size:17px}
+  .item button{border:0;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px;min-width:120px;min-height:48px}
   .avail{background:#E2ECE6;color:#12362A}.out{background:#F6E2D6;color:#9A4420}
-  p.note{color:#66706A;font-size:13px}
 </style>
 </head>
 <body>
+@php
+  $todo = $orders->filter(fn ($o) => in_array($o->status->value, ['received', 'pay_on_site', 'preparing'], true));
+  $ready = $orders->filter(fn ($o) => $o->status->value === 'ready');
+  $finished = $orders->filter(fn ($o) => in_array($o->status->value, ['delivered', 'cancelled', 'refunded'], true));
+  $now = now(config('platform.payouts.timezone'))->format('H\hi');
+@endphp
 <header>
-  <div>@include('partials.logo', ['height' => 22])<h1 style="margin-top:6px">{{ $partner->name }}</h1></div>
-  <form method="post" action="{{ request()->fullUrl() }}">
-    <input type="hidden" name="action" value="{{ $partner->is_open ? 'close' : 'open' }}">
-    <button class="switch {{ $partner->is_open ? 'on' : 'off' }}" type="submit">{{ $partner->is_open ? '● OUVERT' : '○ FERMÉ' }}</button>
-  </form>
+  <div class="bar">
+    <div>@include('partials.logo', ['height' => 22])<h1>{{ $partner->name }}</h1></div>
+    <form method="post" action="{{ request()->fullUrl() }}">
+      <input type="hidden" name="action" value="{{ $partner->is_open ? 'close' : 'open' }}">
+      <button class="switch {{ $partner->is_open ? 'on' : 'off' }}" type="submit">{{ $partner->is_open ? '● OUVERT' : '○ FERMÉ' }}</button>
+    </form>
+  </div>
+  <div class="count">
+    <span><b>{{ $todo->count() }}</b>à préparer</span>
+    <span class="r"><b>{{ $ready->count() }}</b>prêtes</span>
+  </div>
+  <div class="upd">Mis à jour à {{ $now }} · se met à jour toute seule toutes les 30 secondes</div>
 </header>
 <main>
   @if($flash)<div class="flash">✓ {{ $flash }}</div>@endif
-  @unless($partner->is_open)<div class="flash" style="background:#F6E2D6;color:#9A4420">Vous êtes fermé : les clients ne vous voient pas. Touchez « FERMÉ » pour rouvrir.</div>@endunless
+  @unless($partner->is_open)<div class="flash closed">Vous êtes fermé : les clients ne vous voient pas. Touchez « FERMÉ » pour rouvrir.</div>@endunless
 
-  <h2>Commandes du jour ({{ $orders->count() }})</h2>
-  @forelse($orders as $order)
-    @php
-      $step = $next[$order->status->value] ?? null;
-      $final = in_array($order->status->value, ['delivered', 'cancelled', 'refunded'], true);
-    @endphp
-    <div class="order {{ $order->id === $highlight ? 'hl' : '' }} {{ $order->status->value === 'ready' ? 'ready' : '' }} {{ $final ? 'done' : '' }}" id="c{{ $order->id }}">
-      <div class="top">
-        <span class="code">{{ $order->pickup_code ?? $order->reference }}</span>
-        <span class="st">{{ $order->status_label }}</span>
-      </div>
-      <ul>@foreach($order->items as $i)<li>{{ $i->quantity }} × {{ $i->name }}</li>@endforeach</ul>
-      @if($order->note)<p class="note">Note : {{ $order->note }}</p>@endif
-      @if($order->payment_mode->value === 'on_site')
-        <div class="pay cash">À ENCAISSER : {{ number_format($order->total_amount, 0, ',', ' ') }} FCFA</div>
-      @else
-        <div class="pay">Déjà payée en ligne ({{ number_format($order->subtotal + $order->delivery_fee, 0, ',', ' ') }} FCFA pour vous)</div>
-      @endif
-      @if($step && ! $final)
-        <form method="post" action="{{ request()->fullUrl() }}">
-          <input type="hidden" name="action" value="advance">
-          <input type="hidden" name="order_id" value="{{ $order->id }}">
-          <button class="act a-{{ $step->value }}" type="submit">{{ $step->value === 'delivered' ? ($order->fulfillment->value === 'delivery' ? 'Livrée' : 'Récupérée') : $step->label() }}</button>
-        </form>
-      @endif
-    </div>
+  {{-- Premier passage, ou journée sans commande : le mode d'emploi est ouvert --}}
+  <details class="help" @if($orders->isEmpty()) open @endif>
+    <summary>Comment ça marche</summary>
+    <ol>
+      <li><b>Une commande arrive</b> sur WhatsApp et ici, avec son numéro (ex. A-001) et les plats.</li>
+      <li>Touchez <b>« En préparation »</b> quand vous commencez, puis <b>« Prête »</b> : le client reçoit un message et vient la chercher.</li>
+      <li>Le client montre son numéro. S'il est écrit <b>« À ENCAISSER »</b>, il vous paie sur place. Touchez <b>« Récupérée »</b> quand il repart.</li>
+      <li>Un plat manque ? Touchez <b>« Disponible »</b> en bas pour le passer en « Épuisé ». Vous fermez ? Touchez <b>« OUVERT »</b>.</li>
+    </ol>
+  </details>
+
+  <h2>À préparer <small>({{ $todo->count() }})</small></h2>
+  @forelse($todo as $order)
+    @include('partials.vendor-order', ['step' => $next[$order->status->value] ?? null])
   @empty
-    <p class="note">Aucune commande pour l'instant. La page se met à jour toute seule ; chaque nouvelle commande arrive aussi sur WhatsApp.</p>
+    <p class="empty">Rien à préparer pour l'instant. Chaque nouvelle commande arrive aussi sur WhatsApp.</p>
   @endforelse
+
+  <h2>Prêtes, le client arrive <small>({{ $ready->count() }})</small></h2>
+  @forelse($ready as $order)
+    @include('partials.vendor-order', ['step' => $next[$order->status->value] ?? null])
+  @empty
+    <p class="empty">Aucune commande prête en attente.</p>
+  @endforelse
+
+  @if($finished->isNotEmpty())
+    <details>
+      <summary>Terminées aujourd'hui ({{ $finished->count() }})</summary>
+      @foreach($finished as $order)
+        <div class="done-row"><b>{{ $order->pickup_code ?? $order->reference }}</b><span>{{ $order->status_label }}</span></div>
+      @endforeach
+    </details>
+  @endif
 
   <h2>Mes plats</h2>
   @foreach($items as $item)

@@ -8,7 +8,7 @@ const links = (city: string) => [
   { href: "/vodun-days", match: "/vodun-days", label: "Autour de moi" },
   { href: `/hotels?city=${city}`, match: "/hotels", label: "Hôtels" },
   { href: `/restaurants?city=${city}`, match: "/restaurants", label: "Restos et maquis" },
-  { href: "/reservations", match: "/reservations", label: "Réservations" },
+  { href: "/reservations", match: "/reservations", label: "Mes commandes" },
   { href: "/recus", match: "/recus", label: "Reçus" },
   { href: "/aide", match: "/aide", label: "Aide" },
 ];

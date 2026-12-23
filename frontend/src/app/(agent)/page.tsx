@@ -1,14 +1,16 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { eateryKind } from "@/components/EateryResult";
 import { HotelCard } from "@/components/HotelCard";
-import { BedIcon, ForkIcon, GroupIcon, PinIcon, UserIcon } from "@/components/icons";
+import { BedIcon, BookingsIcon, ForkIcon, PinIcon, UserIcon } from "@/components/icons";
 import { Logo, LoopMotif } from "@/components/Logo";
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { CardSkeleton, EmptyState, PhotoSlot, SectionTitle } from "@/components/ui";
 import { VodunBanner } from "@/components/VodunBanner";
 import { catalog, cityName, photoUrl } from "@/lib/api";
+import { defaultCity, FESTIVAL_CITY } from "@/lib/festival";
 import type { Partner } from "@/lib/types";
 import { SearchCard } from "./SearchCard";
 
@@ -48,23 +50,24 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
         <LoopMotif className="absolute inset-x-0 bottom-6" />
       </header>
 
-      <Suspense fallback={<SearchCard city="tanguieta" />}>
+      <Suspense fallback={<SearchCard city={FESTIVAL_CITY} />}>
         <HomeSearch searchParams={searchParams} />
+      </Suspense>
+
+      {/* Pendant la saison des Vodun Days, le festival passe avant le reste */}
+      <Suspense fallback={null}>
+        <VodunBanner />
       </Suspense>
 
       <Suspense
         fallback={
           <>
-            <QuickLinks city="tanguieta" />
+            <QuickLinks city={FESTIVAL_CITY} />
             <CardSkeleton />
           </>
         }
       >
         <CityContent searchParams={searchParams} />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <VodunBanner />
       </Suspense>
 
       <footer className="mt-10 flex flex-col items-center gap-2 px-5 pb-6 text-center text-xs text-muted lg:mt-16">
@@ -81,13 +84,16 @@ const cityOf = (q: Record<string, string | string[] | undefined>) => (typeof q.c
 
 async function HomeSearch({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const [q, cities] = await Promise.all([searchParams, catalog.cities()]);
+  await connection(); // ville par défaut selon la date : calculée à la requête, jamais au pré-rendu
   const city = cityOf(q);
-  return <SearchCard city={city ?? "tanguieta"} fromUrl={!!city} cities={cities} />;
+  return <SearchCard city={city ?? defaultCity()} fromUrl={!!city} cities={cities} />;
 }
 
 /** Raccourcis, repas et hôtels mis en avant pour la ville choisie dans la recherche. */
 async function CityContent({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const city = cityOf(await searchParams) ?? "tanguieta";
+  const q = await searchParams;
+  await connection();
+  const city = cityOf(q) ?? defaultCity();
   const [name, hotels, eateries] = await Promise.all([cityName(city), catalog.hotels(city), catalog.eateries(city)]);
 
   return (
@@ -159,7 +165,7 @@ function QuickLinks({ city }: { city: string }) {
       <QuickLink href="/vodun-days" active Icon={PinIcon} label="Autour de moi" />
       <QuickLink href={`/restaurants?city=${city}`} Icon={ForkIcon} label="Restos" />
       <QuickLink href={`/hotels?city=${city}`} Icon={BedIcon} label="Hôtels" />
-      <QuickLink href="/structure/missions/nouvelle" Icon={GroupIcon} label="Groupe" />
+      <QuickLink href="/reservations" Icon={BookingsIcon} label="Mes commandes" />
     </nav>
   );
 }

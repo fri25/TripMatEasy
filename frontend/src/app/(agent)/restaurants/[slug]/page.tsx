@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { eateryKind, hoursToday } from "@/components/EateryResult";
+import { hoursToday } from "@/components/EateryResult";
 import { PinIcon } from "@/components/icons";
 import { DesktopGallery, MobileGallery, Reviews, Strong } from "@/components/PartnerParts";
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { BackLink, VerifiedBadge } from "@/components/ui";
 import { catalog } from "@/lib/api";
 import { mapUrl, money } from "@/lib/format";
+import { LangSwitch, T } from "@/lib/lang";
+import { KIND_TEXT } from "@/lib/texts";
 import { MenuCart } from "./MenuCart";
 
 /**
@@ -45,21 +47,24 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
         <span className="absolute top-5 left-4">
           <BackLink href={back} />
         </span>
+        <span className="absolute top-5 right-4">
+          <LangSwitch />
+        </span>
       </div>
 
       <header className="flex flex-col gap-2 px-5 pt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6 lg:px-0 lg:pt-0">
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-[10px] bg-sand-deep/60 px-2.5 py-1.5 text-[11px] font-semibold text-clay-dark">{eateryKind(place)}</span>
+            <span className="rounded-[10px] bg-sand-deep/60 px-2.5 py-1.5 text-[13px] font-semibold text-clay-dark"><T fr={KIND_TEXT[place.type][0]} en={KIND_TEXT[place.type][1]} /></span>
             {place.verified_at && <VerifiedBadge tone="mint" />}
           </div>
           <h1 className="font-display text-[26px] lg:text-4xl">{place.name}</h1>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] lg:text-sm">
             <PinIcon className="size-4 shrink-0 text-lagoon" />
-            <span>{where || "Adresse communiquée à la commande"}</span>
+            <span>{where || <T fr="Adresse communiquée à la commande" en="Address given when you order" />}</span>
             {map && (
               <a href={map} target="_blank" rel="noopener noreferrer" className="font-semibold text-lagoon underline">
-                Voir sur la carte
+                <T fr="Voir sur la carte" en="View on map" />
               </a>
             )}
           </p>
@@ -67,8 +72,9 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
         <div className="flex items-center justify-between gap-4 pt-1 lg:flex-col lg:items-end lg:pt-0">
           <ScoreBadge partner={place} align="left" />
           <a href="#menu" className="hidden h-11 items-center rounded-lg bg-lagoon px-6 text-[15px] font-semibold text-white hover:bg-lagoon-dark hover:text-white lg:flex">
-            Voir le menu
+            <T fr="Voir le menu" en="See the menu" />
           </a>
+          <span className="hidden lg:block"><LangSwitch /></span>
         </div>
       </header>
 
@@ -82,17 +88,26 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
         <div className="flex flex-col gap-3">
           {place.description && <p className="text-[15px] leading-relaxed whitespace-pre-line">{place.description}</p>}
           <dl className="grid grid-cols-2 gap-2 text-[13px] lg:max-w-xl">
-            <Info label="Horaires du jour" value={hours ?? "Non communiqués"} />
-            <Info label="Livraison à l'hôtel" value={place.delivers_to_hotel ? (place.delivery_fee > 0 ? `Oui · ${money(place.delivery_fee)} FCFA` : "Oui · offerte") : "Non, à emporter"} />
+            <Info label={<T fr="Horaires du jour" en="Today's hours" />} value={hours ?? <T fr="Non communiqués" en="Not given" />} />
+            <Info
+              label={<T fr="Livraison à l'hôtel" en="Hotel delivery" />}
+              value={
+                place.delivers_to_hotel ? (
+                  place.delivery_fee > 0 ? <T fr={`Oui · ${money(place.delivery_fee)} FCFA`} en={`Yes · ${money(place.delivery_fee)} FCFA`} /> : <T fr="Oui · offerte" en="Yes · free" />
+                ) : (
+                  <T fr="Non, à emporter" en="No, takeaway" />
+                )
+              }
+            />
           </dl>
         </div>
         <aside className="flex flex-col gap-3 rounded-2xl bg-mint p-4 lg:p-5">
-          <h2 className="font-display text-base font-semibold">Pourquoi commander ici</h2>
+          <h2 className="font-display text-base font-semibold"><T fr="Pourquoi commander ici" en="Why order here" /></h2>
           <ul className="flex flex-col gap-2 text-[13px]">
-            {place.verified_at && <Strong>Visité et vérifié sur place par notre équipe</Strong>}
-            <Strong>Paiement MTN MoMo ou Moov Money</Strong>
-            <Strong>Reçu officiel à chaque paiement</Strong>
-            {place.delivers_to_hotel && <Strong>Livré à l&apos;hôtel où vous avez réservé</Strong>}
+            {place.verified_at && <Strong><T fr="Visité et vérifié sur place par notre équipe" en="Visited and checked on site by our team" /></Strong>}
+            <Strong><T fr="Paiement MTN MoMo ou Moov Money, ou sur place" en="Pay by MTN MoMo, Moov Money or cash at pickup" /></Strong>
+            <Strong><T fr="Reçu officiel à chaque paiement" en="Official receipt for every payment" /></Strong>
+            {place.delivers_to_hotel && <Strong><T fr="Livré à l'hôtel où vous avez réservé" en="Delivered to the hotel you booked" /></Strong>}
           </ul>
         </aside>
       </div>
@@ -107,10 +122,10 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+function Info({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-xl border border-line bg-white px-3 py-2.5">
-      <dt className="text-[11px] text-muted">{label}</dt>
+      <dt className="text-[13px] text-muted">{label}</dt>
       <dd className="font-semibold">{value}</dd>
     </div>
   );

@@ -48,7 +48,20 @@ export function MyActivity() {
 
   return (
     <div className="flex flex-col gap-2.5 px-4 pt-4 lg:mx-auto lg:w-full lg:max-w-3xl lg:px-8 lg:pt-8">
-      <h2 className="px-1 font-display text-base font-semibold">Hébergement</h2>
+      {/* Repas d'abord : pendant les Vodun Days, on vient surtout chercher son numéro de retrait */}
+      <h2 className="px-1 font-display text-base font-semibold">Repas</h2>
+      {orders.length === 0 && <EmptyState>Aucune commande pour l&apos;instant.</EmptyState>}
+      {orders.map((o) => (
+        <Link key={o.id} href={`/commandes/${o.id}`} className="flex flex-col gap-1 rounded-[18px] bg-white p-3.5 text-ink">
+          <span className="flex justify-between text-[15px] font-semibold">
+            {o.pickup_code ? `${o.pickup_code} · ${o.partner.name}` : o.partner.name}
+            <Status label={o.status === "delivered" && o.fulfillment === "delivery" ? "Livrée" : ORDER_LABEL[o.status]} pending={o.status === "pending_payment"} />
+          </span>
+          <span className="text-[13px] text-muted">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")} · {money(o.total_amount)} FCFA</span>
+        </Link>
+      ))}
+
+      <h2 className="px-1 pt-3 font-display text-base font-semibold">Hébergement</h2>
       {bookings.length === 0 && <EmptyState>Aucune réservation pour l&apos;instant.</EmptyState>}
       {bookings.map((b) => {
         const content = (
@@ -57,8 +70,8 @@ export function MyActivity() {
               {b.partner.name}
               <Status label={BOOKING_LABEL[b.status]} pending={b.status === "pending_payment"} />
             </span>
-            <span className="text-xs text-muted">{b.room_type.name} · {day(b.check_in)} → {day(b.check_out)} · {money(b.total_amount)} FCFA</span>
-            <span className="flex justify-between text-[11px] text-muted">
+            <span className="text-[13px] text-muted">{b.room_type.name} · {day(b.check_in)} → {day(b.check_out)} · {money(b.total_amount)} FCFA</span>
+            <span className="flex justify-between text-[13px] text-muted">
               Réf. {b.reference}
               {b.status !== "pending_payment" && <span className="font-semibold text-forest">Afficher pour l&apos;hôtel ›</span>}
             </span>
@@ -71,22 +84,10 @@ export function MyActivity() {
           : <button key={b.id} type="button" onClick={() => setPass(b)} className={cls}>{content}</button>;
       })}
       {pass && <BookingPass booking={pass} onClose={() => setPass(null)} />}
-
-      <h2 className="px-1 pt-3 font-display text-base font-semibold">Repas</h2>
-      {orders.length === 0 && <EmptyState>Aucune commande pour l&apos;instant.</EmptyState>}
-      {orders.map((o) => (
-        <Link key={o.id} href={`/commandes/${o.id}`} className="flex flex-col gap-1 rounded-[18px] bg-white p-3.5 text-ink">
-          <span className="flex justify-between text-[15px] font-semibold">
-            {o.pickup_code ? `${o.pickup_code} · ${o.partner.name}` : o.partner.name}
-            <Status label={o.status === "delivered" && o.fulfillment === "delivery" ? "Livrée" : ORDER_LABEL[o.status]} pending={o.status === "pending_payment"} />
-          </span>
-          <span className="text-xs text-muted">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")} · {money(o.total_amount)} FCFA</span>
-        </Link>
-      ))}
     </div>
   );
 }
 
 function Status({ label, pending }: { label: string; pending: boolean }) {
-  return <span className={`rounded-[10px] px-2 py-1 text-[11px] font-semibold ${pending ? "bg-blush text-clay-dark" : "bg-mint text-forest"}`}>{label}</span>;
+  return <span className={`rounded-[10px] px-2 py-1 text-[13px] font-semibold ${pending ? "bg-blush text-clay-dark" : "bg-mint text-forest"}`}>{label}</span>;
 }
