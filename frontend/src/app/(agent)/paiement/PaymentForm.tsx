@@ -198,7 +198,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
           onChange={(e) => setPhone(e.target.value)}
           className="h-[50px] rounded-[14px] border-2 border-sand-deep bg-white px-3.5 text-base font-medium outline-none focus:border-clay"
         />
-        <span className="text-xs text-muted">
+        <span className="text-[13px] text-muted">
           {card
             ? "Vous allez être redirigé vers la page de paiement sécurisée FedaPay (Visa, Mastercard, validation 3-D Secure de votre banque)."
             : "Une demande de confirmation arrivera sur votre téléphone."}
@@ -225,7 +225,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
         <button type="submit" disabled={!summary || busy} className="h-14 w-full rounded-[18px] bg-lagoon text-base font-semibold text-white disabled:opacity-60">
           {busy ? "En attente de confirmation…" : `Payer ${summary ? money(summary.total) : ""} FCFA`}
         </button>
-        <span className="flex items-center gap-1.5 text-xs text-muted">
+        <span className="flex items-center gap-1.5 text-[13px] text-muted">
           <LockIcon size={14} />
           Paiement sécurisé
         </span>

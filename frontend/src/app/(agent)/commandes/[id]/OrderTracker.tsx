@@ -98,7 +98,7 @@ export function OrderTracker({ id }: { id: string }) {
       </header>
 
       {step !== undefined && (
-        <ol className="mx-4 -mt-4 grid grid-cols-4 gap-1 rounded-[18px] bg-white p-3 text-center text-[11px] font-semibold shadow-sm">
+        <ol className="mx-4 -mt-4 grid grid-cols-4 gap-1 rounded-[18px] bg-white p-3 text-center text-[13px] font-semibold shadow-sm">
           {STEPS.map((s, i) => (
             <li key={s.key} className={`flex flex-col items-center gap-1 ${i <= step ? "text-forest" : "text-muted"}`}>
               <span className={`flex size-7 items-center justify-center rounded-full ${i <= step ? "bg-forest text-white" : "bg-sand"}`}>{i < step ? "✓" : i + 1}</span>
@@ -125,7 +125,7 @@ export function OrderTracker({ id }: { id: string }) {
           <span>{order.payment_mode === "on_site" ? "À payer au vendeur" : "Total"}</span>
           <span>{money(order.total_amount)} FCFA</span>
         </div>
-        <p className="text-xs text-muted">Réf. {order.reference}</p>
+        <p className="text-[13px] text-muted">Réf. {order.reference}</p>
       </section>
 
       {order.status === "pending_payment" && (
@@ -163,7 +163,7 @@ export function OrderTracker({ id }: { id: string }) {
       </section>
 
       {error && <p role="alert" className="mx-5 mt-3 text-sm text-clay-dark">{error}</p>}
-      {!done && <p className="mx-5 mt-4 text-xs text-muted">Mise à jour automatique toutes les 10 secondes. Vous recevrez aussi un WhatsApp quand ce sera prêt.</p>}
+      {!done && <p className="mx-5 mt-4 text-[13px] text-muted">Mise à jour automatique toutes les 10 secondes. Vous recevrez aussi un WhatsApp quand ce sera prêt.</p>}
     </div>
   );
 }

@@ -25,15 +25,15 @@ export function EateryResult({ place }: { place: Partner }) {
       href={`/restaurants/${place.slug}`}
       className="group flex gap-3 rounded-2xl border border-line bg-white p-2.5 text-ink transition-shadow hover:text-ink lg:gap-4 lg:p-4 lg:hover:shadow-float"
     >
-      <PhotoSlot src={photo && photoUrl(photo.path)} alt={place.name} label="Photo" className="min-h-[130px] w-[112px] shrink-0 self-stretch rounded-xl text-[10px] lg:min-h-[180px] lg:w-60 lg:text-xs" />
+      <PhotoSlot src={photo && photoUrl(photo.path)} alt={place.name} label="Photo" className="min-h-[130px] w-[112px] shrink-0 self-stretch rounded-xl text-[13px] lg:min-h-[180px] lg:w-60 lg:text-[13px]" />
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 lg:gap-2">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="self-start rounded-md bg-sand px-2 py-0.5 text-[11px] font-semibold text-clay-dark">{eateryKind(place)}</span>
+            <span className="self-start rounded-md bg-sand px-2 py-0.5 text-[13px] font-semibold text-clay-dark">{eateryKind(place)}</span>
             <h2 className="font-display text-[16px] leading-snug font-bold text-lagoon group-hover:underline lg:text-xl">{place.name}</h2>
             {where && (
-              <span className="flex items-center gap-1 text-xs text-lagoon underline lg:text-[13px]">
+              <span className="flex items-center gap-1 text-[13px] text-lagoon underline lg:text-[13px]">
                 <PinIcon className="size-3.5 shrink-0" />
                 <span className="truncate">{where}</span>
               </span>
@@ -48,7 +48,7 @@ export function EateryResult({ place }: { place: Partner }) {
           <ScoreBadge partner={place} size="sm" align="left" />
         </span>
 
-        <ul className="flex flex-col gap-0.5 text-xs">
+        <ul className="flex flex-col gap-0.5 text-[13px]">
           {hours && <li className="text-muted">Horaires : {hours}</li>}
           {place.delivers_to_hotel && (
             <li className="flex items-center gap-1 font-semibold text-forest">
@@ -58,7 +58,7 @@ export function EateryResult({ place }: { place: Partner }) {
         </ul>
 
         <div className="mt-auto flex items-end justify-between gap-3">
-          {place.verified_at ? <span className="rounded-md bg-mint px-2 py-0.5 text-[11px] font-semibold text-forest">✓ Vérifié sur place</span> : <span />}
+          {place.verified_at ? <span className="rounded-md bg-mint px-2 py-0.5 text-[13px] font-semibold text-forest">✓ Vérifié sur place</span> : <span />}
           <span className="hidden h-10 items-center rounded-lg bg-lagoon px-4 text-sm font-semibold text-white group-hover:bg-lagoon-dark lg:flex">Voir le menu ›</span>
         </div>
       </div>

@@ -24,7 +24,7 @@ export function BottomNav() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-12 min-w-[64px] flex-col items-center justify-center gap-[3px] text-[11px] ${active ? "font-bold text-forest" : "font-semibold text-muted"}`}
+            className={`flex min-h-12 min-w-[64px] flex-col items-center justify-center gap-[3px] text-[12px] ${active ? "font-bold text-forest" : "font-semibold text-muted"}`}
           >
             <span className={`flex rounded-full px-4 py-1 ${active ? "bg-forest text-clay-light" : ""}`}>
               <Icon />

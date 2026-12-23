@@ -205,7 +205,7 @@ export function NearbySearch({ city }: { city: string }) {
           </ul>
         )}
       </div>
-      <p className="mt-3 text-xs text-muted">Temps à pied estimés (rues et foule non comptées précisément). Carte © contributeurs OpenStreetMap.</p>
+      <p className="mt-3 text-[13px] text-muted">Temps à pied estimés (rues et foule non comptées précisément). Carte © contributeurs OpenStreetMap.</p>
     </section>
   );
 }
@@ -223,27 +223,27 @@ function NearbyItem({ place }: { place: NearbyPlace }) {
           )}
           <span className="absolute inset-x-1.5 bottom-1.5 flex items-baseline justify-center gap-1 rounded-full bg-forest/90 px-2 py-0.5 text-cream backdrop-blur">
             <span className="font-poster text-base leading-none">{place.walk_minutes}</span>
-            <span className="text-[10px] font-bold">min à pied</span>
+            <span className="text-[13px] font-bold">min à pied</span>
           </span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col py-0.5">
           <div className="flex items-start justify-between gap-2">
             <h3 className={`min-w-0 text-[1.08rem] leading-tight ${POSTER}`}>{place.name}</h3>
             {place.price_from != null && (
-              <p className="shrink-0 text-right text-[11px] text-muted">
+              <p className="shrink-0 text-right text-[13px] text-muted">
                 dès <span className="block font-poster text-base leading-none text-clay">{money(place.price_from)} F</span>
               </p>
             )}
           </div>
-          <p className="text-[12.5px] text-muted">
+          <p className="text-[14px] text-muted">
             {place.type_label}
             {place.district && ` · ${place.district}`} · {distance}
             {!place.is_open && <strong className="ml-1 text-flame">· Fermé</strong>}
           </p>
-          {place.dishes.length > 0 && <p className="mt-1 line-clamp-1 text-[12.5px]">{place.dishes.map((d) => d.name).join(" · ")}</p>}
+          {place.dishes.length > 0 && <p className="mt-1 line-clamp-1 text-[14px]">{place.dishes.map((d) => d.name).join(" · ")}</p>}
           <span className="mt-auto flex items-center justify-between gap-2 pt-1.5">
             {place.rating_avg > 0 ? (
-              <span className="text-[12px] font-bold text-forest">★ {place.rating_avg.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}</span>
+              <span className="text-[13px] font-bold text-forest">★ {place.rating_avg.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}</span>
             ) : (
               <span />
             )}

@@ -99,10 +99,10 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
           const qty = cart[item.id] ?? 0;
           return (
             <li key={item.id} className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-2.5 ${qty ? "border-lagoon" : "border-transparent"}`}>
-              <PhotoSlot src={item.photos?.[0] && photoUrl(item.photos[0].path)} alt={item.name} label="Plat" className="size-[72px] shrink-0 rounded-[14px] text-[10px]" />
+              <PhotoSlot src={item.photos?.[0] && photoUrl(item.photos[0].path)} alt={item.name} label="Plat" className="size-[72px] shrink-0 rounded-[14px] text-[13px]" />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[15px] font-semibold">{item.name}</span>
-                {item.description && <span className="text-xs text-muted">{item.description}</span>}
+                {item.description && <span className="text-[13px] text-muted">{item.description}</span>}
                 <span className="font-display text-[13px] font-bold">{money(item.price)} FCFA</span>
               </div>
               {qty ? (
@@ -164,7 +164,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
               <input type="radio" name="payment" checked={payment === p} onChange={() => setPayment(p)} className="m-0 mt-0.5 size-[18px]" />
               <span>
                 {p === "online" ? "Payer maintenant" : "Payer sur place"}
-                <span className="block text-[11px] font-normal text-muted">
+                <span className="block text-[13px] font-normal text-muted">
                   {p === "online" ? `MoMo, Moov${serviceFee ? ` · frais ${money(serviceFee)} F` : ""}` : "Au vendeur, au retrait · sans frais"}
                 </span>
               </span>
@@ -173,7 +173,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
         </fieldset>
       )}
       {count > 0 && fee > 0 && (
-        <p className="mx-5 mt-2 text-xs text-muted lg:mx-0">
+        <p className="mx-5 mt-2 text-[13px] text-muted lg:mx-0">
           Plats {money(subtotal)} F + frais de service {money(fee)} F = <strong className="text-ink">{money(total)} FCFA</strong>
         </p>
       )}

@@ -163,7 +163,7 @@ async function Guide({ searchParams }: Pick<PageProps<"/vodun-days">, "searchPar
       )}
 
       {guide && landmarks.length > 0 && (
-        <p className="mt-5 px-5 text-xs text-muted">
+        <p className="mt-5 px-5 text-[13px] text-muted">
           Temps à pied estimés : distance à vol d&apos;oiseau majorée de {Math.round((guide.walk.detour_factor - 1) * 100)} % pour les rues,
           à {(guide.walk.meters_per_minute * 60) / 1000} km/h. Comptez plus en cas de foule.
         </p>
@@ -187,10 +187,10 @@ function Place({ place, landmarks }: { place: GuidePlace; landmarks: Landmark[] 
           {nearest ? (
             <>
               <span className="font-poster text-[2rem] leading-none">{nearest.walk_minutes}</span>
-              <span className="text-[11px] font-semibold tracking-wide uppercase">min à pied</span>
+              <span className="text-[13px] font-semibold tracking-wide uppercase">min à pied</span>
             </>
           ) : (
-            <span className="text-[11px] font-semibold">{place.located ? "—" : "GPS à venir"}</span>
+            <span className="text-[13px] font-semibold">{place.located ? "—" : "GPS à venir"}</span>
           )}
         </div>
         )}
@@ -205,7 +205,7 @@ function Place({ place, landmarks }: { place: GuidePlace; landmarks: Landmark[] 
               </p>
             </div>
             {place.price_from != null && (
-              <p className="shrink-0 text-right text-[12px] text-muted">
+              <p className="shrink-0 text-right text-[13px] text-muted">
                 dès <span className="block font-poster text-xl leading-none text-flame">{money(place.price_from)} F</span>
               </p>
             )}

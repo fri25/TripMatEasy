@@ -50,7 +50,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
       <header className="flex flex-col gap-2 px-5 pt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6 lg:px-0 lg:pt-0">
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-[10px] bg-sand-deep/60 px-2.5 py-1.5 text-[11px] font-semibold text-clay-dark">{eateryKind(place)}</span>
+            <span className="rounded-[10px] bg-sand-deep/60 px-2.5 py-1.5 text-[13px] font-semibold text-clay-dark">{eateryKind(place)}</span>
             {place.verified_at && <VerifiedBadge tone="mint" />}
           </div>
           <h1 className="font-display text-[26px] lg:text-4xl">{place.name}</h1>
@@ -110,7 +110,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-xl border border-line bg-white px-3 py-2.5">
-      <dt className="text-[11px] text-muted">{label}</dt>
+      <dt className="text-[13px] text-muted">{label}</dt>
       <dd className="font-semibold">{value}</dd>
     </div>
   );
