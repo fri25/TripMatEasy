@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\RoomType;
+use App\Services\Notifications\Channels\BrevoSmsChannel;
 use App\Services\Notifications\Channels\HttpSmsChannel;
 use App\Services\Notifications\Channels\LogChannel;
 use App\Services\Notifications\Channels\WhatsAppCloudChannel;
@@ -36,9 +37,11 @@ class AppServiceProvider extends ServiceProvider
             whatsapp: config('services.whatsapp.driver') === 'meta'
                 ? new WhatsAppCloudChannel(config('services.whatsapp'))
                 : new LogChannel('WhatsApp'),
-            sms: config('services.sms.driver') === 'http'
-                ? new HttpSmsChannel(config('services.sms'))
-                : new LogChannel('SMS'),
+            sms: match (config('services.sms.driver')) {
+                'brevo' => new BrevoSmsChannel(config('services.sms')),
+                'http' => new HttpSmsChannel(config('services.sms')),
+                default => new LogChannel('SMS'),
+            },
         ));
     }
 
