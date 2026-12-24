@@ -30,7 +30,7 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
-            $table->string('phone', 20)->unique()->comment('Format E.164, ex. +22997000000');
+            $table->string('phone', 20)->unique()->comment('Format E.164, ex. +2290197000000');
             $table->string('email')->nullable()->unique();
             $table->string('role', 20)->default('agent')->index(); // App\Enums\UserRole
             $table->foreignId('structure_id')->nullable()->constrained()->nullOnDelete();

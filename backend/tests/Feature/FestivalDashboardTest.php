@@ -26,7 +26,7 @@ class FestivalDashboardTest extends TestCase
         $maquis = Partner::where('name', 'Maquis démo')->firstOrFail();
         $item = $maquis->menuItems()->first();
 
-        Sanctum::actingAs(User::where('phone', '+22990000001')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
         $online = $this->postJson('/api/v1/orders', ['partner_id' => $maquis->id, 'items' => [['menu_item_id' => $item->id, 'quantity' => 1]]])->json('id');
         Order::whereKey($online)->update(['status' => OrderStatus::Received]); // payée
         $this->postJson('/api/v1/orders', ['partner_id' => $maquis->id, 'payment_mode' => 'on_site', 'items' => [['menu_item_id' => $item->id, 'quantity' => 2]]]);
@@ -34,7 +34,7 @@ class FestivalDashboardTest extends TestCase
 
         Payment::forceCreate(['reference' => 'PAY-T1', 'payable_type' => 'order', 'payable_id' => $online, 'amount' => 1000, 'currency' => 'XOF', 'method' => 'mtn_momo', 'provider' => 'fake', 'status' => 'declined']);
 
-        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
         $res = $this->getJson('/api/v1/admin/festival?from=2027-01-02&to=2027-01-04')->assertOk();
 
         $this->assertCount(3, $res->json('days'));
@@ -54,7 +54,7 @@ class FestivalDashboardTest extends TestCase
     public function test_admins_only(): void
     {
         $this->seed(DatabaseSeeder::class);
-        Sanctum::actingAs(User::where('phone', '+22990000001')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
 
         $this->getJson('/api/v1/admin/festival')->assertForbidden();
     }

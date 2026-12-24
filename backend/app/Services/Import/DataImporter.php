@@ -12,6 +12,7 @@ use App\Models\Partner;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\CsvReader;
+use App\Support\Phone;
 use Database\Seeders\AtacoraProspectsSeeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,7 +30,7 @@ use Illuminate\Support\Str;
 class DataImporter
 {
     /** Propriétaire provisoire des fiches de prospection, en attendant le vrai gérant. */
-    public const PROVISIONAL_OWNER_PHONE = '+22990000099';
+    public const PROVISIONAL_OWNER_PHONE = '+2290190000099';
 
     /** Champs qu'un CSV peut compléter sur une fiche existante, seulement s'ils sont vides. */
     private const FILLABLE_IF_EMPTY = ['address', 'district', 'description', 'phone', 'whatsapp', 'latitude', 'longitude'];
@@ -67,7 +68,7 @@ class DataImporter
             }
         }
 
-        if ($phone = config('platform.admin.phone')) {
+        if ($phone = Phone::normalize(config('platform.admin.phone'))) {
             $admin = User::firstOrCreate(['phone' => $phone], [
                 'name' => config('platform.admin.name'), 'role' => UserRole::Admin, 'is_active' => true,
             ]);
@@ -261,7 +262,7 @@ class DataImporter
         }
         foreach (['telephone', 'whatsapp'] as $col) {
             if (CsvReader::phone($row[$col] ?? null) === false) {
-                $errors[] = "{$col} « {$row[$col]} » invalide (attendu : +229 et 8 ou 10 chiffres)";
+                $errors[] = "{$col} « {$row[$col]} » invalide (attendu : +229 01 et 8 chiffres)";
             }
         }
         foreach (['latitude' => 90, 'longitude' => 180] as $col => $max) {

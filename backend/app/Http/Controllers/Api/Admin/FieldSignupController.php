@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Throwable;
+use App\Support\Phone;
 
 /**
  * Inscription d'un vendeur sur le terrain (Vodun Days), en moins de 5 minutes, par un agent
@@ -34,7 +35,7 @@ class FieldSignupController extends Controller
 {
     public function store(Request $request, PhotoCompressor $compressor, NotificationService $notifications): JsonResponse
     {
-        $phone = ['regex:/^\+229\d{8,10}$/'];
+        $phone = [Phone::RULE];
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'type' => ['required', Rule::in([PartnerType::Maquis->value, PartnerType::Stand->value, PartnerType::Restaurant->value])],
@@ -52,7 +53,7 @@ class FieldSignupController extends Controller
             'items.*.price' => ['required', 'integer', 'between:50,100000'],
             'items.*.photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
         ], [
-            'regex' => 'Numéro au format +229 suivi de 8 à 10 chiffres.',
+            'regex' => 'Numéro au format +229 01 suivi de 8 chiffres.',
             'latitude.required' => 'Position GPS manquante : touchez « Prendre la position » à côté du vendeur.',
             'items.required' => 'Ajoutez au moins un plat.',
         ]);

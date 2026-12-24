@@ -29,6 +29,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use App\Support\Phone;
 
 /**
  * Back-office (CDC 4.4).
@@ -41,7 +42,7 @@ class AdminController extends Controller
      */
     public function assignOwner(Request $request, Partner $partner): JsonResponse
     {
-        $phone = ['regex:/^\+229\d{8,10}$/'];
+        $phone = [Phone::RULE];
         $data = $request->validate([
             'owner_name' => ['required', 'string', 'max:120'],
             'owner_phone' => ['required', ...$phone],
@@ -49,7 +50,7 @@ class AdminController extends Controller
             'whatsapp' => ['nullable', ...$phone],
             'payout_phone' => ['required', ...$phone],
             'payout_method' => ['required', Rule::in([PaymentMethod::MtnMomo->value, PaymentMethod::MoovMoney->value])],
-        ], ['regex' => 'Numéro au format +229 suivi de 8 à 10 chiffres.']);
+        ], ['regex' => 'Numéro au format +229 01 suivi de 8 chiffres.']);
 
         DB::transaction(function () use ($data, $partner) {
             $partner->owner_id = $this->partnerOwner($data['owner_name'], $data['owner_phone'])->id;
@@ -92,14 +93,14 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'owner_name' => ['required', 'string', 'max:120'],
-            'owner_phone' => ['required', 'regex:/^\+229\d{8,10}$/'],
+            'owner_phone' => ['required', Phone::RULE],
             'type' => ['required', Rule::enum(PartnerType::class)],
             'name' => ['required', 'string', 'max:150'],
             'city_id' => ['required', 'exists:cities,id'],
             'district' => ['nullable', 'string', 'max:120'],
-            'phone' => ['required', 'regex:/^\+229\d{8,10}$/'],
-            'whatsapp' => ['nullable', 'regex:/^\+229\d{8,10}$/'],
-            'payout_phone' => ['required', 'regex:/^\+229\d{8,10}$/'],
+            'phone' => ['required', Phone::RULE],
+            'whatsapp' => ['nullable', Phone::RULE],
+            'payout_phone' => ['required', Phone::RULE],
             'payout_method' => ['required', Rule::in([PaymentMethod::MtnMomo->value, PaymentMethod::MoovMoney->value])],
             'commission_rate' => ['nullable', 'numeric', 'between:0,50'],
         ]);

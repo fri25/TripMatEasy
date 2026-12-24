@@ -39,7 +39,7 @@ class OrderPayoutTest extends TestCase
         config(['services.payment_gateway' => 'fake']);
         FakeGateway::reset();
         $this->maquis = Partner::where('name', 'Maquis démo')->firstOrFail();
-        Sanctum::actingAs(User::where('phone', '+22990000001')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
     }
 
     protected function tearDown(): void
@@ -64,9 +64,9 @@ class OrderPayoutTest extends TestCase
     public function test_vendor_commission_overrides_the_global_rate(): void
     {
         Setting::put('commission_rate', 10);
-        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
         $this->putJson("/api/v1/admin/partners/{$this->maquis->id}/commission", ['commission_rate' => 0])->assertOk();
-        Sanctum::actingAs(User::where('phone', '+22990000001')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
 
         $this->paidOrder();
 
@@ -142,7 +142,7 @@ class OrderPayoutTest extends TestCase
 
     public function test_admin_can_set_the_festival_settings(): void
     {
-        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
 
         $this->putJson('/api/v1/admin/settings', ['service_fee' => 200, 'order_expiry_minutes' => 15, 'payout_after_ready_hours' => 3, 'max_pay_on_site_orders' => 1])
             ->assertOk()->assertJson(['service_fee' => 200, 'order_expiry_minutes' => 15, 'payout_after_ready_hours' => 3, 'max_pay_on_site_orders' => 1]);
@@ -158,7 +158,7 @@ class OrderPayoutTest extends TestCase
             'items' => [['menu_item_id' => $this->maquis->menuItems()->value('id'), 'quantity' => 2]],
         ])->assertCreated()->json('id');
         $payment = Payment::findOrFail($this->postJson('/api/v1/payments', [
-            'payable_type' => 'order', 'payable_id' => $id, 'method' => 'mtn_momo', 'phone' => '+22990000001',
+            'payable_type' => 'order', 'payable_id' => $id, 'method' => 'mtn_momo', 'phone' => '+2290190000001',
         ])->assertCreated()->json('id'));
         $this->approve($payment);
         $this->assertSame(OrderStatus::Received, Order::find($id)->status);

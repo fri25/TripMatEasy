@@ -9,6 +9,7 @@ use App\Services\Auth\OtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use App\Support\Phone;
 
 /**
  * Connexion par téléphone + OTP (agents, gestionnaires, partenaires).
@@ -16,7 +17,7 @@ use Illuminate\Validation\ValidationException;
  */
 class AuthController extends Controller
 {
-    private const PHONE_RULE = ['required', 'string', 'regex:/^\+229\d{8,10}$/'];
+    private const PHONE_RULE = ['required', 'string', Phone::RULE];
 
     public function requestOtp(Request $request, OtpService $otp): JsonResponse
     {

@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
+        // Numéros saisis mis au format +22901XXXXXXXX avant validation (anciens numéros à 8 chiffres)
+        $middleware->api(append: [\App\Http\Middleware\NormalizePhoneNumbers::class]);
         // Derrière Traefik (HTTPS terminé par le proxy) : schéma et hôte d'origine pris en compte,
         // sinon les liens signés (https://…) seraient refusés. L'API n'est joignable que par Traefik.
         $middleware->trustProxies(at: '*');

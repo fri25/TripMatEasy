@@ -30,7 +30,7 @@ class PaymentFlowTest extends TestCase
 
     public function test_booking_payment_splits_10_90_and_is_idempotent(): void
     {
-        $agent = User::where('phone', '+22990000001')->first();
+        $agent = User::where('phone', '+2290190000001')->first();
         Sanctum::actingAs($agent);
         $room = RoomType::where('name', 'Chambre climatisée')->first();
 
@@ -44,7 +44,7 @@ class PaymentFlowTest extends TestCase
 
         $payment = $this->postJson('/api/v1/payments', [
             'payable_type' => 'booking', 'payable_id' => $booking['id'],
-            'method' => 'mtn_momo', 'phone' => '+22990000001',
+            'method' => 'mtn_momo', 'phone' => '+2290190000001',
         ])->assertCreated()->json();
 
         $body = json_encode(['id' => 'evt_1', 'type' => 'transaction.approved', 'transaction_id' => $payment['provider_transaction_id'], 'status' => 'approved', 'fee' => 500]);
@@ -77,20 +77,20 @@ class PaymentFlowTest extends TestCase
 
     public function test_partner_routes_are_forbidden_to_agents(): void
     {
-        Sanctum::actingAs(User::where('phone', '+22990000001')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
         $this->getJson('/api/v1/partner/profile')->assertForbidden();
         $this->getJson('/api/v1/admin/stats')->assertForbidden();
     }
 
     public function test_otp_login_creates_agent(): void
     {
-        $this->postJson('/api/v1/auth/otp', ['phone' => '+22991112233'])->assertOk();
+        $this->postJson('/api/v1/auth/otp', ['phone' => '+2290191112233'])->assertOk();
         $otp = OtpCode::latest('id')->first();
         // Le code n'est stocké que haché : on force un code connu pour le test
         $otp->update(['code_hash' => Hash::make('123456')]);
 
-        $this->postJson('/api/v1/auth/verify', ['phone' => '+22991112233', 'code' => '000000'])->assertUnprocessable();
-        $this->postJson('/api/v1/auth/verify', ['phone' => '+22991112233', 'code' => '123456'])
+        $this->postJson('/api/v1/auth/verify', ['phone' => '+2290191112233', 'code' => '000000'])->assertUnprocessable();
+        $this->postJson('/api/v1/auth/verify', ['phone' => '+2290191112233', 'code' => '123456'])
             ->assertOk()->assertJsonPath('profile_complete', false);
     }
 }

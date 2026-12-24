@@ -42,11 +42,11 @@ class DocumentNumberingTest extends TestCase
 
     private function payment(string $reference): Payment
     {
-        $agent = User::where('phone', '+22990000001')->firstOrFail();
+        $agent = User::where('phone', '+2290190000001')->firstOrFail();
         $room = RoomType::where('name', 'Chambre climatisée')->firstOrFail();
         $booking = Booking::create([
             'user_id' => $agent->id, 'partner_id' => $room->partner_id, 'room_type_id' => $room->id, 'check_in' => today()->addDay(), 'check_out' => today()->addDays(2),
-            'nights' => 1, 'rooms' => 1, 'unit_price' => 1000, 'total_amount' => 1000, 'guest_name' => 'X', 'guest_phone' => '+22990000001',
+            'nights' => 1, 'rooms' => 1, 'unit_price' => 1000, 'total_amount' => 1000, 'guest_name' => 'X', 'guest_phone' => '+2290190000001',
             'status' => 'paid',
         ]);
 

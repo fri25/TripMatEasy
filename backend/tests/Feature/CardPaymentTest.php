@@ -39,7 +39,7 @@ class CardPaymentTest extends TestCase
         Storage::fake();
         config(['services.payment_gateway' => 'fake', 'services.fedapay.card_enabled' => false]);
         FakeGateway::reset();
-        $this->agent = User::where('phone', '+22990000001')->firstOrFail();
+        $this->agent = User::where('phone', '+2290190000001')->firstOrFail();
         Sanctum::actingAs($this->agent);
         $this->booking = Booking::find($this->postJson('/api/v1/bookings', [
             'room_type_id' => RoomType::where('name', 'Chambre climatisée')->value('id'),
@@ -90,7 +90,7 @@ class CardPaymentTest extends TestCase
 
         $this->pay(['method' => 'mtn_momo', 'phone' => '+33612345678'])->assertUnprocessable()->assertJsonValidationErrors('phone');
         $this->pay(['method' => 'mtn_momo'])->assertUnprocessable()->assertJsonValidationErrors('phone');
-        $this->pay(['method' => 'mtn_momo', 'phone' => '+22990000001'])->assertCreated()->assertJsonPath('checkout_url', null);
+        $this->pay(['method' => 'mtn_momo', 'phone' => '+2290190000001'])->assertCreated()->assertJsonPath('checkout_url', null);
     }
 
     public function test_the_return_page_gets_the_result_even_if_the_webhook_is_late(): void
@@ -138,7 +138,7 @@ class CardPaymentTest extends TestCase
         ]);
         $gateway = new FedaPayGateway(['base_url' => 'https://sandbox-api.fedapay.com/v1', 'secret_key' => 'sk', 'callback_url' => 'https://x/paiement/retour']);
         $payment = $this->booking->payments()->create([
-            'amount' => 30000, 'currency' => 'XOF', 'method' => PaymentMethod::MtnMomo, 'payer_phone' => '+22990000001',
+            'amount' => 30000, 'currency' => 'XOF', 'method' => PaymentMethod::MtnMomo, 'payer_phone' => '+2290190000001',
             'provider' => 'fedapay', 'status' => PaymentStatus::Pending,
         ]);
 

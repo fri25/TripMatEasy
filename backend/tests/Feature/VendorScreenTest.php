@@ -68,7 +68,7 @@ class VendorScreenTest extends TestCase
         $this->post($link, ['action' => 'advance', 'order_id' => $order->id]);
         $this->assertSame(OrderStatus::Ready, $order->fresh()->status);
         $ready = NotificationLog::where('template', 'order_ready')->sole();
-        $this->assertSame('+22990000001', $ready->to);
+        $this->assertSame('+2290190000001', $ready->to);
         $this->assertStringContainsString('A-001', $ready->body);
         $this->assertStringContainsString("/commandes/{$order->id}", $ready->body);
 
@@ -127,7 +127,7 @@ class VendorScreenTest extends TestCase
 
     private function placeOnSite(): Order
     {
-        Sanctum::actingAs(User::where('phone', '+22990000001')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
         $id = $this->postJson('/api/v1/orders', [
             'partner_id' => $this->maquis->id, 'fulfillment' => 'pickup', 'payment_mode' => 'on_site',
             'items' => [['menu_item_id' => $this->maquis->menuItems()->value('id'), 'quantity' => 1]],

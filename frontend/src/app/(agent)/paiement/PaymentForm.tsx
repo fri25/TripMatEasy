@@ -199,7 +199,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
           autoComplete="tel"
           required={!card}
           pattern={card ? "\\+\\d[\\d\\s]{0,16}" : "\\+229\\s?\\d[\\d\\s]{7,12}"}
-          placeholder="+229 __ __ __ __"
+          placeholder="+229 01 __ __ __ __"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           className="h-[50px] rounded-[14px] border-2 border-sand-deep bg-white px-3.5 text-base font-medium outline-none focus:border-clay"

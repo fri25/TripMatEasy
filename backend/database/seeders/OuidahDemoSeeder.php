@@ -43,8 +43,8 @@ class OuidahDemoSeeder extends Seeder
 {
     private const PHOTOS = __DIR__.'/demo/photos';
 
-    /** Préfixe des numéros fictifs (plage +2299001…, jamais attribuée à un vrai client). */
-    private const PHONE = '+2299001';
+    /** Préfixe des numéros fictifs (plage +229019001…, jamais attribuée à un vrai client). */
+    private const PHONE = '+229019001';
 
     private const DONE = 'demo_ouidah_orders';
 

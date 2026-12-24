@@ -31,7 +31,7 @@ class FieldSignupTest extends TestCase
 
     public function test_admin_signs_up_a_vendor_who_is_visible_at_once(): void
     {
-        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
 
         $res = $this->post('/api/v1/admin/vendors/field-signup', [
             'name' => 'Chez Maman Akassa', 'type' => 'stand', 'district' => 'Marché',
@@ -60,7 +60,7 @@ class FieldSignupTest extends TestCase
 
     public function test_gps_position_and_a_menu_are_required(): void
     {
-        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
 
         $this->postJson('/api/v1/admin/vendors/field-signup', [
             'name' => 'Sans GPS', 'type' => 'maquis', 'whatsapp' => '+2290197000001', 'payout_phone' => '+2290197000001', 'payout_method' => 'mtn_momo',
@@ -70,7 +70,7 @@ class FieldSignupTest extends TestCase
 
     public function test_only_admins_can_sign_up_vendors(): void
     {
-        Sanctum::actingAs(User::where('phone', '+22990000001')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
 
         $this->postJson('/api/v1/admin/vendors/field-signup', [])->assertForbidden();
     }

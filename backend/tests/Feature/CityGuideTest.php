@@ -31,7 +31,7 @@ class CityGuideTest extends TestCase
     {
         parent::setUp();
         $this->ouidah = City::create(['name' => 'Ouidah', 'slug' => 'ouidah', 'is_active' => true]);
-        $this->owner = User::create(['phone' => '+22997000001', 'name' => 'Gérant', 'role' => UserRole::Partner]);
+        $this->owner = User::create(['phone' => '+2290197000001', 'name' => 'Gérant', 'role' => UserRole::Partner]);
     }
 
     public function test_haversine_distance_and_walking_estimate(): void
@@ -109,7 +109,7 @@ class CityGuideTest extends TestCase
         $this->partner('Maquis du centre', PartnerType::Maquis, 6.3630, 2.0860);
         $this->getJson('/api/v1/cities/ouidah/guide')->assertJsonCount(0, 'landmarks'); // mis en cache
 
-        Sanctum::actingAs(User::create(['phone' => '+22990000000', 'name' => 'Admin', 'role' => UserRole::Admin]));
+        Sanctum::actingAs(User::create(['phone' => '+2290190000000', 'name' => 'Admin', 'role' => UserRole::Admin]));
         $id = $this->postJson('/api/v1/admin/landmarks', ['city_id' => $this->ouidah->id, 'name' => 'Plage', 'latitude' => 6.3237, 'longitude' => 2.0897])
             ->assertCreated()->json('id');
         $this->postJson('/api/v1/admin/landmarks', ['city_id' => $this->ouidah->id, 'name' => 'Faux', 'latitude' => 120, 'longitude' => 2])->assertUnprocessable();
@@ -147,7 +147,7 @@ class CityGuideTest extends TestCase
     {
         $partner = new Partner([
             'owner_id' => $this->owner->id, 'city_id' => ($city ?? $this->ouidah)->id, 'type' => $type, 'name' => $name,
-            'slug' => str($name)->slug(), 'phone' => '+22997000001', 'payout_phone' => '+22997000001',
+            'slug' => str($name)->slug(), 'phone' => '+2290197000001', 'payout_phone' => '+2290197000001',
             'payout_method' => PaymentMethod::MtnMomo, 'latitude' => $lat, 'longitude' => $lng,
         ]);
         $partner->status = $status;

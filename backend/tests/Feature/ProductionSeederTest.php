@@ -34,7 +34,7 @@ class ProductionSeederTest extends TestCase
         Storage::disk('public')->assertExists($hotels->first()->photos()->first()->path);
 
         $this->assertSame(UserRole::Admin, User::where('phone', '+2290197000000')->value('role'));
-        $this->assertFalse(User::where('phone', '+22990000000')->exists(), 'aucun compte de démo');
+        $this->assertFalse(User::where('phone', '+2290190000000')->exists(), 'aucun compte de démo');
 
         $this->getJson('/api/v1/hotels?city=tanguieta')->assertOk()->assertJsonCount(5);
     }

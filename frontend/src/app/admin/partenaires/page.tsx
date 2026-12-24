@@ -28,7 +28,7 @@ interface AdminPartner {
 }
 
 /** Compte provisoire des fiches de prospection (AtacoraProspectsSeeder) : aucun gérant ne s'y connecte. */
-const PROSPECT_OWNER_PHONE = "+22990000099";
+const PROSPECT_OWNER_PHONE = "+2290190000099";
 
 type Filter = "" | "prospect" | "pending" | "active" | "suspended";
 

@@ -18,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use App\Support\Phone;
 
 /**
  * Webhook de l'API WhatsApp Business : le partenaire agit depuis WhatsApp.
@@ -72,7 +73,7 @@ class WhatsAppWebhookController extends Controller
             return; // Meta renvoie parfois le même message : déjà traité
         }
 
-        $from = preg_replace('/\D/', '', (string) ($message['from'] ?? ''));
+        $from = ltrim((string) Phone::normalize('+'.preg_replace('/\D/', '', (string) ($message['from'] ?? ''))), '+');
         $partners = $this->partnersFor($from);
         if ($partners->isEmpty()) {
             return; // numéro inconnu : on ignore (agents, spam)

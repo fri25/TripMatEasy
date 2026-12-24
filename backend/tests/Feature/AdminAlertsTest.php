@@ -32,7 +32,7 @@ class AdminAlertsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const ADMIN_PHONE = '+22996000000';
+    private const ADMIN_PHONE = '+2290196000000';
 
     private User $agent;
 
@@ -46,8 +46,8 @@ class AdminAlertsTest extends TestCase
         Mail::fake();
         config(['services.payment_gateway' => 'fake', 'platform.admin_alert_phone' => self::ADMIN_PHONE, 'platform.admin_alert_email' => 'ops@example.test']);
         FakeGateway::reset();
-        $this->agent = User::where('phone', '+22990000001')->firstOrFail();
-        $this->admin = User::where('phone', '+22990000000')->firstOrFail();
+        $this->agent = User::where('phone', '+2290190000001')->firstOrFail();
+        $this->admin = User::where('phone', '+2290190000000')->firstOrFail();
     }
 
     protected function tearDown(): void
@@ -99,7 +99,7 @@ class AdminAlertsTest extends TestCase
         $payout = Payout::forceCreate([
             'payment_id' => $this->approve($this->pay($booking))->id, 'partner_id' => $booking->partner_id,
             'gross_amount' => 1000, 'commission_rate' => 10, 'commission_amount' => 100, 'net_amount' => 900,
-            'payout_phone' => '+22990000003', 'payout_method' => 'mtn_momo', 'idempotency_key' => 'test-failed', 'status' => 'pending',
+            'payout_phone' => '+2290190000003', 'payout_method' => 'mtn_momo', 'idempotency_key' => 'test-failed', 'status' => 'pending',
         ]);
 
         (new ProcessPayout($payout->id))->failed(new RuntimeException('Numéro inconnu chez l\'opérateur'));
@@ -115,7 +115,7 @@ class AdminAlertsTest extends TestCase
         $late = $this->book();
         $latePayment = $this->pay($late);
         $this->travel(11)->minutes();
-        $this->approve($this->pay($this->book(user: User::create(['phone' => '+22990000011', 'name' => 'Autre']))));
+        $this->approve($this->pay($this->book(user: User::create(['phone' => '+2290190000011', 'name' => 'Autre']))));
         $this->approve($latePayment);
         // Paiement refusé, litige, reversement en échec
         $this->decline($this->pay($this->book(days: 40)));

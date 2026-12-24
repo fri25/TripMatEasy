@@ -40,13 +40,13 @@ class DatabaseSeeder extends Seeder
             'wifi' => 'Wi-Fi', 'parking' => 'Parking',
         ])->map(fn ($label, $code) => Amenity::updateOrCreate(['code' => $code], ['label' => $label]));
 
-        User::updateOrCreate(['phone' => '+22990000000'], ['name' => 'Admin plateforme', 'role' => UserRole::Admin, 'email' => 'admin@example.test', 'password' => 'password']);
-        User::updateOrCreate(['phone' => '+22990000001'], ['name' => 'Agent démo', 'role' => UserRole::Agent, 'job_title' => 'Inspecteur']);
+        User::updateOrCreate(['phone' => '+2290190000000'], ['name' => 'Admin plateforme', 'role' => UserRole::Admin, 'email' => 'admin@example.test', 'password' => 'password']);
+        User::updateOrCreate(['phone' => '+2290190000001'], ['name' => 'Agent démo', 'role' => UserRole::Agent, 'job_title' => 'Inspecteur']);
 
         $structure = Structure::firstOrCreate(['name' => 'Ministère démo'], ['type' => StructureType::Ministere, 'acronym' => 'MD']);
-        User::updateOrCreate(['phone' => '+22990000002'], ['name' => 'Gestionnaire démo', 'role' => UserRole::StructureManager, 'structure_id' => $structure->id]);
+        User::updateOrCreate(['phone' => '+2290190000002'], ['name' => 'Gestionnaire démo', 'role' => UserRole::StructureManager, 'structure_id' => $structure->id]);
 
-        $owner = User::updateOrCreate(['phone' => '+22990000003'], ['name' => 'Partenaire démo', 'role' => UserRole::Partner]);
+        $owner = User::updateOrCreate(['phone' => '+2290190000003'], ['name' => 'Partenaire démo', 'role' => UserRole::Partner]);
 
         $hotel = $this->partner($owner, $tanguieta, PartnerType::Hotel, 'Hôtel démo Pendjari');
         $hotel->amenities()->sync($amenities->pluck('id'));

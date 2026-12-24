@@ -18,6 +18,7 @@ use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Payout;
 use App\Services\Notifications\Channels\MessageChannel;
+use App\Support\Phone;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -296,7 +297,7 @@ class NotificationService
             RateLimiter::hit($key, $everySeconds);
         }
 
-        if ($phone = config('platform.admin_alert_phone')) {
+        if ($phone = Phone::normalize(config('platform.admin_alert_phone'))) {
             $this->send($phone, Message::make('admin_alert', "[ALERTE] {$message}", params: [$message]));
         }
         if ($email = config('platform.admin_alert_email')) {
