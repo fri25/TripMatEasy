@@ -150,6 +150,21 @@ class AdminAlertsTest extends TestCase
         $this->assertFalse($after->has('refunds'), 'le remboursement fait sort de la liste');
     }
 
+    public function test_the_todo_block_lists_several_refunds_at_once(): void
+    {
+        // À partir de deux paiements, Laravel refuse de charger la réservation de chacun séparément
+        $bookings = [$this->book(), $this->book(days: 10)];
+        foreach ($bookings as $booking) {
+            $this->pay($booking)->update(['refund_required_at' => now(), 'refund_reason' => 'Plus de chambre']);
+        }
+
+        Sanctum::actingAs($this->admin);
+        $refunds = collect($this->getJson('/api/v1/admin/todo')->assertOk()->json('groups'))->firstWhere('key', 'refunds');
+
+        $this->assertSame(2, $refunds['count']);
+        $this->assertEqualsCanonicalizing(array_column($bookings, 'reference'), array_column($refunds['items'], 'about'));
+    }
+
     private function adminMessages(): int
     {
         return NotificationLog::where('to', self::ADMIN_PHONE)->where('template', 'admin_alert')->count();
