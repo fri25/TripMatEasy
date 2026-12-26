@@ -16,7 +16,7 @@
  * Quand une réponse vient du cache, la page est prévenue (message « cached ») pour
  * afficher la date des données.
  */
-const VERSION = "tripizi-v4"; // nouvelle identité : les anciennes copies (Mission&Séjour) sont effacées
+const VERSION = "tripizi-v5"; // logo officiel : mêmes noms de fichiers, donc les anciennes copies doivent être effacées
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const CATALOG = `${VERSION}-catalog`;
