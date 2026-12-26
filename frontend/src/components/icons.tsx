@@ -24,7 +24,6 @@ export const BookingsIcon = (p: P) => <Svg {...p}><rect x="3" y="5" width="18" h
 export const ReceiptIcon = (p: P) => <Svg {...p}><path d="M6 3h9l4 4v14H6z" /><path d="M9 12h7M9 16h7" /></Svg>;
 export const ChatIcon = (p: P) => <Svg {...p}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z" /></Svg>;
 export const BackIcon = (p: P) => <Svg strokeWidth={2} {...p}><path d="M15 18l-6-6 6-6" /></Svg>;
-export const HeartIcon = (p: P) => <Svg {...p}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></Svg>;
 export const SnowIcon = (p: P) => <Svg {...p}><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" /></Svg>;
 export const BoltIcon = (p: P) => <Svg {...p}><path d="M13 3L5 14h6l-1 7 8-11h-6z" /></Svg>;
 export const WifiIcon = (p: P) => <Svg {...p}><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0" /><circle cx="12" cy="19" r="1" /></Svg>;
@@ -34,6 +33,15 @@ export const InfoIcon = (p: P) => <Svg {...p}><circle cx="12" cy="12" r="9" /><p
 export const LockIcon = (p: P) => <Svg {...p}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></Svg>;
 export const MinusIcon = (p: P) => <Svg strokeWidth={2.2} {...p}><path d="M5 12h14" /></Svg>;
 export const PlusIcon = (p: P) => <Svg strokeWidth={2.2} {...p}><path d="M12 5v14M5 12h14" /></Svg>;
+
+export const ArrowIcon = (p: P) => <Svg strokeWidth={2.2} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></Svg>;
+export const CheckIcon = (p: P) => <Svg strokeWidth={2.6} {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>;
+export const ChevronIcon = (p: P) => <Svg strokeWidth={2.2} {...p}><path d="M6 9l6 6 6-6" /></Svg>;
+export const TicketIcon = (p: P) => <Svg {...p}><path d="M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3zM14 7v10" /></Svg>;
+export const WalkIcon = (p: P) => <Svg {...p}><circle cx="13" cy="4.5" r="1.8" /><path d="M10 21l2-6-2.5-2.5L11 8l3 2 3 1M14 21l-1-4M8 12l1.5-3.5L11 8" /></Svg>;
+export const ClockIcon = (p: P) => <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></Svg>;
+export const TargetIcon = (p: P) => <Svg {...p}><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="1.5" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></Svg>;
+export const DownloadIcon = (p: P) => <Svg {...p}><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></Svg>;
 
 export const amenityIcon: Record<string, (p: P) => React.ReactElement> = {
   air_conditioning: SnowIcon,

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /*
  * Jetons de design Tripizi, tirés du logo : vert profond (lettres), terre cuite (la boucle),
@@ -6,10 +7,10 @@
  * toute l'application suive la nouvelle identité sans renommer chaque classe.
  */
 @theme {
-  --color-forest: #12362a;      /* vert Tripizi : en-têtes, texte fort */
+  --color-forest: #14382b;      /* vert Tripizi : en-têtes, texte fort */
   --color-forest-dark: #0b2419;
-  --color-clay: #bf5a2c;        /* terre cuite Tripizi : accents */
-  --color-clay-dark: #9a4420;
+  --color-clay: #b5522b;        /* terre cuite Tripizi : accents */
+  --color-clay-dark: #8f3f1f;
   --color-clay-light: #e0804c;
   --color-sand: #f5f0e8;        /* beige Tripizi : fond */
   --color-sand-deep: #e8dfd1;
@@ -23,8 +24,8 @@
   --color-zigzag: #e0804c;
 
   /* Action et festival */
-  --color-lagoon: #c25a2a;      /* boutons d'action : terre cuite */
-  --color-lagoon-dark: #9a4420;
+  --color-lagoon: #b5522b;      /* boutons d'action : terre cuite */
+  --color-lagoon-dark: #8f3f1f;
   --color-sun: #f0b941;         /* safran : dates, points forts */
   --color-flame: #c8372d;       /* rouge : alertes, en petite dose */
   --color-night: #0f2c22;       /* vert nuit : page Vodun Days */
@@ -35,12 +36,17 @@
   /* Titres « affiche » : Nunito très gras, aux terminaisons rondes comme le logo */
   --font-poster: var(--font-nunito), var(--font-body), sans-serif;
 
-  --radius-card: 22px;
+  --radius-card: 26px;
   --shadow-float: 0 10px 30px rgb(18 54 42 / 0.1);
   --shadow-card: 0 1px 2px rgb(18 54 42 / 0.06), 0 6px 18px rgb(18 54 42 / 0.06);
+  --shadow-lift: 0 2px 6px rgb(18 54 42 / 0.08), 0 22px 48px rgb(18 54 42 / 0.16);
 }
 
 html {
+  /* PC : un titre visé par une ancre ne passe pas sous la barre du haut */
+  @media (width >= 64rem) {
+    scroll-padding-top: 96px;
+  }
   background: var(--color-sand);
   color: var(--color-ink);
 }
@@ -50,8 +56,46 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-a:hover {
-  color: inherit;
+/* Contour de focus au clavier : au moins 3:1 sur le beige comme sur le vert */
+@layer base {
+  a:hover {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid #c96a38;
+    outline-offset: 3px;
+  }
+}
+
+/* Arche : la porte de la maison du logo. Pour un cadre en 4/5 (haut en demi-cercle, bas arrondi) */
+@utility arch {
+  border-radius: 50% 50% 26px 26px / 40% 40% 26px 26px;
+}
+
+/* Billet : deux encoches à --cut du bord gauche, comme un ticket à détacher */
+@utility ticket {
+  --cut: 104px;
+  mask:
+    radial-gradient(circle 9px at var(--cut) 0, #0000 97%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle 9px at var(--cut) 100%, #0000 97%, #000) 0 100% / 100% 51% no-repeat;
+}
+
+/* Fond des en-têtes verts : une lueur et une trame d'arcs, le motif du logo (aucune image à charger) */
+@utility bg-weave {
+  background-color: var(--color-forest);
+  background-image:
+    radial-gradient(90% 70% at 85% 0%, rgb(46 110 84 / 0.55), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M4 26C16 8 48 8 60 26' fill='none' stroke='%23fff' stroke-opacity='.045' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@utility bg-weave-sand {
+  background-color: #dfd3c0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M4 26C16 8 48 8 60 26' fill='none' stroke='%23fff' stroke-opacity='.22' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@utility bg-weave-night {
+  background-color: var(--color-night);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M4 26C16 8 48 8 60 26' fill='none' stroke='%23fff' stroke-opacity='.04' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 /* Titres : Nunito très gras, serré, comme le logo */

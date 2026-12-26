@@ -29,10 +29,10 @@ export default function ReviewsPage() {
   return (
     <>
       <PageTitle title="Avis" subtitle="Masquer un avis le retire de la fiche et recalcule la note de l'établissement." />
-      {!data ? <Loading /> : data.data.length === 0 ? <div className="rounded-[18px] bg-white"><Empty>Aucun avis pour l&apos;instant.</Empty></div> : (
+      {!data ? <Loading /> : data.data.length === 0 ? <div className="rounded-[24px] bg-white"><Empty>Aucun avis pour l&apos;instant.</Empty></div> : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {data.data.map((r) => (
-            <li key={r.id} className={`flex flex-col gap-2 rounded-[18px] bg-white p-4 ${r.status === "hidden" ? "opacity-70" : ""}`}>
+            <li key={r.id} className={`rise flex flex-col gap-2 rounded-[24px] bg-white p-4 shadow-card lg:p-5 ${r.status === "hidden" ? "opacity-70" : ""}`}>
               <div className="flex items-start justify-between gap-3">
                 <span className="flex flex-col">
                   <span className="font-semibold">{r.partner.name}</span>
@@ -49,7 +49,7 @@ export default function ReviewsPage() {
           ))}
         </ul>
       )}
-      {data && <div className="mt-3 rounded-[18px] bg-white empty:hidden"><Pager page={data.current_page} last={data.last_page} onPage={setPage} /></div>}
+      {data && <div className="mt-3 rounded-[24px] bg-white empty:hidden"><Pager page={data.current_page} last={data.last_page} onPage={setPage} /></div>}
     </>
   );
 }

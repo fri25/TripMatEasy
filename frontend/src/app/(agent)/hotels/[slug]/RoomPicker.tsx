@@ -2,17 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CalendarIcon, UserIcon } from "@/components/icons";
-import { useToday } from "@/lib/useToday";
+import { CheckIcon, UserIcon } from "@/components/icons";
+import { Num } from "@/components/motion/Num";
+import { FORWARD } from "@/components/motion/Screen";
 import { ApiError, apiFetch } from "@/lib/api";
 import { money, nightsBetween } from "@/lib/format";
 import type { Booking, RoomType } from "@/lib/types";
 import { ensureLoggedIn } from "@/lib/useSession";
+import { useToday } from "@/lib/useToday";
 
 /**
- * Tableau des disponibilités, comme sur les sites de réservation :
- * dates en haut (cadre jaune), puis une ligne par type de chambre (personnes, prix du séjour, choix)
- * et le récapitulatif « Je réserve » à droite sur PC, en barre collée en bas sur téléphone.
+ * Chambres libres : les dates, reliées par un fil qui compte les nuits, puis une carte par type
+ * de chambre. Récapitulatif « Je réserve » à droite sur PC, en barre collée en bas sur téléphone.
  */
 export function RoomPicker({ rooms, initialCheckIn = "", initialCheckOut = "" }: { rooms: RoomType[]; initialCheckIn?: string; initialCheckOut?: string }) {
   const router = useRouter();
@@ -36,7 +37,7 @@ export function RoomPicker({ rooms, initialCheckIn = "", initialCheckOut = "" }:
     setError(null);
     try {
       const booking = await apiFetch<Booking>("/bookings", { method: "POST", json: { room_type_id: room.id, check_in: checkIn, check_out: checkOut } });
-      router.push(`/paiement?type=booking&id=${booking.id}`);
+      router.push(`/paiement?type=booking&id=${booking.id}`, { transitionTypes: FORWARD });
     } catch (e) {
       setError(e instanceof ApiError ? Object.values(e.errors)[0]?.[0] ?? e.message : "Connexion impossible. Réessayez.");
       setBusy(false);
@@ -44,154 +45,131 @@ export function RoomPicker({ rooms, initialCheckIn = "", initialCheckOut = "" }:
   }
 
   if (!rooms.length) {
-    return <p className="mx-5 rounded-2xl bg-white p-5 text-center text-sm text-muted lg:mx-0">Cet hôtel n&apos;a pas encore mis ses chambres en ligne.</p>;
+    return <p className="mx-5 rounded-[28px] bg-white p-6 text-center text-[15px] text-muted lg:mx-0">Cet hôtel n&apos;a pas encore mis ses chambres en ligne.</p>;
   }
 
   const stay = nights ? `${nights} nuit${nights > 1 ? "s" : ""}` : "";
-  const priceOf = (r: RoomType) => (nights ? r.price_per_night * nights : r.price_per_night);
-  const errorLine = error && <p role="alert" className="text-sm font-medium text-clay-dark">{error}</p>;
+  const errorLine = error && <p key={error} role="alert" className="shake text-[14px] font-bold text-flame">{error}</p>;
+  const bookButton = (
+    <button onClick={book} disabled={busy} className="press flex h-14 shrink-0 items-center justify-center rounded-full bg-clay px-7 text-[16px] font-bold text-white hover:bg-clay-dark disabled:opacity-60">
+      {busy ? "Un instant…" : "Je réserve"}
+    </button>
+  );
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Dates du séjour */}
-      <div className="mx-5 flex items-stretch gap-1 rounded-2xl border-[3px] border-sun bg-sun lg:mx-0 lg:max-w-2xl">
-        <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white px-3.5 py-2.5">
-          <CalendarIcon className="shrink-0 text-clay" />
-          <label className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[11px] text-muted">Arrivée</span>
-            <input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none" />
-          </label>
-          <label className="flex min-w-0 flex-1 flex-col border-l border-line pl-3">
-            <span className="text-[11px] text-muted">Départ</span>
-            <input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none" />
-          </label>
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+      <div className="flex flex-col gap-4 px-4 lg:px-0">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center rounded-[30px] bg-white px-4 py-3 shadow-card lg:px-7 lg:py-4">
+          <DateField label="Arrivée" value={checkIn} min={today} onChange={setCheckIn} />
+          <Nights n={nights} />
+          <DateField label="Départ" value={checkOut} min={checkIn || today} onChange={setCheckOut} end />
         </div>
-        <div className="hidden w-24 flex-col items-center justify-center rounded-xl bg-white text-center lg:flex">
-          <span className="text-[11px] text-muted">Nuits</span>
-          <span className="text-[15px] font-semibold">{nights || "–"}</span>
-        </div>
-      </div>
 
-      {/* PC : tableau */}
-      <div className="hidden overflow-hidden rounded-2xl border border-forest/30 bg-white lg:grid lg:grid-cols-[minmax(0,1fr)_110px_170px_130px_250px]">
-        {["Type de chambre", "Personnes", stay ? `Prix pour ${stay}` : "Prix par nuit", "Choisir", ""].map((h, i) => (
-          <div key={i} className="bg-forest px-4 py-3 text-[13px] font-semibold text-white">{h}</div>
-        ))}
-        {rooms.map((r, i) => {
-          const full = r.available_rooms === 0;
-          const selected = r.id === roomId;
-          return (
-            <div key={r.id} className={`contents ${full ? "text-muted" : ""}`}>
-              <div className={`flex flex-col gap-1 border-t border-r border-line px-4 py-4 ${selected ? "bg-mint/50" : ""}`}>
-                <span className="text-[15px] font-bold text-lagoon underline">{r.name}</span>
-                {r.description && <span className="text-[13px] text-muted">{r.description}</span>}
-                <Stock room={r} />
-              </div>
-              <div className={`border-t border-r border-line px-4 py-4 ${selected ? "bg-mint/50" : ""}`}>
-                <People n={r.capacity} />
-              </div>
-              <div className={`flex flex-col border-t border-r border-line px-4 py-4 ${selected ? "bg-mint/50" : ""}`}>
-                <span className="font-display text-lg font-bold">{money(priceOf(r))} FCFA</span>
-                {nights > 1 && <span className="text-xs text-muted">{money(r.price_per_night)} FCFA / nuit</span>}
-              </div>
-              <div className={`border-t border-r border-line px-4 py-4 ${selected ? "bg-mint/50" : ""}`}>
-                <ChooseButton room={r} selected={selected} onChoose={() => setRoomId(r.id)} />
-              </div>
-              {i === 0 && (
-                <div className="flex flex-col gap-3 border-t border-line bg-white p-4" style={{ gridColumn: 5, gridRow: `2 / span ${rooms.length}` }}>
-                  <div className="sticky top-24 flex flex-col gap-3">
-                    {room ? (
-                      <span className="text-[13px]">
-                        1 chambre « {room.name} »{stay && ` pour ${stay}`}
+        <ul className="flex flex-col gap-3" aria-label="Types de chambre">
+          {rooms.map((r) => {
+            const full = r.available_rooms === 0;
+            const selected = r.id === roomId && !full;
+            return (
+              <li key={r.id} className="reveal">
+                <button
+                  type="button"
+                  onClick={() => setRoomId(r.id)}
+                  disabled={full}
+                  aria-pressed={selected}
+                  className={`press relative flex w-full flex-col gap-3 rounded-[30px] p-5 text-left ${selected ? "bg-forest text-white shadow-lift" : "bg-white shadow-card"} ${full ? "opacity-60" : ""}`}
+                >
+                  <span className="flex items-start justify-between gap-4">
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="font-display text-[20px] leading-tight font-extrabold">{r.name}</span>
+                      {r.description && <span className={`text-[14px] leading-snug ${selected ? "text-white/80" : "text-muted"}`}>{r.description}</span>}
+                    </span>
+                    <span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-300 ${selected ? "border-clay bg-clay text-white" : "border-sand-deep text-transparent"}`}>
+                      <CheckIcon size={18} className={`transition-transform duration-400 ease-spring ${selected ? "scale-100" : "scale-0"}`} />
+                    </span>
+                  </span>
+                  <span className="flex items-end justify-between gap-4">
+                    <span className="flex flex-col gap-1 text-[14px]">
+                      <People n={r.capacity} />
+                      <Stock room={r} dark={selected} />
+                    </span>
+                    <span className="text-right">
+                      <span className="block font-display text-[22px] leading-none font-black whitespace-nowrap">
+                        <Num value={nights ? r.price_per_night * nights : r.price_per_night} /> F
                       </span>
-                    ) : (
-                      <span className="text-[13px] text-muted">Choisissez une chambre</span>
-                    )}
-                    <span className="font-display text-2xl font-bold">{total ? `${money(total)} FCFA` : "—"}</span>
-                    <button onClick={book} disabled={busy} className="flex h-12 items-center justify-center rounded-lg bg-lagoon text-[15px] font-semibold text-white hover:bg-lagoon-dark disabled:opacity-60">
-                      {busy ? "Un instant…" : "Je réserve"}
-                    </button>
-                    {errorLine}
-                    <ul className="flex flex-col gap-1 text-xs text-muted">
-                      <li>• Paiement MTN MoMo ou Moov Money à l&apos;étape suivante</li>
-                      <li>• Chambre bloquée pendant le paiement</li>
-                      <li>• Reçu officiel envoyé après paiement</li>
-                    </ul>
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                      <span className={`text-[13px] ${selected ? "text-white/80" : "text-muted"}`}>{stay ? `pour ${stay}` : "la nuit"}</span>
+                      {nights > 1 && <span className={`block text-[13px] ${selected ? "text-white/80" : "text-muted"}`}>{money(r.price_per_night)} F la nuit</span>}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      {/* Téléphone : une carte par chambre */}
-      <ul className="flex flex-col gap-2.5 px-5 lg:hidden">
-        {rooms.map((r) => {
-          const selected = r.id === roomId;
-          return (
-            <li key={r.id} className={`flex flex-col gap-2 rounded-2xl border-2 bg-white p-3.5 ${selected ? "border-lagoon" : "border-transparent"} ${r.available_rooms === 0 ? "opacity-60" : ""}`}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-[15px] font-bold text-lagoon">{r.name}</span>
-                  {r.description && <span className="text-xs text-muted">{r.description}</span>}
-                </div>
-                <People n={r.capacity} />
-              </div>
-              <Stock room={r} />
-              <div className="flex items-end justify-between gap-3">
-                <div className="flex flex-col">
-                  <span className="text-[11px] text-muted">{stay ? `Prix pour ${stay}` : "Prix par nuit"}</span>
-                  <span className="font-display text-lg leading-tight font-bold">{money(priceOf(r))} FCFA</span>
-                </div>
-                <ChooseButton room={r} selected={selected} onChoose={() => setRoomId(r.id)} />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="sticky bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-white px-5 pt-3 pb-4 lg:hidden">
+      {/* PC : récapitulatif */}
+      <aside className="sticky top-28 hidden flex-col gap-4 rounded-[34px] bg-white p-6 shadow-lift lg:flex">
+        <span className="text-[15px] text-muted">{room ? `1 chambre « ${room.name} »${stay && ` pour ${stay}`}` : "Choisissez une chambre"}</span>
+        <span className="font-display text-[40px] leading-none font-black">{total ? <><Num value={total} /> F</> : <span className="text-[20px] text-muted">Choisissez vos dates</span>}</span>
+        {bookButton}
         {errorLine}
-        <div className="flex items-center gap-3.5">
+        <ul className="flex flex-col gap-1.5 text-[14px] text-muted">
+          <li>Paiement MTN MoMo ou Moov Money à l&apos;étape suivante</li>
+          <li>Chambre bloquée pendant le paiement</li>
+          <li>Reçu officiel envoyé après paiement</li>
+        </ul>
+      </aside>
+
+      <div className="sticky bottom-0 z-10 flex flex-col gap-2 rounded-t-[30px] bg-white px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_rgb(18_54_42/0.14)] lg:hidden">
+        {errorLine}
+        <div className="flex items-center gap-4">
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-xs text-muted">{room ? `${room.name}${stay ? ` · ${stay}` : ""}` : "Choisissez une chambre"}</span>
-            <span className="font-display text-xl font-bold">{total ? `${money(total)} FCFA` : "—"}</span>
+            <span className="truncate text-[13px] text-muted">{room ? `${room.name}${stay ? ` · ${stay}` : ""}` : "Choisissez une chambre"}</span>
+            <span className="font-display text-[22px] leading-tight font-black whitespace-nowrap">{total ? <><Num value={total} /> F</> : <span className="text-[16px]">Choisissez vos dates</span>}</span>
           </div>
-          <button onClick={book} disabled={busy} className="flex h-[52px] items-center rounded-xl bg-lagoon px-6 text-[15px] font-semibold text-white disabled:opacity-60">
-            {busy ? "Un instant…" : "Je réserve"}
-          </button>
+          {bookButton}
         </div>
       </div>
     </div>
   );
 }
 
-function People({ n }: { n: number }) {
+function DateField({ label, value, min, onChange, end = false }: { label: string; value: string; min?: string; onChange: (v: string) => void; end?: boolean }) {
   return (
-    <span className="flex items-center gap-0.5 text-ink" aria-label={`${n} personne${n > 1 ? "s" : ""} maximum`}>
-      {n <= 4 ? Array.from({ length: n }, (_, i) => <UserIcon key={i} className="size-4" />) : (<><UserIcon className="size-4" /><span className="text-[13px] font-semibold">× {n}</span></>)}
+    <label className={`flex min-w-0 flex-col gap-0.5 ${end ? "items-end text-right" : ""}`}>
+      <span className="text-[13px] text-muted">{label}</span>
+      <input type="date" min={min} value={value} onChange={(e) => onChange(e.target.value)} className={`h-8 w-full min-w-0 bg-transparent text-[16px] font-bold outline-none focus-visible:text-clay ${end ? "text-right" : ""}`} />
+    </label>
+  );
+}
+
+/** Le fil entre l'arrivée et le départ : il se trace quand les deux dates sont là, avec le nombre de nuits. */
+function Nights({ n }: { n: number }) {
+  return (
+    <span className="relative mx-1 flex h-14 w-[84px] items-center justify-center lg:w-40">
+      <svg viewBox="0 0 84 56" aria-hidden="true" className="absolute inset-0 size-full">
+        <path d="M4 44C14 14 28 6 42 6A20 20 0 1 1 41.9 6C56 6 70 14 80 44" fill="none" stroke="var(--color-sand-deep)" strokeWidth="5" strokeLinecap="round" />
+        {n > 0 && <path key={n} d="M4 44C14 14 28 6 42 6A20 20 0 1 1 41.9 6C56 6 70 14 80 44" pathLength="1" fill="none" stroke="var(--color-clay)" strokeWidth="5" strokeLinecap="round" className="draw [--draw:0.9s]" />}
+      </svg>
+      <span key={n} aria-live="polite" className="pop relative -mt-1 font-display text-[17px] leading-none font-black">
+        {n || "?"}
+        <span className="sr-only"> nuit{n > 1 ? "s" : ""}</span>
+      </span>
     </span>
   );
 }
 
-function Stock({ room }: { room: RoomType }) {
-  if (room.available_rooms === undefined) return null;
-  if (room.available_rooms === 0) return <span className="text-xs font-semibold text-clay-dark">Complet à ces dates</span>;
-  if (room.available_rooms <= 2) return <span className="text-xs font-semibold text-flame">Plus que {room.available_rooms} chambre{room.available_rooms > 1 ? "s" : ""}</span>;
-  return null;
+function People({ n }: { n: number }) {
+  return (
+    <span className="flex items-center gap-0.5" role="img" aria-label={`${n} personne${n > 1 ? "s" : ""} maximum`}>
+      {n <= 4 ? Array.from({ length: n }, (_, i) => <UserIcon key={i} size={17} />) : (<><UserIcon size={17} /><span className="font-bold">× {n}</span></>)}
+    </span>
+  );
 }
 
-function ChooseButton({ room, selected, onChoose }: { room: RoomType; selected: boolean; onChoose: () => void }) {
-  if (room.available_rooms === 0) return <span className="text-xs text-muted">Indisponible</span>;
-  return (
-    <button
-      type="button"
-      onClick={onChoose}
-      aria-pressed={selected}
-      className={`h-10 rounded-lg px-4 text-[13px] font-semibold ${selected ? "bg-lagoon text-white" : "border border-lagoon bg-white text-lagoon hover:bg-mint"}`}
-    >
-      {selected ? "✓ Choisie" : "Choisir"}
-    </button>
-  );
+function Stock({ room, dark }: { room: RoomType; dark: boolean }) {
+  if (room.available_rooms === undefined) return null;
+  if (room.available_rooms === 0) return <span className="font-bold text-clay-dark">Complet à ces dates</span>;
+  if (room.available_rooms <= 2) return <span className={`font-bold ${dark ? "text-sun" : "text-flame"}`}>Plus que {room.available_rooms} chambre{room.available_rooms > 1 ? "s" : ""}</span>;
+  return null;
 }

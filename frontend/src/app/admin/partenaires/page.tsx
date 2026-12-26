@@ -130,7 +130,7 @@ export default function AdminPartnersPage() {
                         aria-label={`Statut de ${p.name}`}
                         value={p.status}
                         onChange={(e) => update(p, { status: e.target.value })}
-                        className="h-9 rounded-xl border-2 border-sand-deep bg-white px-2 text-sm outline-none focus:border-clay"
+                        className="h-9 rounded-2xl border-2 border-sand-deep bg-white px-2 text-sm outline-none focus:border-clay"
                       >
                         <option value="pending">En attente</option>
                         <option value="active">Actif (visible)</option>

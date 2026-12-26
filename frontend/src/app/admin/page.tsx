@@ -38,7 +38,7 @@ export default function AdminDashboard() {
       {data.pending_partners > 0 && (
         <div className="mb-5 flex flex-col gap-2">
           {data.pending_partners > 0 && (
-            <Link href="/admin/partenaires?status=pending" className="flex items-center justify-between rounded-[14px] bg-[#FCEBC8] px-4 py-3 text-sm text-[#7A4B00]">
+            <Link href="/admin/partenaires?status=pending" className="flex items-center justify-between rounded-[20px] bg-[#FCEBC8] px-4 py-3 text-sm text-[#7A4B00]">
               <span><strong>! {data.pending_partners} établissement{data.pending_partners > 1 ? "s" : ""} à vérifier</strong> sur place avant mise en ligne.</span>
               <span className="font-semibold">Voir →</span>
             </Link>

@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BackLink } from "@/components/ui";
-import { InfoIcon, LockIcon, PhoneIcon, WalletIcon } from "@/components/icons";
+import { CheckIcon, InfoIcon, LockIcon, PhoneIcon, WalletIcon } from "@/components/icons";
+import { HeaderThread } from "@/components/motion/Thread";
+import { BackLink, CTA } from "@/components/ui";
 import { ApiError, apiFetch } from "@/lib/api";
 import { day, money } from "@/lib/format";
 import { LangSwitch, useT } from "@/lib/lang";
 import type { Booking, Order, Payment, PaymentMethod } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useSession";
+import { Outcome } from "./Outcome";
 
 type PayableType = "booking" | "order" | "group_booking";
 
@@ -128,83 +130,103 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
     }
   }
 
-  if (payment?.status === "approved" && type === "order") {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center lg:mx-auto lg:my-10 lg:max-w-xl lg:flex-none lg:rounded-3xl lg:bg-white lg:p-12 lg:shadow-float">
-        <span className="flex size-16 items-center justify-center rounded-full bg-mint text-3xl text-forest">✓</span>
-        <h1 className="font-display text-2xl font-semibold">{t("Commande payée", "Order paid")}</h1>
-        <p className="text-sm text-muted">{t("Le vendeur la prépare. Suivez-la et montrez votre numéro de retrait au comptoir.", "The seller is preparing it. Follow it and show your pickup number at the counter.")}</p>
-        <Link href={`/commandes/${id}`} className="mt-2 flex h-[52px] items-center rounded-2xl bg-lagoon px-6 font-semibold text-white">{t("Suivre ma commande", "Track my order")}</Link>
-      </div>
+  if (payment?.status === "approved") {
+    return type === "order" ? (
+      <Outcome state="done" title={t("Commande payée", "Order paid")}>
+        <p>{t("Le vendeur la prépare. Suivez-la et montrez votre numéro de retrait au comptoir.", "The seller is preparing it. Follow it and show your pickup number at the counter.")}</p>
+        <Link href={`/commandes/${id}`} className={CTA}>{t("Suivre ma commande", "Track my order")}</Link>
+      </Outcome>
+    ) : (
+      <Outcome state="done" title={t("Paiement confirmé", "Payment confirmed")}>
+        <p>{t("Vous recevez une confirmation par WhatsApp ou SMS. Votre reçu PDF est disponible.", "You will get a confirmation by WhatsApp or SMS. Your PDF receipt is available.")}</p>
+        <Link href="/recus" className={CTA}>{t("Voir mes reçus", "See my receipts")}</Link>
+        <Link href="/" className="flex min-h-11 items-center font-bold text-forest underline underline-offset-4">{t("Retour à l'accueil", "Back to home")}</Link>
+      </Outcome>
     );
   }
 
-  if (payment?.status === "approved") {
+  // Demande envoyée au téléphone : le fil tourne tant que l'opérateur n'a pas répondu
+  if (busy && payment?.status === "pending") {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center lg:mx-auto lg:my-10 lg:max-w-xl lg:flex-none lg:rounded-3xl lg:bg-white lg:p-12 lg:shadow-float">
-        <span className="flex size-16 items-center justify-center rounded-full bg-mint text-3xl text-forest">✓</span>
-        <h1 className="font-display text-2xl font-semibold">{t("Paiement confirmé", "Payment confirmed")}</h1>
-        <p className="text-sm text-muted">{t("Vous recevez une confirmation par WhatsApp ou SMS. Votre reçu PDF est disponible.", "You will get a confirmation by WhatsApp or SMS. Your PDF receipt is available.")}</p>
-        <Link href="/recus" className="mt-2 flex h-[52px] items-center rounded-2xl bg-lagoon px-6 font-semibold text-white">{t("Voir mes reçus", "See my receipts")}</Link>
-        <Link href="/" className="text-sm font-semibold text-forest">{t("Retour à l'accueil", "Back to home")}</Link>
-      </div>
+      <Outcome state="waiting" title={t("Validez sur votre téléphone", "Approve on your phone")}>
+        <p role="status">
+          {t(
+            "Tapez votre code Mobile Money quand la demande s'affiche. Vous pouvez quitter cette page : la confirmation arrivera aussi par SMS.",
+            "Enter your Mobile Money code when the request appears. You can leave this page: the confirmation will also come by SMS.",
+          )}
+        </p>
+        {summary && <span className="rounded-full bg-mint px-5 py-2.5 font-display text-[20px] font-black text-forest">{money(summary.total)} F</span>}
+      </Outcome>
     );
   }
 
   return (
-    <form onSubmit={pay} className="flex flex-1 flex-col lg:mx-auto lg:my-10 lg:w-full lg:flex-none lg:overflow-hidden lg:rounded-3xl lg:shadow-float lg:max-w-xl">
-      <header className="flex flex-col gap-[18px] bg-forest px-5 pt-6 pb-7 text-white">
+    <form onSubmit={pay} className="flex flex-1 flex-col lg:mx-auto lg:my-12 lg:w-full lg:max-w-xl lg:flex-none lg:overflow-hidden lg:rounded-[44px] lg:bg-sand lg:shadow-lift">
+      <header className="bg-weave relative isolate overflow-hidden rounded-b-[36px] px-5 pt-6 pb-20 text-white lg:rounded-none">
+        <HeaderThread className="-top-10 -right-28 -z-10 w-[440px] opacity-35" />
         <div className="flex items-center gap-3">
           <BackLink href={summary?.back ?? "/"} variant="glass" />
-          <h1 className="flex-1 font-display text-xl font-semibold">{t("Paiement", "Payment")}</h1>
+          <h1 className="flex-1 font-display text-[22px] font-extrabold">{t("Paiement", "Payment")}</h1>
           <LangSwitch tone="light" />
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-[13px] text-mint-ink">{t("Total à payer", "Total to pay")}</span>
-          <span className="font-display text-[32px] font-bold">{summary ? `${money(summary.total)} FCFA` : "…"}</span>
+        <div className="flex flex-col gap-1 pt-6">
+          <span className="text-[15px] text-mint-ink">{t("Total à payer", "Total to pay")}</span>
+          <span key={summary ? "total" : "wait"} className="rise font-display text-[52px] leading-none font-black">{summary ? `${money(summary.total)} F` : "…"}</span>
         </div>
       </header>
 
-      <div className="mx-4 -mt-3.5 flex flex-col gap-2 rounded-[18px] bg-white px-4 py-3.5 text-sm">
-        <div className="text-[15px] font-semibold">{summary?.title ?? t("Chargement…", "Loading…")}</div>
+      <div className="rise relative mx-4 -mt-12 flex flex-col gap-2 rounded-[30px] bg-white p-5 text-[15px] shadow-lift [--i:1]">
+        <div className="font-display text-[18px] font-extrabold">{summary?.title ?? t("Chargement…", "Loading…")}</div>
         {summary?.lines.map(([label, value]) => (
-          <div key={label} className="flex justify-between text-muted">
+          <div key={label} className="flex justify-between gap-3 text-muted">
             <span>{lineLabel(label)}</span>
-            <span className="text-ink">{value}</span>
+            <span className="shrink-0 font-bold text-ink">{value}</span>
           </div>
         ))}
       </div>
 
-      <h2 className="px-5 pt-[22px] pb-2.5 font-display text-base font-semibold">{t("Payer avec", "Pay with")}</h2>
-      <div className="grid grid-cols-2 gap-2.5 px-5">
-        {methods.map((o) => (
-          <label key={o.value} className={`flex flex-col gap-2.5 rounded-2xl border-2 bg-white p-3.5 ${method === o.value ? "border-clay" : "border-transparent"}`}>
-            <span className="flex items-center justify-between">
-              <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-forest">
-                {o.value === "card" ? <WalletIcon /> : <PhoneIcon />}
-              </span>
-              <input type="radio" name="op" checked={method === o.value} onChange={() => setMethod(o.value)} className="m-0 size-5" />
-            </span>
-            <span className="text-sm font-semibold">{o.value === "card" ? t("Carte (Visa, Mastercard)", "Card (Visa, Mastercard)") : o.label}</span>
-          </label>
-        ))}
-      </div>
+      <fieldset className="mt-7 px-4">
+        <legend className="px-1 pb-3 font-display text-[19px] font-extrabold">{t("Payer avec", "Pay with")}</legend>
+        <div className="grid grid-cols-2 gap-2.5">
+          {methods.map((o, i) => {
+            const on = method === o.value;
+            return (
+              <label
+                key={o.value}
+                className={`press rise flex cursor-pointer flex-col gap-4 rounded-[28px] p-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-clay ${on ? "bg-forest text-white shadow-lift" : "bg-white shadow-card"}`}
+                style={{ "--i": i + 2 } as React.CSSProperties}
+              >
+                <span className="flex items-center justify-between">
+                  <span className={`flex size-11 items-center justify-center rounded-full transition-colors duration-300 ${on ? "bg-white/15 text-clay-light" : "bg-sand text-clay"}`}>
+                    {o.value === "card" ? <WalletIcon /> : <PhoneIcon />}
+                  </span>
+                  <span aria-hidden className={`flex size-7 items-center justify-center rounded-full border-2 ${on ? "border-clay bg-clay text-white" : "border-sand-deep"}`}>
+                    <CheckIcon size={16} className={`transition-transform duration-400 ease-spring ${on ? "scale-100" : "scale-0"}`} />
+                  </span>
+                  <input type="radio" name="op" checked={on} onChange={() => setMethod(o.value)} className="sr-only" />
+                </span>
+                <span className="text-[15px] leading-tight font-bold">{o.value === "card" ? t("Carte (Visa, Mastercard)", "Card (Visa, Mastercard)") : o.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
-      <div className="flex flex-col gap-1.5 px-5 pt-4">
-        <label htmlFor="tel" className="text-[13px] font-semibold">{card ? t("Téléphone (facultatif, pour la confirmation par SMS)", "Phone (optional, for SMS confirmation)") : t("Numéro Mobile Money", "Mobile Money number")}</label>
+      <div className="flex flex-col gap-2 px-5 pt-6">
+        <label htmlFor="tel" className="text-[15px] font-bold">{card ? t("Téléphone (facultatif, pour la confirmation par SMS)", "Phone (optional, for SMS confirmation)") : t("Numéro Mobile Money", "Mobile Money number")}</label>
         <input
           id="tel"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
           required={!card}
-          pattern={card ? "\\+\\d[\\d\\s]{0,16}" : "\\+229\\s?\\d[\\d\\s]{7,12}"}
+          pattern={card ? "\\+\\d[\\d\\s]{0,16}" : "\\+229\\s?\\d[\\d\\s]{7,14}"}
           placeholder="+229 01 __ __ __ __"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="h-[50px] rounded-[14px] border-2 border-sand-deep bg-white px-3.5 text-base font-medium outline-none focus:border-clay"
+          className="h-15 rounded-[22px] border-2 border-transparent bg-white px-5 text-[19px] font-bold tabular-nums shadow-card outline-none transition-colors focus:border-clay"
         />
-        <span className="text-[13px] text-muted">
+        <span className="text-[14px] leading-relaxed text-muted">
           {card
             ? t(
                 "Vous allez être redirigé vers la page de paiement sécurisée FedaPay (Visa, Mastercard, validation 3-D Secure de votre banque).",
@@ -214,33 +236,23 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
         </span>
       </div>
 
-      <div className="mx-5 mt-4 flex items-start gap-2.5 rounded-[14px] bg-mint px-3.5 py-3 text-[13px] text-forest-dark">
+      <div className="mx-4 mt-5 flex items-start gap-3 rounded-[24px] bg-mint px-4 py-3.5 text-[14px] leading-snug text-forest-dark">
         <InfoIcon className="shrink-0" />
         <span>{t("Un reçu PDF est généré automatiquement (utile pour un remboursement de frais de mission).", "A PDF receipt is created automatically.")}</span>
       </div>
 
-      {payment?.status === "pending" && (
-        <p role="status" className="mx-5 mt-3 text-sm font-medium text-forest">
-          {t(
-            "Validez le paiement sur votre téléphone… Vous pouvez quitter cette page : la confirmation arrivera aussi par SMS.",
-            "Approve the payment on your phone… You can leave this page: the confirmation will also come by SMS.",
-          )}
-        </p>
-      )}
       {payment && payment.status !== "pending" && (
-        <p role="alert" className="mx-5 mt-3 text-sm font-medium text-clay-dark">{t("Paiement non abouti. Vous pouvez réessayer.", "Payment did not go through. You can try again.")}</p>
+        <p role="alert" className="shake mx-5 mt-4 text-[15px] font-bold text-flame">{t("Paiement non abouti. Vous pouvez réessayer.", "Payment did not go through. You can try again.")}</p>
       )}
-      {error && <p role="alert" className="mx-5 mt-3 text-sm font-medium text-clay-dark">{error}</p>}
+      {error && <p key={error} role="alert" className="shake mx-5 mt-4 text-[15px] font-bold text-flame">{error}</p>}
 
       <div className="flex-1" />
-      <div className="flex flex-col items-center gap-2.5 px-5 pt-3.5 pb-[22px]">
-        <button type="submit" disabled={!summary || busy} className="h-14 w-full rounded-[18px] bg-lagoon text-base font-semibold text-white disabled:opacity-60">
-          {busy ? t("En attente de confirmation…", "Waiting for confirmation…") : `${t("Payer", "Pay")} ${summary ? money(summary.total) : ""} FCFA`}
+      <div className="sticky bottom-0 flex flex-col items-center gap-2 bg-[linear-gradient(transparent,var(--color-sand)_22px)] px-4 pt-7 pb-[max(16px,env(safe-area-inset-bottom))]">
+        <button type="submit" disabled={!summary || busy} className={`${CTA} w-full h-16! text-[18px]!`}>
+          <LockIcon size={18} />
+          {busy ? t("Un instant…", "One moment…") : `${t("Payer", "Pay")} ${summary ? money(summary.total) : ""} F`}
         </button>
-        <span className="flex items-center gap-1.5 text-[13px] text-muted">
-          <LockIcon size={14} />
-          {t("Paiement sécurisé", "Secure payment")}
-        </span>
+        <span className="text-[13px] text-muted">{t("Paiement sécurisé", "Secure payment")}</span>
       </div>
     </form>
   );

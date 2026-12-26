@@ -2,12 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BedIcon, GroupIcon } from "@/components/icons";
+import { BedIcon, GroupIcon, PlusIcon } from "@/components/icons";
 import { CityCombobox } from "@/components/CityCombobox";
-import { BackLink } from "@/components/ui";
+import { Num } from "@/components/motion/Num";
+import { CTA, PageHeader } from "@/components/ui";
 import { useRememberedCity } from "@/lib/city";
 import { API_BASE, ApiError, apiFetch, session } from "@/lib/api";
-import { money } from "@/lib/format";
 import type { User } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useSession";
 
@@ -91,101 +91,95 @@ export function GroupBookingForm() {
 
   const pay = () => run(async (m) => router.push(`/paiement?type=group_booking&id=${m.id}`));
 
-  const input = "border-0 bg-transparent p-0 text-[15px] font-semibold text-ink outline-none min-w-0";
+  const input = "border-0 bg-transparent p-0 text-[16px] font-bold text-ink outline-none min-w-0 w-full placeholder:font-normal placeholder:text-muted";
+  const card = "rounded-[26px] bg-white shadow-card transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-clay)]";
 
   return (
-    <div className="flex flex-1 flex-col lg:mx-auto lg:my-10 lg:w-full lg:flex-none lg:overflow-hidden lg:rounded-3xl lg:shadow-float lg:max-w-3xl">
-      <header className="flex flex-col gap-3.5 bg-forest px-5 pt-6 pb-[22px] text-white">
-        <div className="flex items-center gap-3">
-          <BackLink href="/" variant="glass" />
-          <span className="rounded-[10px] bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold tracking-[0.08em] text-mint-ink uppercase">Espace structure</span>
-        </div>
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-[23px] font-semibold">Réservation de groupe</h1>
-          <span className="text-[13px] text-mint-ink">{me?.structure?.name ?? "Ministère, direction ou projet"}</span>
-        </div>
-      </header>
+    <div className="flex flex-1 flex-col">
+      <PageHeader title="Réservation de groupe" subtitle={me?.structure?.name ?? "Ministère, direction ou projet"} back="/structure" />
 
-      <div className="flex flex-col gap-2.5 px-5 pt-4">
-        <div className="flex flex-col rounded-2xl bg-white">
-          <label className="flex flex-col gap-0.5 border-b border-line px-3.5 py-2.5">
-            <span className="text-[11px] text-muted">Intitulé de la mission</span>
+      <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-3xl lg:flex-none lg:pt-6">
+      <div className="rise flex flex-col gap-3 px-4 pt-5">
+        <div className={`flex flex-col ${card}`}>
+          <label className="flex flex-col gap-0.5 border-b border-line px-5 py-3.5">
+            <span className="text-[13px] text-muted">Intitulé de la mission</span>
             <input required placeholder="Ex. Contrôle des écoles" value={title} onChange={(e) => (setMission(null), setTitle(e.target.value))} className={input} />
           </label>
           <div className="grid grid-cols-2">
-            <div className="flex flex-col gap-0.5 px-3.5 py-2.5">
-              <span className="text-[11px] text-muted" aria-hidden>Ville</span>
+            <div className="flex min-w-0 flex-col gap-0.5 px-5 py-3.5">
+              <span className="text-[13px] text-muted" aria-hidden>Ville</span>
               <CityCombobox value={city} onChange={(slug) => (setMission(null), setPicked(slug))} label="Ville de la mission" inputClassName={input} />
             </div>
-            <fieldset className="flex flex-col gap-0.5 border-l border-line px-3.5 py-2.5">
+            <fieldset className="flex flex-col gap-0.5 min-w-0 border-l border-line px-4 py-3.5">
               <legend className="sr-only">Dates</legend>
-              <span className="text-[11px] text-muted">Dates</span>
-              <input type="date" aria-label="Du" value={from} onChange={(e) => (setMission(null), setFrom(e.target.value))} className={`${input} text-[13px]`} />
-              <input type="date" aria-label="Au" value={to} min={from} onChange={(e) => (setMission(null), setTo(e.target.value))} className={`${input} text-[13px]`} />
+              <span className="text-[13px] text-muted">Dates</span>
+              <input type="date" aria-label="Du" value={from} onChange={(e) => (setMission(null), setFrom(e.target.value))} className={`${input} min-h-8 text-[14px]`} />
+              <input type="date" aria-label="Au" value={to} min={from} onChange={(e) => (setMission(null), setTo(e.target.value))} className={`${input} min-h-8 text-[14px]`} />
             </fieldset>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          <div className="flex items-center justify-between rounded-2xl bg-white px-3.5 py-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className={`flex items-center justify-between px-5 py-4 ${card}`}>
             <span className="flex flex-col">
-              <span className="text-[11px] text-muted">Agents</span>
-              <span className="font-display text-[22px] font-bold">{members.length}</span>
+              <span className="text-[13px] text-muted">Agents</span>
+              <span key={members.length} className="bump font-display text-[28px] leading-none font-black">{members.length}</span>
             </span>
-            <GroupIcon className="text-clay" />
+            <GroupIcon size={26} className="text-clay" />
           </div>
-          <label className="flex items-center justify-between rounded-2xl bg-white px-3.5 py-3">
+          <label className={`flex items-center justify-between px-5 py-4 ${card}`}>
             <span className="flex flex-col">
-              <span className="text-[11px] text-muted">Chambres</span>
-              <input type="number" min={1} max={200} value={rooms} onChange={(e) => (setMission(null), setRooms(Math.max(1, Number(e.target.value))))} className="w-16 bg-transparent font-display text-[22px] font-bold outline-none" />
+              <span className="text-[13px] text-muted">Chambres</span>
+              <input type="number" min={1} max={200} value={rooms} onChange={(e) => (setMission(null), setRooms(Math.max(1, Number(e.target.value))))} className="w-16 bg-transparent font-display text-[28px] leading-none font-black outline-none" />
             </span>
-            <BedIcon className="text-clay" />
+            <BedIcon size={26} className="text-clay" />
           </label>
         </div>
       </div>
 
-      <div className="flex items-center justify-between px-5 pt-[18px] pb-2">
-        <h2 className="font-display text-base font-semibold">Liste des agents</h2>
-        <button type="button" onClick={() => (setMission(null), setMembers((m) => [...m, { name: "", phone: "+229" }]))} className="h-9 rounded-xl bg-mint px-3.5 text-[13px] font-semibold text-forest">
-          + Ajouter
+      <div className="flex items-center justify-between px-5 pt-7 pb-3">
+        <h2 className="font-display text-[22px]">Liste des agents</h2>
+        <button type="button" onClick={() => (setMission(null), setMembers((m) => [...m, { name: "", phone: "+229" }]))} className="press flex h-11 items-center gap-1.5 rounded-full bg-mint px-4 text-[15px] font-bold text-forest">
+          <PlusIcon size={17} /> Ajouter
         </button>
       </div>
-      <ol className="mx-5 flex flex-col rounded-2xl bg-white">
+      <ol className={`mx-4 flex flex-col ${card}`}>
         {members.map((m, i) => (
-          <li key={i} className="flex items-center gap-2.5 border-b border-line px-3.5 py-2.5 text-sm last:border-0">
-            <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-blush text-xs font-semibold text-clay-dark">{i + 1}</span>
+          <li key={i} className="rise flex items-center gap-3.5 border-b border-line px-5 py-3.5 last:border-0">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blush font-display text-[15px] font-black text-clay-dark">{i + 1}</span>
             <span className="flex min-w-0 flex-1 flex-col">
               <input aria-label={`Nom de l'agent ${i + 1}`} placeholder="Nom de l'agent" value={m.name} onChange={(e) => update(i, { name: e.target.value })} className={input} />
-              <input aria-label={`Téléphone de l'agent ${i + 1}`} type="tel" value={m.phone} onChange={(e) => update(i, { phone: e.target.value })} className="bg-transparent text-xs text-muted outline-none" />
+              <input aria-label={`Téléphone de l'agent ${i + 1}`} type="tel" value={m.phone} onChange={(e) => update(i, { phone: e.target.value })} className="min-h-7 bg-transparent text-[15px] text-muted outline-none" />
             </span>
-            <span className="shrink-0 text-xs text-muted">{mission?.members[i]?.booking?.partner.name ?? "Hôtel à attribuer"}</span>
+            <span className="max-w-[34%] shrink-0 text-right text-[13px] text-muted">{mission?.members[i]?.booking?.partner.name ?? "Hôtel à attribuer"}</span>
           </li>
         ))}
       </ol>
 
-      <label className="mx-5 mt-3 flex items-center gap-3 rounded-2xl bg-white px-3.5 py-3 text-sm">
-        <input type="checkbox" checked={meals} onChange={(e) => (setMission(null), setMeals(e.target.checked))} className="m-0 size-5" />
+      <label className="press mx-4 mt-3 flex cursor-pointer items-center gap-4 rounded-[26px] bg-white px-5 py-4 text-[16px] shadow-card">
+        <input type="checkbox" checked={meals} onChange={(e) => (setMission(null), setMeals(e.target.checked))} className="m-0 size-6 accent-clay" />
         <span className="flex flex-col gap-0.5">
-          <span className="font-semibold">Ajouter les repas du groupe</span>
-          <span className="text-xs text-muted">Petit-déjeuner, déjeuner, dîner</span>
+          <span className="font-bold">Ajouter les repas du groupe</span>
+          <span className="text-[14px] text-muted">Petit-déjeuner, déjeuner, dîner</span>
         </span>
       </label>
 
-      {error && <p role="alert" className="mx-5 mt-3 text-sm font-medium text-clay-dark">{error}</p>}
+      {error && <p key={error} role="alert" className="shake mx-5 mt-4 text-[15px] font-bold text-flame">{error}</p>}
 
       <div className="flex-1" />
-      <div className="sticky bottom-0 mt-6 flex flex-col gap-3 border-t border-line bg-white px-5 pt-3.5 pb-5 lg:static">
+      <div className="sticky bottom-0 mt-8 flex flex-col gap-3 rounded-t-[32px] bg-white px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-lift lg:static lg:mx-4 lg:mb-16 lg:rounded-[32px] lg:p-7">
         <div className="flex items-baseline justify-between">
-          <span className="text-[13px] text-muted">Total estimé · facture globale</span>
-          <span className="font-display text-xl font-bold">{mission ? `${money(mission.total_amount)} FCFA` : "—"}</span>
+          <span className="text-[14px] text-muted">Total estimé, facture globale</span>
+          <span className="font-display text-[24px] font-black">{mission ? <><Num value={mission.total_amount} /> FCFA</> : "À calculer"}</span>
         </div>
         <div className="flex gap-2.5">
-          <button type="button" onClick={downloadQuote} disabled={busy} className="h-[52px] flex-1 rounded-2xl border-2 border-forest bg-white text-sm font-semibold text-forest disabled:opacity-60">
+          <button type="button" onClick={downloadQuote} disabled={busy} className="press h-14 flex-1 rounded-full bg-sand px-3 text-[15px] leading-tight font-bold text-forest disabled:opacity-60">
             Télécharger le devis
           </button>
-          <button type="button" onClick={pay} disabled={busy} className="h-[52px] flex-1 rounded-2xl bg-lagoon text-sm font-semibold text-white disabled:opacity-60">
+          <button type="button" onClick={pay} disabled={busy} className={`${CTA} flex-1 px-3`}>
             {busy ? "Un instant…" : "Valider et payer"}
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

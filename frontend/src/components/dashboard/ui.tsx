@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Tone } from "@/lib/labels";
+import { SlidingTabs } from "../motion/SlidingTabs";
 
 /** Badge de statut : couleur réservée + symbole + libellé (jamais la couleur seule). */
 const TONES: Record<Tone, [string, string]> = {
@@ -24,9 +25,9 @@ export function StatusBadge({ status, map }: { status: string; map: Record<strin
 /** Indicateur clé : libellé, valeur, précision facultative. */
 export function StatTile({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "critical" | "warning" }) {
   return (
-    <div className={`flex flex-col gap-1 rounded-[18px] bg-white p-4 ${tone === "critical" ? "ring-2 ring-clay/40" : tone === "warning" ? "ring-2 ring-[#E9B44C]/50" : ""}`}>
+    <div className={`rise flex flex-col gap-1 rounded-[24px] bg-white p-4 shadow-card lg:p-5 ${tone === "critical" ? "ring-2 ring-clay/40" : tone === "warning" ? "ring-2 ring-[#E9B44C]/50" : ""}`}>
       <span className="text-[13px] text-muted">{label}</span>
-      <span className="font-sans text-2xl font-semibold text-ink lg:text-[28px]">{value}</span>
+      <span className="font-display text-[26px] leading-tight font-black tracking-tight text-ink tabular-nums lg:text-[32px]">{value}</span>
       {hint && <span className="text-xs text-muted">{hint}</span>}
     </div>
   );
@@ -34,10 +35,10 @@ export function StatTile({ label, value, hint, tone }: { label: string; value: R
 
 export function Panel({ title, action, children, className = "" }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`flex flex-col rounded-[18px] bg-white ${className}`}>
+    <section className={`rise flex flex-col overflow-hidden rounded-[26px] bg-white shadow-card ${className}`}>
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 lg:px-5">
-          {title && <h2 className="font-display text-base font-semibold">{title}</h2>}
+        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 lg:px-6">
+          {title && <h2 className="font-display text-[18px] font-extrabold">{title}</h2>}
           {action}
         </header>
       )}
@@ -50,8 +51,8 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
   return (
     <div className="flex flex-wrap items-end justify-between gap-3 pb-5">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-semibold lg:text-3xl">{title}</h1>
-        {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
+        <h1 className="rise font-display text-[28px] lg:text-[40px]">{title}</h1>
+        {subtitle && <p className="rise text-[15px] text-muted [--i:1]">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -62,13 +63,13 @@ type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "pri
 
 export function Button({ variant = "primary", size = "md", className = "", ...rest }: BtnProps) {
   const v = {
-    primary: "bg-lagoon text-white",
-    secondary: "bg-forest text-white",
-    ghost: "border-2 border-line bg-white text-ink",
+    primary: "bg-clay text-white hover:bg-clay-dark",
+    secondary: "bg-forest text-white hover:bg-forest-dark",
+    ghost: "border-2 border-line bg-white text-ink hover:border-sand-deep",
     danger: "border-2 border-blush bg-white text-clay-dark",
   }[variant];
-  const s = size === "sm" ? "h-9 px-3 text-[13px] rounded-xl" : "h-11 px-4 text-sm rounded-[14px]";
-  return <button className={`inline-flex shrink-0 items-center justify-center gap-1.5 font-semibold disabled:opacity-50 ${v} ${s} ${className}`} {...rest} />;
+  const s = size === "sm" ? "h-9 px-3.5 text-[13px] rounded-full" : "h-11 px-5 text-[15px] rounded-full";
+  return <button className={`press inline-flex shrink-0 items-center justify-center gap-1.5 font-bold disabled:opacity-50 ${v} ${s} ${className}`} {...rest} />;
 }
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
@@ -81,17 +82,11 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export const inputCls = "h-11 rounded-xl border-2 border-sand-deep bg-white px-3 text-[15px] outline-none focus:border-clay";
+export const inputCls = "h-11 rounded-2xl border-2 border-sand-deep bg-white px-3.5 text-[15px] outline-none transition-colors focus:border-clay";
 
 export function Tabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, string][] }) {
   return (
-    <div role="tablist" className="flex gap-1.5 overflow-x-auto pb-4">
-      {options.map(([v, label]) => (
-        <button key={v} role="tab" aria-selected={v === value} onClick={() => onChange(v)} className={`h-9 shrink-0 rounded-xl px-3.5 text-[13px] font-semibold ${v === value ? "bg-forest text-white" : "bg-white text-ink"}`}>
-          {label}
-        </button>
-      ))}
-    </div>
+    <SlidingTabs value={value} onChange={onChange} label="Filtrer" options={options.map(([v, label]) => ({ value: v, label }))} className="mb-4 rounded-full bg-white p-1 shadow-card lg:w-fit" />
   );
 }
 
@@ -100,7 +95,7 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 export function Loading() {
-  return <div className="m-4 h-24 animate-pulse rounded-[18px] bg-sand" aria-busy="true" />;
+  return <div className="skeleton m-4 h-24 rounded-[20px]" aria-busy="true" />;
 }
 
 export function Pager({ page, last, onPage }: { page: number; last: number; onPage: (p: number) => void }) {

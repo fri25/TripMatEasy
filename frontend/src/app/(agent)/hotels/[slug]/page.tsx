@@ -1,23 +1,23 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { amenityIcon, HeartIcon, PinIcon } from "@/components/icons";
+import { Gallery } from "@/components/Gallery";
+import { amenityIcon } from "@/components/icons";
+import { Screen } from "@/components/motion/Screen";
+import { Address, Crumbs, Highlights, PartnerBar, PartnerSheet, PartnerSkeleton, Reviews, Strong } from "@/components/PartnerParts";
 import { ScoreBadge } from "@/components/ScoreBadge";
-import { DesktopGallery, MobileGallery, Reviews, Strong } from "@/components/PartnerParts";
-import { BackLink, VerifiedBadge } from "@/components/ui";
+import { VerifiedBadge } from "@/components/ui";
 import { catalog } from "@/lib/api";
-import { mapUrl, rating } from "@/lib/format";
+import { mapUrl, money, rating } from "@/lib/format";
 import { RoomPicker } from "./RoomPicker";
 
-/**
- * Fiche hôtel disposée comme sur les sites de réservation : nom, adresse et note en tête,
- * galerie de photos, équipements et points forts, tableau des disponibilités, avis.
- */
+/** Fiche hôtel : photos, nom, adresse et note, équipements et points forts, chambres libres, avis. */
 export default function HotelPage(props: PageProps<"/hotels/[slug]">) {
   return (
-    <Suspense fallback={<div className="h-[260px] animate-pulse bg-sand-deep lg:mx-auto lg:mt-8 lg:h-[420px] lg:w-full lg:max-w-6xl lg:rounded-2xl" />}>
-      <Hotel {...props} />
-    </Suspense>
+    <Screen>
+      <Suspense fallback={<PartnerSkeleton />}>
+        <Hotel {...props} />
+      </Suspense>
+    </Screen>
   );
 }
 
@@ -32,96 +32,70 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
   const back = `/hotels?city=${citySlug}${checkIn && checkOut ? `&check_in=${checkIn}&check_out=${checkOut}` : ""}` as const;
   const place = [hotel.address, hotel.district, hotel.city?.name].filter(Boolean).join(", ");
   const map = mapUrl(hotel.latitude, hotel.longitude);
-  const reviews = hotel.reviews ?? [];
+  const rooms = hotel.room_types ?? [];
+  const from = rooms.length ? Math.min(...rooms.map((r) => r.price_per_night)) : null;
 
   return (
-    <div className="flex flex-1 flex-col pb-4 lg:mx-auto lg:w-full lg:max-w-6xl lg:gap-6 lg:px-8 lg:pt-5 lg:pb-12">
-      {/* PC : fil d'Ariane */}
-      <nav aria-label="Fil d'Ariane" className="hidden text-[13px] text-muted lg:block">
-        <Link href="/" className="text-lagoon hover:underline">Accueil</Link> ›{" "}
-        <Link href={back} className="text-lagoon hover:underline">Hôtels à {hotel.city?.name ?? "Tanguiéta"}</Link> › {hotel.name}
-      </nav>
+    <>
+      <PartnerBar back={back} name={hotel.name} />
+      <div className="flex flex-1 flex-col pb-4 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-8 lg:pt-5 lg:pb-20">
+        <Crumbs back={back} label={`Hôtels à ${hotel.city?.name ?? "Tanguiéta"}`} name={hotel.name} />
+        <Gallery slug={hotel.slug} photos={hotel.photos ?? []} name={hotel.name} label="Photo de l'hôtel" empty="bed" />
 
-      {/* Téléphone : galerie en premier, avec retour et favori */}
-      <div className="relative lg:hidden">
-        <MobileGallery photos={hotel.photos ?? []} name={hotel.name} label="Photo de l'hôtel" />
-        <span className="absolute top-5 left-4">
-          <BackLink href={back} />
-        </span>
-        <button aria-label="Ajouter aux favoris" className="absolute top-5 right-4 flex size-11 items-center justify-center rounded-full bg-white text-clay">
-          <HeartIcon />
-        </button>
-      </div>
-
-      {/* En-tête : nom, adresse, note, bouton */}
-      <header className="flex flex-col gap-2 px-5 pt-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6 lg:px-0 lg:pt-0">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          {hotel.verified_at && <span className="self-start"><VerifiedBadge tone="mint" /></span>}
-          <h1 className="font-display text-[26px] lg:text-4xl">{hotel.name}</h1>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] lg:text-sm">
-            <PinIcon className="size-4 shrink-0 text-lagoon" />
-            <span>{place || "Adresse communiquée à la réservation"}</span>
-            {map && (
-              <a href={map} target="_blank" rel="noopener noreferrer" className="font-semibold text-lagoon underline">
-                Voir sur la carte
-              </a>
-            )}
-          </p>
-        </div>
-        <div className="flex items-center justify-between gap-4 pt-1 lg:flex-col lg:items-end lg:pt-0">
-          <ScoreBadge partner={hotel} align="left" />
-          <a href="#disponibilites" className="hidden h-11 items-center rounded-lg bg-lagoon px-6 text-[15px] font-semibold text-white hover:bg-lagoon-dark hover:text-white lg:flex">
-            Réserver
-          </a>
-        </div>
-      </header>
-
-      <div className="hidden lg:block">
-        <DesktopGallery photos={hotel.photos ?? []} name={hotel.name} label="Photo de l'hôtel" />
-      </div>
-
-      {/* Description et équipements | points forts */}
-      <div className="flex flex-col gap-4 px-5 pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8 lg:px-0 lg:pt-0">
-        <div className="flex flex-col gap-4">
-          {hotel.description && <p className="text-[15px] leading-relaxed whitespace-pre-line">{hotel.description}</p>}
-          {!!hotel.amenities?.length && (
-            <div className="flex flex-col gap-2.5">
-              <h2 className="font-display text-lg font-semibold">Équipements les plus demandés</h2>
-              <ul className="flex flex-wrap gap-2">
-                {hotel.amenities.map((a) => {
-                  const Icon = amenityIcon[a.code];
-                  return (
-                    <li key={a.id} className="flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-[13px] font-medium">
-                      {Icon && <Icon className="size-[18px] text-forest" />}
-                      {a.code === "generator" ? "Groupe électrogène" : a.label}
-                    </li>
-                  );
-                })}
-              </ul>
+        <PartnerSheet>
+          <header className="flex flex-col gap-4 px-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8 lg:px-0">
+            <div className="flex min-w-0 flex-col items-start gap-2.5">
+              {hotel.verified_at && <VerifiedBadge tone="mint" />}
+              <h1 className="font-display text-[31px] leading-[1.08] text-balance lg:text-6xl">{hotel.name}</h1>
+              <Address place={place || "Adresse communiquée à la réservation"} map={map} mapLabel="Voir sur la carte" />
             </div>
-          )}
-        </div>
+            <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-end">
+              <ScoreBadge partner={hotel} align="left" endOnPc />
+              {from !== null && (
+                <a href="#disponibilites" className="press flex h-13 items-center rounded-full bg-clay px-6 text-[16px] font-bold text-white hover:bg-clay-dark hover:text-white">
+                  Dès {money(from)} F la nuit
+                </a>
+              )}
+            </div>
+          </header>
 
-        <aside className="flex flex-col gap-3 rounded-2xl bg-mint p-4 lg:p-5">
-          <h2 className="font-display text-base font-semibold">Points forts de l&apos;établissement</h2>
-          <ul className="flex flex-col gap-2 text-[13px]">
-            {hotel.verified_at && <Strong>Visité et vérifié sur place par notre équipe</Strong>}
-            <Strong>Paiement MTN MoMo ou Moov Money</Strong>
-            <Strong>Reçu officiel à chaque paiement (utile pour les frais de mission)</Strong>
-            {hotel.reviews_count > 0 && <Strong>Noté {rating(hotel.rating_avg)}/5 par {hotel.reviews_count} agent{hotel.reviews_count > 1 ? "s" : ""}</Strong>}
-          </ul>
-          <a href="#disponibilites" className="hidden h-11 items-center justify-center rounded-lg bg-lagoon text-[15px] font-semibold text-white hover:bg-lagoon-dark hover:text-white lg:flex">
-            Voir les chambres
-          </a>
-        </aside>
+          <div className="flex flex-col gap-7 px-5 pt-7 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-12 lg:px-0 lg:pt-0">
+            <div className="flex flex-col gap-6">
+              {hotel.description && <p className="max-w-prose text-[16px] leading-relaxed whitespace-pre-line lg:text-lg">{hotel.description}</p>}
+              {!!hotel.amenities?.length && (
+                <ul aria-label="Équipements" className="flex flex-wrap gap-2">
+                  {hotel.amenities.map((a) => {
+                    const Icon = amenityIcon[a.code];
+                    return (
+                      <li key={a.id} className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[14px] font-semibold shadow-card">
+                        {Icon && <Icon size={18} className="text-clay" />}
+                        {a.code === "generator" ? "Groupe électrogène" : a.label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+            <Highlights title="Réservez l'esprit tranquille">
+              {hotel.verified_at && <Strong>Visité et vérifié sur place par notre équipe</Strong>}
+              <Strong>Paiement MTN MoMo ou Moov Money</Strong>
+              <Strong>Reçu officiel à chaque paiement, utile pour les frais de mission</Strong>
+              {hotel.reviews_count > 0 && (
+                <Strong>
+                  Noté {rating(hotel.rating_avg)}/5 par {hotel.reviews_count} client{hotel.reviews_count > 1 ? "s" : ""}
+                </Strong>
+              )}
+            </Highlights>
+          </div>
+
+          <section id="disponibilites" className="flex scroll-mt-20 flex-col pt-12 lg:scroll-mt-28 lg:pt-4">
+            <h2 className="px-5 pb-4 font-display text-[26px] lg:px-0 lg:pb-6 lg:text-4xl">Choisissez votre chambre</h2>
+            <RoomPicker rooms={rooms} initialCheckIn={checkIn} initialCheckOut={checkOut} />
+          </section>
+
+          {(hotel.reviews?.length ?? 0) > 0 && <Reviews partner={hotel} />}
+        </PartnerSheet>
       </div>
-
-      <section id="disponibilites" className="flex scroll-mt-24 flex-col pt-6 lg:pt-2">
-        <h2 className="px-5 pb-3 font-display text-xl font-semibold lg:px-0 lg:text-2xl">Disponibilités</h2>
-        <RoomPicker rooms={hotel.room_types ?? []} initialCheckIn={checkIn} initialCheckOut={checkOut} />
-      </section>
-
-      {reviews.length > 0 && <Reviews partner={hotel} />}
-    </div>
+    </>
   );
 }

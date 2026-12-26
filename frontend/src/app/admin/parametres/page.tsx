@@ -177,7 +177,7 @@ function SettingsForm({ initial, onSaved }: { initial: number; onSaved: () => vo
           <Field label="Taux global (%)" hint="Un taux spécifique peut être fixé par partenaire à l'inscription (ex. 0 % pour les premiers partenaires de Tanguiéta).">
             <input type="number" min={0} max={50} step={0.5} required className={`${inputCls} max-w-40`} value={rate} onChange={(e) => setRate(e.target.value)} />
           </Field>
-          <p className="rounded-xl bg-sand px-4 py-3 text-sm">
+          <p className="rounded-2xl bg-sand px-4 py-3 text-sm">
             Exemple : pour une nuit à {money(example)} FCFA, la plateforme retient <strong>{money(Math.round((example * r) / 100))} FCFA</strong> et le partenaire reçoit{" "}
             <strong>{money(example - Math.round((example * r) / 100))} FCFA</strong>. Les frais de l&apos;agrégateur sont déduits de la part de la plateforme.
           </p>

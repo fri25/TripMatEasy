@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Screen } from "@/components/motion/Screen";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Connexion" };
 
 export default function LoginPage({ searchParams }: PageProps<"/connexion">) {
   return (
-    <Suspense>
-      <Login searchParams={searchParams} />
-    </Suspense>
+    <Screen>
+      <Suspense fallback={<div className="bg-weave h-[34vh] min-h-[230px]" />}>
+        <Login searchParams={searchParams} />
+      </Suspense>
+    </Screen>
   );
 }
 

@@ -30,10 +30,10 @@ export default function PartnerOrdersPage() {
     <>
       <PageTitle title="Commandes" subtitle="Chaque changement d'état est envoyé à l'agent par WhatsApp ou SMS." />
       <Tabs value={filter} onChange={setFilter} options={[["live", "En cours"], ["all", "Toutes"]]} />
-      {!data ? <Loading /> : rows.length === 0 ? <div className="rounded-[18px] bg-white"><Empty>Aucune commande {filter === "live" ? "en cours" : ""}.</Empty></div> : (
+      {!data ? <Loading /> : rows.length === 0 ? <div className="rounded-[24px] bg-white"><Empty>Aucune commande {filter === "live" ? "en cours" : ""}.</Empty></div> : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {rows.map((o) => (
-            <li key={o.id} className={`flex flex-col gap-3 rounded-[18px] bg-white p-4 ${o.id === focus ? "ring-2 ring-clay" : ""}`}>
+            <li key={o.id} className={`rise flex flex-col gap-3 rounded-[24px] bg-white p-4 shadow-card lg:p-5 ${o.id === focus ? "ring-2 ring-clay" : ""}`}>
               <div className="flex items-start justify-between gap-3">
                 <span className="flex flex-col">
                   <span className="font-semibold">{o.pickup_code ? <><span className="text-lg">{o.pickup_code}</span> · {o.reference}</> : o.reference}</span>
@@ -47,7 +47,7 @@ export default function PartnerOrdersPage() {
                   <li key={i.id} className="flex justify-between"><span>{i.quantity} × {i.name}</span><span className="text-muted">{money(i.total)}</span></li>
                 ))}
               </ul>
-              {o.note && <p className="rounded-xl bg-sand px-3 py-2 text-xs">{o.note}</p>}
+              {o.note && <p className="rounded-2xl bg-sand px-3 py-2 text-xs">{o.note}</p>}
               <div className="flex items-center justify-between border-t border-line pt-3">
                 <span className="font-display font-bold">{money(o.total_amount)} FCFA</span>
                 {NEXT_ORDER_STEP[o.status] && <Button size="sm" onClick={() => advance(o)}>{NEXT_ORDER_STEP[o.status]?.[1]}</Button>}
@@ -56,7 +56,7 @@ export default function PartnerOrdersPage() {
           ))}
         </ul>
       )}
-      {data && <div className="mt-3 rounded-[18px] bg-white empty:hidden"><Pager page={data.current_page} last={data.last_page} onPage={setPage} /></div>}
+      {data && <div className="mt-3 rounded-[24px] bg-white empty:hidden"><Pager page={data.current_page} last={data.last_page} onPage={setPage} /></div>}
     </>
   );
 }

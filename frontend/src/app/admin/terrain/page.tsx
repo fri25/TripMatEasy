@@ -157,7 +157,7 @@ export default function FieldSignupPage() {
         <Panel title="4. Menu">
           <div className="flex flex-col gap-3 p-4">
             {lines.map((l, i) => (
-              <div key={l.key} className="flex flex-col gap-2 rounded-xl bg-sand p-3">
+              <div key={l.key} className="flex flex-col gap-2 rounded-2xl bg-sand p-3">
                 <div className="flex gap-2">
                   <input aria-label={`Plat ${i + 1}`} placeholder="Plat" maxLength={120} className={`${inputCls} min-w-0 flex-1`} value={l.name} onChange={(e) => setLine(l.key, { name: e.target.value })} />
                   <input aria-label={`Prix du plat ${i + 1}`} placeholder="Prix" type="number" min={50} max={100000} step={25} inputMode="numeric" className={`${inputCls} w-28`} value={l.price} onChange={(e) => setLine(l.key, { price: e.target.value })} />

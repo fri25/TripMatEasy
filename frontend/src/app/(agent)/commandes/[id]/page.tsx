@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Screen } from "@/components/motion/Screen";
 import { OrderTracker } from "./OrderTracker";
 
 export const metadata: Metadata = { title: "Ma commande" };
@@ -7,9 +8,11 @@ export const metadata: Metadata = { title: "Ma commande" };
 /** Suivi d'une commande à emporter : numéro de retrait et statut en temps réel, lisible hors ligne. */
 export default function OrderPage({ params }: PageProps<"/commandes/[id]">) {
   return (
-    <Suspense fallback={<div className="h-56 bg-forest" />}>
-      <Tracker params={params} />
-    </Suspense>
+    <Screen>
+      <Suspense fallback={<div className="bg-weave h-[430px] rounded-b-[40px]" />}>
+        <Tracker params={params} />
+      </Suspense>
+    </Screen>
   );
 }
 

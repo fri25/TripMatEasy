@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "Maquis, vendeurs de repas, restaurants et hôtels vérifiés au Bénin. Commandez, payez par Mobile Money ou sur place, récupérez votre plat.",
   applicationName: "Tripizi",
   appleWebApp: { capable: true, title: "Tripizi", statusBarStyle: "black-translucent" },
-  icons: { icon: "/icons/icon.svg", apple: "/icons/icon.svg" },
+  icons: { icon: "/icons/tripizi.svg", apple: "/icons/tripizi-apple-180.png" },
   openGraph: { siteName: "Tripizi", locale: "fr_FR", type: "website" },
 };
 

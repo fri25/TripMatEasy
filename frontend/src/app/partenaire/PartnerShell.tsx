@@ -34,12 +34,12 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <DashboardShell space="Espace partenaire" roles={["partner", "admin"]} nav={nav} top={<EstablishmentSwitcher />}>
       {current?.status === "pending" && (
-        <p className="mb-5 rounded-[14px] bg-[#FCEBC8] px-4 py-3 text-sm text-[#7A4B00]">
+        <p className="mb-5 rounded-[20px] bg-[#FCEBC8] px-4 py-3 text-sm text-[#7A4B00]">
           <strong>En attente de vérification :</strong> votre établissement sera visible des agents après la visite de l&apos;équipe.
         </p>
       )}
       {current?.status === "suspended" && (
-        <p className="mb-5 rounded-[14px] bg-blush px-4 py-3 text-sm text-clay-dark">
+        <p className="mb-5 rounded-[20px] bg-blush px-4 py-3 text-sm text-clay-dark">
           <strong>Établissement suspendu :</strong> contactez l&apos;équipe Tripizi sur WhatsApp.
         </p>
       )}
@@ -60,7 +60,7 @@ function EstablishmentSwitcher() {
       <select
         value={current?.id ?? ""}
         onChange={(e) => select(Number(e.target.value))}
-        className="h-10 w-full truncate rounded-xl border border-white/15 bg-white/10 px-3 text-[13px] font-semibold text-white outline-none [&>option]:text-ink"
+        className="h-10 w-full truncate rounded-2xl border border-white/15 bg-white/10 px-3 text-[13px] font-semibold text-white outline-none [&>option]:text-ink"
       >
         {establishments.map((e) => (
           <option key={e.id} value={e.id}>

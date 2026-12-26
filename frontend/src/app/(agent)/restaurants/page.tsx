@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { EateryResult } from "@/components/EateryResult";
 import { ClearFilters, FilterGroup, FilterLink, ResultsShell, ResultsSkeleton, searchLink, SortLinks } from "@/components/Results";
+import { Screen } from "@/components/motion/Screen";
 import { SearchBar } from "@/components/SearchBar";
 import { EmptyState } from "@/components/ui";
 import { catalog, cityName } from "@/lib/api";
@@ -14,13 +15,13 @@ const str = (v: string | string[] | undefined) => (typeof v === "string" && v ? 
 /** Restaurants et maquis d'une ville, même disposition que les résultats d'hôtels. */
 export default function RestaurantsPage({ searchParams }: PageProps<"/restaurants">) {
   return (
-    <>
+    <Screen>
       <Suspense fallback={<ResultsSkeleton />}>
         <List searchParams={searchParams} />
       </Suspense>
       <div className="h-4 lg:h-16" />
       <BottomNav />
-    </>
+    </Screen>
   );
 }
 
@@ -49,7 +50,7 @@ async function List({ searchParams }: Pick<PageProps<"/restaurants">, "searchPar
       search={<SearchBar key={city} path="/restaurants" city={city} cities={cities} />}
       activeFilters={activeFilters}
       sorted={!!sort}
-      count={`${name} : ${shown.length} adresse${shown.length > 1 ? "s" : ""} trouvée${shown.length > 1 ? "s" : ""}`}
+      count={`${shown.length} adresse${shown.length > 1 ? "s" : ""}`}
       filters={
         <>
           <FilterGroup title="Type">
