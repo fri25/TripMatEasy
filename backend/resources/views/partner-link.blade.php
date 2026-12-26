@@ -23,7 +23,7 @@
 <body>
 <header>@include('partials.logo', ['height' => 24])<b style="margin-top:10px">{{ $partner->name }}</b><h1>{{ $title }}</h1></header>
 <main>
-  @if($flash)<div class="flash">✓ {{ $flash }}</div>@endif
+  @if($flash)<div class="flash">@include('partials.icon', ['name' => 'check']) {{ $flash }}</div>@endif
   <div class="card">
     <span class="state">{{ $state }}</span>
     <dl>

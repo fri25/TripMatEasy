@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { Button, Empty, Field, inputCls, Loading, PageTitle, Pager, Panel, StatusBadge, Table, Tabs } from "@/components/dashboard/ui";
+import { CheckIcon, PlusIcon, StarIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/api";
 import { errorMessage, useResource, when, type Paginated } from "@/lib/dashboard";
 import { rating } from "@/lib/format";
@@ -68,7 +69,7 @@ export default function AdminPartnersPage() {
 
   return (
     <>
-      <PageTitle title="Partenaires" subtitle="Hôtels, restaurants et maquis. Un établissement n'est visible qu'après vérification sur place." action={<Button onClick={() => (setAssigning(null), setCreating(true))}>+ Inscrire un partenaire</Button>} />
+      <PageTitle title="Partenaires" subtitle="Hôtels, restaurants et maquis. Un établissement n'est visible qu'après vérification sur place." action={<Button onClick={() => (setAssigning(null), setCreating(true))}><PlusIcon size={15} /> Inscrire un partenaire</Button>} />
 
       {assigning && <OwnerForm key={assigning.id} partner={assigning} onDone={() => (setAssigning(null), reload())} onCancel={() => setAssigning(null)} />}
       {creating && <NewPartnerForm onDone={() => (setCreating(false), setStatus("pending"), reload())} onCancel={() => setCreating(false)} />}
@@ -106,12 +107,12 @@ export default function AdminPartnersPage() {
                     {p.commission_rate !== null ? `${Number(p.commission_rate)} %` : <span className="text-muted">taux global</span>}
                     <button type="button" onClick={() => editCommission(p)} className="block text-xs text-muted hover:text-clay hover:underline">Modifier</button>
                   </td>
-                  <td className="whitespace-nowrap">{p.reviews_count ? `★ ${rating(p.rating_avg)} (${p.reviews_count})` : <span className="text-muted">—</span>}</td>
+                  <td className="whitespace-nowrap">{p.reviews_count ? <span className="flex items-center gap-1"><StarIcon size={14} className="text-sun" /> {rating(p.rating_avg)} ({p.reviews_count})</span> : <span className="text-muted">—</span>}</td>
                   <td>
                     <StatusBadge status={p.status} map={PARTNER_STATUS} />
                     {p.verified_at ? (
                       <span className="flex items-center gap-1.5 pt-1 text-xs text-muted">
-                        ✓ vérifié le {when(p.verified_at)}
+                        <CheckIcon size={12} className="shrink-0 text-forest" /> vérifié le {when(p.verified_at)}
                         <button type="button" onClick={() => update(p, { verified: false })} className="font-semibold text-clay hover:underline">Retirer</button>
                       </span>
                     ) : (

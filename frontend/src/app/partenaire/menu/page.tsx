@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Button, Empty, Field, inputCls, Loading, PageTitle, Panel } from "@/components/dashboard/ui";
+import { PlusIcon } from "@/components/icons";
 import { errorMessage, useResource } from "@/lib/dashboard";
 import { money } from "@/lib/format";
 import { MEAL_PLAN } from "@/lib/labels";
@@ -72,7 +73,7 @@ export default function MenuPage() {
       <PageTitle
         title={isHotel(current) ? "Repas" : "Menu"}
         subtitle={isHotel(current) ? "Petits-déjeuners et repas servis à l'hôtel, notamment pour les missions de groupe." : "Plats, boissons et prix affichés aux agents."}
-        action={<Button onClick={() => setDraft(blank(categories[0]?.id ?? null))}>+ Plat</Button>}
+        action={<Button onClick={() => setDraft(blank(categories[0]?.id ?? null))}><PlusIcon size={15} /> Plat</Button>}
       />
 
       {draft && (
@@ -110,7 +111,7 @@ export default function MenuPage() {
         <div className="grid gap-5 lg:grid-cols-2">
           {groups.length === 0 && <Panel><Empty>Créez une catégorie (Plats, Boissons…) puis ajoutez vos plats.</Empty></Panel>}
           {groups.map((c) => (
-            <Panel key={c.id} title={c.name} action={<Button size="sm" variant="ghost" onClick={() => setDraft(blank(c.id || null))}>+ Ajouter</Button>}>
+            <Panel key={c.id} title={c.name} action={<Button size="sm" variant="ghost" onClick={() => setDraft(blank(c.id || null))}><PlusIcon size={15} /> Ajouter</Button>}>
               {c.items.length === 0 ? <Empty>Aucun plat dans cette catégorie.</Empty> : (
                 <ul className="divide-y divide-line">
                   {c.items.map((i) => (

@@ -50,7 +50,9 @@ class VendorScreenTest extends TestCase
 
         $this->get($link)->assertOk()->assertSee('A-001')->assertSee('À ENCAISSER')->assertSee('OUVERT');
         $this->get("/p/vendeur/{$this->maquis->id}")->assertForbidden();
-        $this->get(str_replace("vendeur/{$this->maquis->id}", 'vendeur/1', $link))->assertForbidden();
+        // Le lien d'un vendeur n'ouvre pas l'écran d'un autre
+        $other = Partner::whereKeyNot($this->maquis->id)->firstOrFail();
+        $this->get(str_replace("vendeur/{$this->maquis->id}", "vendeur/{$other->id}", $link))->assertForbidden();
 
         $this->travel(25)->hours();
         $this->get($link)->assertForbidden();

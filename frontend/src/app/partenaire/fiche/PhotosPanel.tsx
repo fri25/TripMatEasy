@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button, Panel } from "@/components/dashboard/ui";
+import { PlusIcon } from "@/components/icons";
 import { photoUrl } from "@/lib/api";
 import { errorMessage } from "@/lib/dashboard";
 import type { Photo } from "@/lib/types";
@@ -89,7 +90,7 @@ export function PhotosPanel({ initial }: { initial: Photo[] }) {
             onClick={() => input.current?.click()}
             className="flex h-36 flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed border-sand-deep text-sm text-muted hover:border-clay hover:text-clay"
           >
-            <span className="text-2xl">+</span>
+            <PlusIcon size={24} />
             Ajouter vos premières photos
           </button>
         ) : (

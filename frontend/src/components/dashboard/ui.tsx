@@ -1,22 +1,23 @@
 import type { ReactNode } from "react";
 import type { Tone } from "@/lib/labels";
+import { AlertIcon, CheckIcon, CloseIcon } from "../icons";
 import { SlidingTabs } from "../motion/SlidingTabs";
 
-/** Badge de statut : couleur réservée + symbole + libellé (jamais la couleur seule). */
-const TONES: Record<Tone, [string, string]> = {
-  good: ["bg-mint text-forest", "✓"],
-  warning: ["bg-[#FCEBC8] text-[#7A4B00]", "!"],
-  critical: ["bg-blush text-clay-dark", "✕"],
-  info: ["bg-[#E3ECF5] text-[#1F4266]", "•"],
-  neutral: ["bg-line text-muted", "•"],
+/** Badge de statut : couleur réservée, icône ou point, et libellé (jamais la couleur seule). */
+const TONES: Record<Tone, [string, ((p: { size?: number; className?: string }) => ReactNode) | null]> = {
+  good: ["bg-mint text-forest", CheckIcon],
+  warning: ["bg-[#FCEBC8] text-[#7A4B00]", AlertIcon],
+  critical: ["bg-blush text-clay-dark", CloseIcon],
+  info: ["bg-[#E3ECF5] text-[#1F4266]", null],
+  neutral: ["bg-line text-muted", null],
 };
 
 export function StatusBadge({ status, map }: { status: string; map: Record<string, [string, Tone]> }) {
   const [label, tone] = map[status] ?? [status, "neutral" as Tone];
-  const [cls, icon] = TONES[tone];
+  const [cls, Icon] = TONES[tone];
   return (
     <span className={`inline-flex items-center gap-1 rounded-[10px] px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${cls}`}>
-      <span aria-hidden>{icon}</span>
+      {Icon ? <Icon size={12} className="shrink-0" /> : <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />}
       {label}
     </span>
   );

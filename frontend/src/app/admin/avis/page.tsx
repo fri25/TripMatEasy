@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Button, Empty, Loading, PageTitle, Pager, StatusBadge } from "@/components/dashboard/ui";
+import { StarIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/api";
 import { useResource, when, type Paginated } from "@/lib/dashboard";
 import { REVIEW_STATUS } from "@/lib/labels";
@@ -38,7 +39,9 @@ export default function ReviewsPage() {
                   <span className="font-semibold">{r.partner.name}</span>
                   <span className="text-xs text-muted">{r.user?.name ?? "Agent"} · {when(r.created_at)}</span>
                 </span>
-                <span className="font-semibold text-amber" aria-label={`${r.rating} sur 5`}>{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></span>
+                <span role="img" aria-label={`${r.rating} sur 5`} className="flex shrink-0 gap-0.5">
+                  {[1, 2, 3, 4, 5].map((n) => <StarIcon key={n} size={15} className={n <= r.rating ? "text-sun" : "text-sand-deep"} />)}
+                </span>
               </div>
               <p className="text-sm">{r.comment ?? <span className="text-muted">Sans commentaire</span>}</p>
               <div className="flex items-center justify-between border-t border-line pt-2">

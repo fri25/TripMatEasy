@@ -23,7 +23,7 @@ type Filters = { ouvert: boolean; type: string; plat: string; prix_max: string }
 // Ouidah centre, en attendant la position du visiteur ou les zones saisies dans l'admin
 const OUIDAH: Center = { lat: 6.3622, lng: 2.0851, label: "Ouidah centre" };
 const TYPES: [string, string, string][] = [["", "Tous", "All sellers"], ["maquis", "Maquis", "Maquis"], ["stand", "Stands", "Food stalls"], ["restaurant", "Restaurants", "Restaurants"]];
-const PRICES: [string, string, string][] = [["", "Tous les prix", "Any price"], ["1000", "≤ 1 000 F", "≤ 1,000 F"], ["2000", "≤ 2 000 F", "≤ 2,000 F"], ["3500", "≤ 3 500 F", "≤ 3,500 F"], ["5000", "≤ 5 000 F", "≤ 5,000 F"]];
+const PRICES: [string, string, string][] = [["", "Tous les prix", "Any price"], ["1000", "Jusqu'à 1 000 F", "Up to 1,000 F"], ["2000", "Jusqu'à 2 000 F", "Up to 2,000 F"], ["3500", "Jusqu'à 3 500 F", "Up to 3,500 F"], ["5000", "Jusqu'à 5 000 F", "Up to 5,000 F"]];
 const MY_POSITION = "Ma position";
 const POSTER = "font-poster";
 

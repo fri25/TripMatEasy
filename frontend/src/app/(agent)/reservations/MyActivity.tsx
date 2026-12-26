@@ -97,7 +97,7 @@ export function MyActivity() {
             <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 border-l-2 border-dashed border-sand py-4 pr-4 pl-5">
               <Status label={BOOKING_LABEL[b.status]} tone={due ? "due" : over ? "over" : "live"} />
               <span className="truncate font-display text-[17px] font-extrabold">{b.partner.name}</span>
-              <span className="text-[14px] leading-snug text-muted">{b.room_type.name} · {day(b.check_in)} → {day(b.check_out)} · {money(b.total_amount)} F</span>
+              <span className="text-[14px] leading-snug text-muted">{b.room_type.name} · {day(b.check_in)} au {day(b.check_out)} · {money(b.total_amount)} F</span>
               <span className="flex flex-wrap items-center justify-between gap-x-3 text-[13px] text-muted">
                 Réf. {b.reference}
                 {!due && <span className="flex items-center gap-1 text-[14px] font-bold text-clay">Afficher pour l&apos;hôtel <ArrowIcon size={14} /></span>}

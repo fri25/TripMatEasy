@@ -28,7 +28,7 @@ async function loadSummary(type: PayableType, id: string): Promise<Summary> {
       title: b.partner.name,
       lines: [
         [`${b.room_type.name} × ${b.nights} nuit${b.nights > 1 ? "s" : ""}`, `${money(b.total_amount)} FCFA`],
-        [`${day(b.check_in)} → ${day(b.check_out)}`, b.partner.city?.name ?? ""],
+        [`${day(b.check_in)} au ${day(b.check_out)}`, b.partner.city?.name ?? ""],
       ],
       total: b.total_amount,
       back: `/hotels/${b.partner.slug}`,
@@ -107,7 +107,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
       }
       setPayment(p);
       // La confirmation arrive par webhook côté serveur : on interroge l'état, de plus en
-      // plus espacé (3 s → 15 s) pendant 15 min ; une coupure réseau ne l'interrompt pas.
+      // plus espacé (3 s au 15 s) pendant 15 min ; une coupure réseau ne l'interrompt pas.
       const started = Date.now();
       const check = async (delay: number) => {
         const s = await apiFetch<Payment>(`/payments/${p.reference}`).catch(() => null);

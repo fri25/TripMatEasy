@@ -135,4 +135,4 @@ Chacun porte un bouton « lien » dont l'URL est `https://<domaine>/{{1}}` : la 
 | `recu_paiement` | Payeur | Paiement {{1}} de {{2}} reçu. Votre reçu pour le remboursement de mission : | Lien |
 | `alerte_admin` | Équipe | [ALERTE] {{1}} | — |
 
-Les réponses libres (« ✓ Réservation confirmée… ») n'ont pas besoin de modèle : elles partent dans les 24 h qui suivent le message du partenaire.
+Les réponses libres (« Réservation confirmée… ») n'ont pas besoin de modèle : elles partent dans les 24 h qui suivent le message du partenaire.

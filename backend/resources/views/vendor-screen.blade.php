@@ -41,7 +41,9 @@
   .note{color:#4F5853;font-size:15px}
   .empty{background:#fff;border-radius:16px;padding:14px;color:#4F5853;font-size:16px}
   details{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px}
-  summary{font-weight:800;font-size:17px;cursor:pointer;min-height:28px}
+  summary{font-weight:800;font-size:17px;cursor:pointer;min-height:28px;display:flex;justify-content:space-between;align-items:center;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  details[open] summary svg{transform:rotate(180deg)}
   .done-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #EBE3D6;font-size:16px}
   .done-row b{font-size:18px}
   .help ol{margin:10px 0 4px;padding-left:22px;font-size:16px}
@@ -63,7 +65,7 @@
     <div>@include('partials.logo', ['height' => 22])<h1>{{ $partner->name }}</h1></div>
     <form method="post" action="{{ request()->fullUrl() }}">
       <input type="hidden" name="action" value="{{ $partner->is_open ? 'close' : 'open' }}">
-      <button class="switch {{ $partner->is_open ? 'on' : 'off' }}" type="submit">{{ $partner->is_open ? '● OUVERT' : '○ FERMÉ' }}</button>
+      <button class="switch {{ $partner->is_open ? 'on' : 'off' }}" type="submit">@include('partials.icon', ['name' => $partner->is_open ? 'dot' : 'ring', 'size' => 16]) {{ $partner->is_open ? 'OUVERT' : 'FERMÉ' }}</button>
     </form>
   </div>
   <div class="count">
@@ -73,12 +75,12 @@
   <div class="upd">Mis à jour à {{ $now }} · se met à jour toute seule toutes les 30 secondes</div>
 </header>
 <main>
-  @if($flash)<div class="flash">✓ {{ $flash }}</div>@endif
+  @if($flash)<div class="flash">@include('partials.icon', ['name' => 'check']) {{ $flash }}</div>@endif
   @unless($partner->is_open)<div class="flash closed">Vous êtes fermé : les clients ne vous voient pas. Touchez « FERMÉ » pour rouvrir.</div>@endunless
 
   {{-- Premier passage, ou journée sans commande : le mode d'emploi est ouvert --}}
   <details class="help" @if($orders->isEmpty()) open @endif>
-    <summary>Comment ça marche</summary>
+    <summary>Comment ça marche @include('partials.icon', ['name' => 'chevron', 'size' => 20])</summary>
     <ol>
       <li><b>Une commande arrive</b> sur WhatsApp et ici, avec son numéro (ex. A-001) et les plats.</li>
       <li>Touchez <b>« En préparation »</b> quand vous commencez, puis <b>« Prête »</b> : le client reçoit un message et vient la chercher.</li>
@@ -103,7 +105,7 @@
 
   @if($finished->isNotEmpty())
     <details>
-      <summary>Terminées aujourd'hui ({{ $finished->count() }})</summary>
+      <summary>Terminées aujourd'hui ({{ $finished->count() }}) @include('partials.icon', ['name' => 'chevron', 'size' => 20])</summary>
       @foreach($finished as $order)
         <div class="done-row"><b>{{ $order->pickup_code ?? $order->reference }}</b><span>{{ $order->status_label }}</span></div>
       @endforeach
@@ -118,7 +120,7 @@
         <input type="hidden" name="action" value="item">
         <input type="hidden" name="item_id" value="{{ $item->id }}">
         <input type="hidden" name="available" value="{{ $item->is_available ? 0 : 1 }}">
-        <button type="submit" class="{{ $item->is_available ? 'avail' : 'out' }}">{{ $item->is_available ? '✓ Disponible' : '✕ Épuisé' }}</button>
+        <button type="submit" class="{{ $item->is_available ? 'avail' : 'out' }}">@include('partials.icon', ['name' => $item->is_available ? 'check' : 'close', 'size' => 16]) {{ $item->is_available ? 'Disponible' : 'Épuisé' }}</button>
       </form>
     </div>
   @endforeach

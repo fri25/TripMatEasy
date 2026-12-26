@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Button, Empty, Field, inputCls, Loading, PageTitle, Panel } from "@/components/dashboard/ui";
+import { ArrowIcon, PlusIcon } from "@/components/icons";
 import { errorMessage, useResource } from "@/lib/dashboard";
 import { money } from "@/lib/format";
 import { useToday } from "@/lib/useToday";
@@ -53,7 +54,7 @@ export default function RoomsPage() {
 
   return (
     <>
-      <PageTitle title="Chambres et calendrier" subtitle="Tarifs par nuit, nombre de chambres et fermetures ponctuelles." action={<Button onClick={() => setEditing({ ...EMPTY })}>+ Type de chambre</Button>} />
+      <PageTitle title="Chambres et calendrier" subtitle="Tarifs par nuit, nombre de chambres et fermetures ponctuelles." action={<Button onClick={() => setEditing({ ...EMPTY })}><PlusIcon size={15} /> Type de chambre</Button>} />
 
       {editing && (
         <Panel title={editing.id ? `Modifier « ${editing.name} »` : "Nouveau type de chambre"} className="mb-5">
@@ -153,8 +154,8 @@ function Calendar({
           Nombre de chambres « {room?.name} » ouvertes chaque nuit. Mettez 0 pour fermer une date. Par défaut : {room?.quantity}.
         </p>
         <div className="flex items-center justify-between">
-          <Button size="sm" variant="ghost" disabled={offset === 0} onClick={() => setOffset((o) => o - 1)}>← 14 jours</Button>
-          <Button size="sm" variant="ghost" onClick={() => setOffset((o) => o + 1)}>14 jours →</Button>
+          <Button size="sm" variant="ghost" disabled={offset === 0} onClick={() => setOffset((o) => o - 1)}><ArrowIcon size={14} className="rotate-180" /> 14 jours</Button>
+          <Button size="sm" variant="ghost" onClick={() => setOffset((o) => o + 1)}>14 jours <ArrowIcon size={14} /></Button>
         </div>
         {!data ? <Loading /> : (
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
