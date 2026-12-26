@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/lang";
 import { BookingsIcon, ChatIcon, HomeIcon, PinIcon, ReceiptIcon } from "./icons";
+import { BACK, FORWARD } from "./motion/Screen";
 
 const TABS = [
   { href: "/", label: "Accueil", en: "Home", Icon: HomeIcon },
@@ -13,28 +14,37 @@ const TABS = [
   { href: "/aide", label: "Aide", en: "Help", Icon: ChatIcon },
 ];
 
+/**
+ * Barre du bas, flottante. La page glisse dans le sens de l'onglet choisi et la pastille
+ * passe d'un onglet à l'autre (view-transition-name, voir motion.css).
+ */
 export function BottomNav() {
   const pathname = usePathname();
   const t = useT();
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const current = TABS.findIndex((tab) => isActive(tab.href));
 
   return (
-    <nav className="sticky bottom-0 z-10 mt-auto flex justify-around border-t border-line bg-cream/95 px-1 pt-1.5 pb-[max(14px,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
-      {TABS.map(({ href, label, en, Icon }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={`flex min-h-12 min-w-[64px] flex-col items-center justify-center gap-[3px] text-[12px] ${active ? "font-bold text-forest" : "font-semibold text-muted"}`}
-          >
-            <span className={`flex rounded-full px-4 py-1 ${active ? "bg-forest text-clay-light" : ""}`}>
-              <Icon />
-            </span>
-            {t(label, en)}
-          </Link>
-        );
-      })}
-    </nav>
+    <div className="pointer-events-none sticky bottom-0 z-20 mt-auto px-3 pt-4 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
+      <nav style={{ viewTransitionName: "tz-nav" }} className="pointer-events-auto mx-auto flex max-w-[430px] justify-around rounded-[28px] bg-white px-1.5 py-1.5 shadow-lift ring-1 ring-line">
+        {TABS.map(({ href, label, en, Icon }, i) => {
+          const active = i === current;
+          return (
+            <Link
+              key={href}
+              href={href}
+              transitionTypes={i < current ? BACK : FORWARD}
+              aria-current={active ? "page" : undefined}
+              className={`press flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[3px] text-[12px] ${active ? "font-bold text-forest" : "font-semibold text-muted"}`}
+            >
+              <span style={active ? { viewTransitionName: "tz-pill" } : undefined} className={`flex rounded-full px-4 py-1 ${active ? "bg-forest text-clay-light" : ""}`}>
+                <Icon />
+              </span>
+              {t(label, en)}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
   );
 }

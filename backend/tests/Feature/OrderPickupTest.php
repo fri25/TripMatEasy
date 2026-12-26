@@ -40,10 +40,10 @@ class OrderPickupTest extends TestCase
         Storage::fake();
         config(['services.payment_gateway' => 'fake']);
         FakeGateway::reset();
-        config(['platform.admin_alert_phone' => '+22990009999']);
+        config(['platform.admin_alert_phone' => '+2290190009999']);
 
         $this->maquis = Partner::where('name', 'Maquis démo')->firstOrFail();
-        $this->client = User::where('phone', '+22990000001')->firstOrFail();
+        $this->client = User::where('phone', '+2290190000001')->firstOrFail();
         Sanctum::actingAs($this->client);
     }
 
@@ -191,7 +191,7 @@ class OrderPickupTest extends TestCase
         $this->assertSame(OrderStatus::Received, Order::find($id)->status);
         $this->assertSame('Payée', Order::find($id)->status_label);
 
-        Sanctum::actingAs(User::where('phone', '+22990000003')->first()); // le vendeur
+        Sanctum::actingAs(User::where('phone', '+2290190000003')->first()); // le vendeur
         $this->putJson("/api/v1/partner/orders/$id/status", ['status' => 'preparing'], ['X-Partner-Id' => $this->maquis->id])->assertOk();
         $this->putJson("/api/v1/partner/orders/$id/status", ['status' => 'ready'], ['X-Partner-Id' => $this->maquis->id])->assertOk();
         $this->assertNotNull(Order::find($id)->ready_at);
@@ -225,7 +225,7 @@ class OrderPickupTest extends TestCase
         $this->postJson("/api/v1/orders/$cooking/cancel")->assertStatus(409);
 
         // Commande d'un autre client : introuvable
-        Sanctum::actingAs(User::where('phone', '+22990000002')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000002')->first());
         $this->postJson("/api/v1/orders/$cooking/cancel")->assertNotFound();
     }
 
@@ -240,7 +240,7 @@ class OrderPickupTest extends TestCase
 
     private function pay(int $orderId): TestResponse
     {
-        return $this->postJson('/api/v1/payments', ['payable_type' => 'order', 'payable_id' => $orderId, 'method' => 'mtn_momo', 'phone' => '+22990000001']);
+        return $this->postJson('/api/v1/payments', ['payable_type' => 'order', 'payable_id' => $orderId, 'method' => 'mtn_momo', 'phone' => '+2290190000001']);
     }
 
     /** Webhook signé « approved », confirmé par la relecture chez l'agrégateur. */

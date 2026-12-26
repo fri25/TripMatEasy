@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Panel } from "@/components/dashboard/ui";
+import { ArrowIcon, CheckIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/api";
 import { errorMessage, useResource, when } from "@/lib/dashboard";
 import { money } from "@/lib/format";
@@ -60,7 +61,7 @@ export function TodoBlock() {
 
   if (!data) return null;
   if (data.groups.length === 0) {
-    return <p className="mb-5 rounded-[14px] bg-mint px-4 py-3 text-sm font-medium text-forest">✓ Rien à traiter pour l&apos;instant.</p>;
+    return <p className="mb-5 flex items-center gap-2 rounded-[20px] bg-mint px-4 py-3 text-sm font-medium text-forest"><CheckIcon size={16} className="shrink-0" /> Rien à traiter pour l&apos;instant.</p>;
   }
 
   return (
@@ -68,10 +69,10 @@ export function TodoBlock() {
       {message && <p role="status" className="px-4 pt-3 text-sm font-medium text-forest">{message}</p>}
       <div className="flex flex-col gap-3 p-4 lg:p-5">
         {data.groups.map((g) => (
-          <section key={g.key} className={`rounded-[14px] border-l-4 px-4 py-3 ${TONE[g.severity]}`}>
+          <section key={g.key} className={`rounded-[20px] border-l-4 px-4 py-3 ${TONE[g.severity]}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-[15px] font-semibold">{g.title} <span className="text-muted">({g.count})</span></h3>
-              {LINKS[g.key] && <Link href={LINKS[g.key]![0]} className="text-sm font-semibold text-forest">{LINKS[g.key]![1]} →</Link>}
+              {LINKS[g.key] && <Link href={LINKS[g.key]![0]} className="flex items-center gap-1.5 text-sm font-semibold text-forest">{LINKS[g.key]![1]} <ArrowIcon size={14} /></Link>}
             </div>
             <p className="pb-2 text-xs text-muted">{g.help}</p>
             <ul className="flex flex-col divide-y divide-line">

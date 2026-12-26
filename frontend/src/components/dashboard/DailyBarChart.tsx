@@ -59,7 +59,7 @@ export function DailyBarChart({ data }: { data: DailyPoint[] }) {
         <p className="text-sm text-muted">
           <span className="font-semibold text-ink">{money(total)} FCFA</span> encaissés sur {data.length} jours
         </p>
-        <button onClick={() => setAsTable((t) => !t)} className="text-[13px] font-semibold text-clay">
+        <button onClick={() => setAsTable((t) => !t)} className="press h-11 shrink-0 rounded-full px-3 text-[14px] font-bold text-clay">
           {asTable ? "Voir le graphique" : "Voir le tableau"}
         </button>
       </div>
@@ -112,6 +112,8 @@ export function DailyBarChart({ data }: { data: DailyPoint[] }) {
                   {h > 0 && (
                     <path
                       pointerEvents="none"
+                      className="[transform-box:fill-box] origin-bottom transition-[fill] duration-200"
+                      style={{ animation: `tz-grow 0.6s var(--ease-soft) ${i * 14}ms both` }}
                       fill={hover === null || hover === i ? "var(--color-forest)" : "rgb(20 56 43 / 0.55)"}
                       d={`M${x},${top + h} V${top + r} Q${x},${top} ${x + r},${top} H${x + barW - r} Q${x + barW},${top} ${x + barW},${top + r} V${top + h} Z`}
                     />

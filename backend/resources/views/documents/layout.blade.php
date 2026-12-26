@@ -11,11 +11,11 @@
   th { background: #F5F0E8; }
   .right { text-align: right; }
   .total { font-size: 14px; font-weight: bold; }
-  .brand { color: #12362A; font-weight: bold; font-size: 20px; letter-spacing: -0.5px; } .brand span { color: #BF5A2C; }
+  .brand { height: 44px; margin-bottom: 10px; }
 </style>
 </head>
 <body>
-  <div class="brand">Trip<span>i</span>zi</div>
+  <img class="brand" src="data:image/svg+xml;base64,{{ base64_encode(file_get_contents(public_path('brand/tripizi.svg'))) }}" alt="Tripizi">
   <h1>@yield('title') n° {{ $document->number }}</h1>
   <div class="muted">Émis le {{ $document->issued_at->format('d/m/Y à H:i') }}</div>
   @yield('content')

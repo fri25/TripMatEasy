@@ -26,7 +26,7 @@ class BookingPassDataTest extends TestCase
         Storage::fake();
         config(['services.payment_gateway' => 'fake']);
         FakeGateway::reset();
-        $agent = User::where('phone', '+22990000001')->firstOrFail();
+        $agent = User::where('phone', '+2290190000001')->firstOrFail();
         Sanctum::actingAs($agent);
 
         $booking = $this->postJson('/api/v1/bookings', [

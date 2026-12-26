@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { Button, Field, inputCls, Loading, PageTitle, Panel } from "@/components/dashboard/ui";
+import { ArrowIcon } from "@/components/icons";
 import { errorMessage, useResource } from "@/lib/dashboard";
 import type { Photo } from "@/lib/types";
 import { isHotel, usePartner } from "../PartnerContext";
@@ -95,7 +96,7 @@ function ProfileForm({ initial, hotel, pfetch, onSaved }: { initial: Profile; ho
       <PageTitle
         title="Ma fiche"
         subtitle="Ce que voient les agents sur Tripizi."
-        action={<Link href={`/${hotel ? "hotels" : "restaurants"}/${form.slug}`} className="text-sm font-semibold text-clay">Voir ma fiche publique →</Link>}
+        action={<Link href={`/${hotel ? "hotels" : "restaurants"}/${form.slug}`} className="flex min-h-11 items-center gap-1.5 text-sm font-semibold text-clay">Voir ma fiche publique <ArrowIcon size={14} /></Link>}
       />
       <form onSubmit={save} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Panel title="Présentation">

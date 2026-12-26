@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Screen } from "@/components/motion/Screen";
 import { EmptyState } from "@/components/ui";
 import { PaymentForm } from "./PaymentForm";
 
@@ -7,9 +8,11 @@ export const metadata: Metadata = { title: "Paiement" };
 
 export default function PaymentPage({ searchParams }: PageProps<"/paiement">) {
   return (
-    <Suspense fallback={<div className="h-40 bg-forest" />}>
-      <Payment searchParams={searchParams} />
-    </Suspense>
+    <Screen>
+      <Suspense fallback={<div className="bg-weave h-[210px] rounded-b-[36px]" />}>
+        <Payment searchParams={searchParams} />
+      </Suspense>
+    </Screen>
   );
 }
 

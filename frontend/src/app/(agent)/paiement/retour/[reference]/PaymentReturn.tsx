@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CTA } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { Payment } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useSession";
+import { Outcome } from "../../Outcome";
 import { RETURN_KEY } from "../../PaymentForm";
 
 /**
@@ -49,41 +51,35 @@ export function PaymentReturn() {
     }
   })();
 
-  const box = "flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center lg:mx-auto lg:my-10 lg:max-w-xl lg:flex-none lg:rounded-3xl lg:bg-white lg:p-12 lg:shadow-float";
+  const quiet = "flex min-h-11 items-center font-bold text-forest underline underline-offset-4";
 
   if (payment?.status === "approved") {
     return (
-      <div className={box}>
-        <span className="flex size-16 items-center justify-center rounded-full bg-mint text-3xl text-forest">✓</span>
-        <h1 className="font-display text-2xl font-semibold">Paiement confirmé</h1>
-        <p className="text-sm text-muted">{money(payment.amount)} FCFA payés par carte. Votre reçu PDF est disponible.</p>
-        <Link href="/reservations" className="mt-2 flex h-[52px] items-center rounded-2xl bg-lagoon px-6 font-semibold text-white">Voir ma réservation</Link>
-        <Link href="/recus" className="text-sm font-semibold text-forest">Mes reçus</Link>
-      </div>
+      <Outcome state="done" title="Paiement confirmé">
+        <p>{money(payment.amount)} FCFA payés par carte. Votre reçu PDF est disponible.</p>
+        <Link href="/reservations" className={CTA}>Voir ma réservation</Link>
+        <Link href="/recus" className={quiet}>Mes reçus</Link>
+      </Outcome>
     );
   }
 
   if (payment && payment.status !== "pending") {
     return (
-      <div className={box}>
-        <span className="flex size-16 items-center justify-center rounded-full bg-blush text-3xl text-clay-dark">✕</span>
-        <h1 className="font-display text-2xl font-semibold">Paiement non abouti</h1>
-        <p className="text-sm text-muted">Rien n&apos;a été débité. Vous pouvez réessayer, par carte ou par Mobile Money.</p>
-        <Link href={retry} className="mt-2 flex h-[52px] items-center rounded-2xl bg-lagoon px-6 font-semibold text-white">Réessayer</Link>
-      </div>
+      <Outcome state="failed" title="Paiement non abouti">
+        <p>Rien n&apos;a été débité. Vous pouvez réessayer, par carte ou par Mobile Money.</p>
+        <Link href={retry} className={CTA}>Réessayer</Link>
+      </Outcome>
     );
   }
 
   return (
-    <div className={box}>
-      <span className="size-12 animate-spin rounded-full border-4 border-mint border-t-forest" aria-hidden />
-      <h1 className="font-display text-2xl font-semibold">Confirmation du paiement…</h1>
-      <p className="text-sm text-muted">
+    <Outcome state="waiting" title="Confirmation du paiement…">
+      <p role="status">
         {gaveUp
           ? "La banque n'a pas encore répondu. Si votre carte a été débitée, la confirmation arrivera dans Mes réservations."
           : "Nous attendons la confirmation de votre banque. Cela prend en général quelques secondes."}
       </p>
-      {gaveUp && <Link href="/reservations" className="text-sm font-semibold text-forest">Mes réservations</Link>}
-    </div>
+      {gaveUp && <Link href="/reservations" className={quiet}>Mes réservations</Link>}
+    </Outcome>
   );
 }

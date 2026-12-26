@@ -46,7 +46,7 @@ export default function PartnerBookingsPage() {
                     </span>
                   </td>
                   <td>{b.room_type.name}{b.rooms > 1 ? ` × ${b.rooms}` : ""}</td>
-                  <td className="whitespace-nowrap">{day(b.check_in)} → {day(b.check_out)} <span className="text-muted">({b.nights} n.)</span></td>
+                  <td className="whitespace-nowrap">{day(b.check_in)} au {day(b.check_out)} <span className="text-muted">({b.nights} n.)</span></td>
                   <td className="font-semibold whitespace-nowrap">{money(b.total_amount)} F</td>
                   <td><StatusBadge status={b.status} map={BOOKING_STATUS} /></td>
                   <td className="text-right">

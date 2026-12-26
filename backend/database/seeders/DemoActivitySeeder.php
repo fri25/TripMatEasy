@@ -32,7 +32,7 @@ class DemoActivitySeeder extends Seeder
     public function run(CommissionCalculator $commission): void
     {
         mt_srand(42);
-        $agent = User::where('phone', '+22990000001')->firstOrFail();
+        $agent = User::where('phone', '+2290190000001')->firstOrFail();
         $hotel = Partner::where('slug', 'hotel-demo-pendjari')->firstOrFail();
         $maquis = Partner::where('slug', 'maquis-demo')->firstOrFail();
         $rooms = $hotel->roomTypes()->get();
@@ -95,7 +95,7 @@ class DemoActivitySeeder extends Seeder
         Review::refreshPartnerRating($hotel->id);
 
         // Un établissement en attente de vérification sur place
-        $owner = User::firstOrCreate(['phone' => '+22990000004'], ['name' => 'Propriétaire en attente', 'role' => UserRole::Partner]);
+        $owner = User::firstOrCreate(['phone' => '+2290190000004'], ['name' => 'Propriétaire en attente', 'role' => UserRole::Partner]);
         Partner::firstOrCreate(['slug' => 'auberge-demo-en-attente'], [
             'owner_id' => $owner->id, 'city_id' => City::where('slug', 'tanguieta')->value('id'), 'type' => PartnerType::Hotel,
             'name' => 'Auberge démo (en attente)', 'district' => 'Marché', 'phone' => $owner->phone,
@@ -108,7 +108,7 @@ class DemoActivitySeeder extends Seeder
         $amount = (int) $payable->total_amount;
         $payment = $payable->payments()->create([
             'payer_id' => $payable->user_id, 'amount' => $amount, 'method' => mt_rand(0, 2) ? PaymentMethod::MtnMomo : PaymentMethod::MoovMoney,
-            'payer_phone' => '+22990000001', 'provider' => 'fake', 'provider_transaction_id' => 'demo_tx_'.uniqid(),
+            'payer_phone' => '+2290190000001', 'provider' => 'fake', 'provider_transaction_id' => 'demo_tx_'.uniqid(),
             'provider_fee' => (int) round($amount * 0.015), 'status' => PaymentStatus::Approved, 'paid_at' => $paidAt,
         ]);
         $payment->forceFill(['created_at' => $paidAt, 'updated_at' => $paidAt])->save();

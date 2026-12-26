@@ -15,7 +15,7 @@ const links = (city: string) => [
 
 export function NavLinks({ pathname, city = DEFAULT_CITY }: { pathname: string; city?: string }) {
   return (
-    <nav className="flex flex-1 items-center gap-1">
+    <nav className="flex flex-1 items-center gap-0.5">
       {links(city).map((l) => {
         const active = pathname.startsWith(l.match);
         return (
@@ -23,7 +23,8 @@ export function NavLinks({ pathname, city = DEFAULT_CITY }: { pathname: string; 
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${active ? "bg-forest text-white hover:text-white" : "text-ink/75 hover:bg-forest/8 hover:text-forest"}`}
+            style={active ? { viewTransitionName: "tz-toppill" } : undefined}
+            className={`press rounded-full px-4 py-2.5 text-sm font-bold whitespace-nowrap ${active ? "bg-forest text-white hover:text-white" : "text-ink/75 hover:bg-forest/8 hover:text-forest"}`}
           >
             {l.label}
           </Link>

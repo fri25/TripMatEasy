@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { BottomNav } from "@/components/BottomNav";
+import { Screen } from "@/components/motion/Screen";
+import { PageHeader } from "@/components/ui";
 import credits from "@/data/photo-credits.json";
 
 export const metadata: Metadata = { title: "Crédits photos" };
@@ -11,13 +13,11 @@ export const metadata: Metadata = { title: "Crédits photos" };
 export default function PhotoCreditsPage() {
   return (
     <>
-      <header className="bg-forest px-5 pt-6 pb-5 text-white lg:px-page lg:py-10">
-        <h1 className="font-display text-2xl lg:text-4xl">Crédits photos</h1>
-        <p className="mt-1 text-sm text-mint-ink">Photos libres de droits issues de Wikimedia Commons, utilisées selon leur licence. Merci à leurs auteurs.</p>
-      </header>
-      <ul className="flex flex-col gap-2 px-4 py-4 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-2 lg:px-8">
+      <Screen>
+      <PageHeader title="Crédits photos" subtitle="Photos libres de droits issues de Wikimedia Commons, utilisées selon leur licence. Merci à leurs auteurs." />
+      <ul className="flex flex-col gap-3 px-4 py-5 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-2 lg:gap-4 lg:px-8 lg:py-12">
         {credits.map((c) => (
-          <li key={c.key} className="flex flex-col gap-0.5 rounded-[16px] bg-white p-3.5 text-sm">
+          <li key={c.key} className="reveal flex flex-col gap-1 rounded-[24px] bg-white p-5 text-[15px] shadow-card [--lift:14px]">
             <a href={c.source} className="font-semibold text-ink hover:text-clay" rel="noopener" target="_blank">
               {c.title}
             </a>
@@ -34,9 +34,10 @@ export default function PhotoCreditsPage() {
           </li>
         ))}
       </ul>
-      <p className="px-5 pb-6 text-xs text-muted lg:mx-auto lg:max-w-6xl">
+      <p className="px-5 pb-8 text-[14px] text-muted lg:mx-auto lg:max-w-6xl">
         Les photos sont redimensionnées et recadrées pour l&apos;affichage. Les établissements, plats et avis de la démo sont fictifs.
       </p>
+      </Screen>
       <BottomNav />
     </>
   );

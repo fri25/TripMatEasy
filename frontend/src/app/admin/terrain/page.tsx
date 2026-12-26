@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, Field, inputCls, PageTitle, Panel } from "@/components/dashboard/ui";
+import { AlertIcon, CheckIcon } from "@/components/icons";
 import { ApiError, apiFetch } from "@/lib/api";
 
 type Line = { key: number; name: string; price: string; photo: File | null };
@@ -85,7 +86,7 @@ export default function FieldSignupPage() {
         <PageTitle title="Vendeur inscrit" />
         <Panel className="max-w-xl">
           <div className="flex flex-col gap-3 p-5 text-sm">
-            <p className="text-base font-semibold">✓ {done.name} est en ligne : les visiteurs le voient dans « Autour de moi ».</p>
+            <p className="flex items-start gap-2 text-base font-semibold"><CheckIcon size={18} className="mt-0.5 shrink-0 text-forest" /><span>{done.name} est en ligne : les visiteurs le voient dans « Autour de moi ».</span></p>
             <p>Il vient de recevoir sur WhatsApp le lien de son écran. Montrez-lui maintenant comment l&apos;utiliser :</p>
             <a href={done.link} target="_blank" className="font-semibold text-clay underline">Ouvrir son écran vendeur</a>
             <p className="text-muted">Il peut écrire « LIEN » sur WhatsApp à tout moment pour recevoir un nouveau lien (valable 24 h).</p>
@@ -147,8 +148,9 @@ export default function FieldSignupPage() {
               {locating ? "Recherche de la position…" : gps ? "Reprendre la position" : "Prendre la position ici"}
             </Button>
             {gps && (
-              <p className={gps.accuracy > 50 ? "text-clay-dark" : "text-forest"}>
-                ✓ {gps.lat.toFixed(5)}, {gps.lng.toFixed(5)} (précision ± {gps.accuracy} m{gps.accuracy > 50 ? " : rapprochez-vous du stand, à découvert, et reprenez" : ""})
+              <p className={`flex items-start gap-2 ${gps.accuracy > 50 ? "text-clay-dark" : "text-forest"}`}>
+                {gps.accuracy > 50 ? <AlertIcon size={17} className="mt-0.5 shrink-0" /> : <CheckIcon size={16} className="mt-0.5 shrink-0" />}
+                <span>{gps.lat.toFixed(5)}, {gps.lng.toFixed(5)}, à {gps.accuracy} m près{gps.accuracy > 50 && " : rapprochez-vous du stand, à découvert, et reprenez"}</span>
               </p>
             )}
           </div>
@@ -157,7 +159,7 @@ export default function FieldSignupPage() {
         <Panel title="4. Menu">
           <div className="flex flex-col gap-3 p-4">
             {lines.map((l, i) => (
-              <div key={l.key} className="flex flex-col gap-2 rounded-xl bg-sand p-3">
+              <div key={l.key} className="flex flex-col gap-2 rounded-2xl bg-sand p-3">
                 <div className="flex gap-2">
                   <input aria-label={`Plat ${i + 1}`} placeholder="Plat" maxLength={120} className={`${inputCls} min-w-0 flex-1`} value={l.name} onChange={(e) => setLine(l.key, { name: e.target.value })} />
                   <input aria-label={`Prix du plat ${i + 1}`} placeholder="Prix" type="number" min={50} max={100000} step={25} inputMode="numeric" className={`${inputCls} w-28`} value={l.price} onChange={(e) => setLine(l.key, { price: e.target.value })} />

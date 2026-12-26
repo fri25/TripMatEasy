@@ -1,17 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ForkIcon } from "@/components/icons";
+import { FORWARD } from "@/components/motion/Screen";
+import { HeaderThread } from "@/components/motion/Thread";
+import { CTA_SOFT } from "@/components/ui";
 import { day, money } from "@/lib/format";
 import { downloadDocument } from "@/lib/receipts";
 import type { Booking } from "@/lib/types";
 
 const STATUS: Partial<Record<Booking["status"], [string, string]>> = {
-  paid: ["PAYÉE", "bg-forest text-white"],
-  confirmed: ["CONFIRMÉE PAR L'HÔTEL", "bg-forest text-white"],
-  completed: ["SÉJOUR TERMINÉ", "bg-sand-deep text-ink"],
-  cancelled: ["ANNULÉE", "bg-blush text-clay-dark"],
-  refunded: ["REMBOURSÉE", "bg-blush text-clay-dark"],
-  to_refund: ["REMBOURSEMENT EN COURS", "bg-blush text-clay-dark"],
+  paid: ["Payée", "bg-clay text-white"],
+  confirmed: ["Confirmée par l'hôtel", "bg-clay text-white"],
+  completed: ["Séjour terminé", "bg-sand-deep text-ink"],
+  cancelled: ["Annulée", "bg-blush text-clay-dark"],
+  refunded: ["Remboursée", "bg-blush text-clay-dark"],
+  to_refund: ["Remboursement en cours", "bg-blush text-clay-dark"],
 };
 
 const METHOD: Record<string, string> = { mtn_momo: "MTN MoMo", moov_money: "Moov Money" };
@@ -48,30 +53,32 @@ export function BookingPass({ booking, onClose }: { booking: Booking; onClose: (
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Réservation ${booking.reference}`} className="fixed inset-0 z-50 overflow-y-auto bg-sand">
-      <div className="mx-auto flex min-h-full max-w-md flex-col gap-4 p-4">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold text-muted">À montrer à l&apos;accueil de l&apos;hôtel</p>
-          <button onClick={onClose} className="h-10 rounded-full bg-white px-4 text-sm font-semibold">Fermer</button>
+    <div role="dialog" aria-modal="true" aria-label={`Réservation ${booking.reference}`} className="bg-weave fixed inset-0 z-50 overflow-y-auto [animation:tz-iris-in_0.7s_var(--ease-thread)_both]">
+      <div className="mx-auto flex min-h-full max-w-md flex-col gap-4 p-4 pb-8">
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <p className="text-[16px] font-bold text-white">À montrer à l&apos;accueil de l&apos;hôtel</p>
+          <button onClick={onClose} autoFocus className={CTA_SOFT}>Fermer</button>
         </div>
 
-        <section className="overflow-hidden rounded-[22px] bg-white text-ink shadow-float">
-          <div className={`px-5 py-3 text-center text-sm font-bold tracking-wide ${label}`}>{status}</div>
-          <div className="flex flex-col gap-4 p-5">
-            <div className="text-center">
-              <p className="text-xs font-semibold tracking-wide text-muted uppercase">Référence</p>
-              <p className="font-mono text-3xl font-bold tracking-wider">{booking.reference}</p>
-            </div>
-
+        <section className="rise overflow-hidden rounded-[34px] bg-white text-ink shadow-lift [--wait:250ms]">
+          <div className={`relative isolate overflow-hidden px-5 py-7 text-center ${label}`}>
+            <HeaderThread className="-top-16 left-1/2 -z-10 w-[460px] -translate-x-1/2 opacity-15" stroke="currentColor" />
+            <p className="text-[14px] font-bold opacity-90">{status}</p>
+            <p className="pt-1 text-[13px] opacity-85">Référence</p>
+            <p className="font-mono text-[30px] leading-tight font-bold tracking-wider break-all">{booking.reference}</p>
+          </div>
+          {/* Bord perforé du billet */}
+          <div aria-hidden className="mx-5 -mt-px border-t-[3px] border-dotted border-sand-deep" />
+          <div className="flex flex-col gap-5 p-5">
             <div>
-              <p className="font-display text-xl font-semibold">{booking.partner.name}</p>
+              <p className="font-display text-[24px] leading-tight font-extrabold">{booking.partner.name}</p>
               {(booking.partner.district || booking.partner.address) && (
-                <p className="text-sm text-muted">{[booking.partner.district, booking.partner.address].filter(Boolean).join(" · ")}</p>
+                <p className="text-[15px] text-muted">{[booking.partner.district, booking.partner.address].filter(Boolean).join(" · ")}</p>
               )}
-              {booking.partner.phone && <a href={`tel:${booking.partner.phone}`} className="text-sm font-semibold text-forest">{booking.partner.phone}</a>}
+              {booking.partner.phone && <a href={`tel:${booking.partner.phone}`} className="flex min-h-11 items-center text-[16px] font-bold text-clay">{booking.partner.phone}</a>}
             </div>
 
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[15px]">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-[17px]">
               <Item label="Arrivée" value={day(booking.check_in)} />
               <Item label="Départ" value={day(booking.check_out)} />
               <Item label="Chambre" value={`${booking.room_type.name}${booking.rooms > 1 ? ` × ${booking.rooms}` : ""}`} />
@@ -81,22 +88,25 @@ export function BookingPass({ booking, onClose }: { booking: Booking; onClose: (
             </dl>
 
             {payment ? (
-              <div className="rounded-2xl bg-mint px-4 py-3 text-[14px]">
-                <p className="font-semibold">Payé par {METHOD[payment.method] ?? payment.method}{payment.paid_at && ` le ${day(payment.paid_at)}`}</p>
+              <div className="rounded-[24px] bg-mint px-4 py-3.5 text-[15px] leading-relaxed">
+                <p className="font-bold">Payé par {METHOD[payment.method] ?? payment.method}{payment.paid_at && ` le ${day(payment.paid_at)}`}</p>
                 <p>Paiement <span className="font-mono font-semibold">{payment.reference}</span></p>
                 {receipt && <p>Reçu <span className="font-mono font-semibold">{receipt}</span></p>}
               </div>
             ) : (
-              <p className="rounded-2xl bg-blush px-4 py-3 text-[14px] text-clay-dark">Aucun paiement confirmé pour cette réservation.</p>
+              <p className="rounded-[24px] bg-blush px-4 py-3.5 text-[15px] text-clay-dark">Aucun paiement confirmé pour cette réservation.</p>
             )}
           </div>
         </section>
 
-        {receipt && (
-          <button onClick={openReceipt} className="h-12 rounded-2xl border-2 border-forest bg-white text-sm font-semibold text-forest">Ouvrir le reçu PDF</button>
+        {receipt && <button onClick={openReceipt} className={`${CTA_SOFT} h-14!`}>Ouvrir le reçu PDF</button>}
+        {["paid", "confirmed"].includes(booking.status) && (
+          <Link href={`/hotels/${booking.partner.slug}#a-cote`} transitionTypes={FORWARD} className="press flex h-14 items-center justify-center gap-2 rounded-full bg-sun px-5 text-[16px] font-extrabold text-night hover:text-night">
+            <ForkIcon /> Où manger près de l&apos;hôtel
+          </Link>
         )}
-        {message && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 text-sm text-clay-dark">{message}</p>}
-        <p className="text-center text-xs text-muted">L&apos;hôtel peut vérifier cette référence dans son espace partenaire.</p>
+        {message && <p role="alert" className="rise rounded-[24px] bg-blush px-4 py-3.5 text-[15px] text-clay-dark">{message}</p>}
+        <p className="text-center text-[13px] text-mint-ink">L&apos;hôtel peut vérifier cette référence dans son espace partenaire.</p>
       </div>
     </div>
   );
@@ -105,8 +115,8 @@ export function BookingPass({ booking, onClose }: { booking: Booking; onClose: (
 function Item({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="font-semibold">{value}</dd>
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className="font-bold">{value}</dd>
     </div>
   );
 }

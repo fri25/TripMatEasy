@@ -18,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use App\Support\Phone;
 
 /**
  * Webhook de l'API WhatsApp Business : le partenaire agit depuis WhatsApp.
@@ -72,7 +73,7 @@ class WhatsAppWebhookController extends Controller
             return; // Meta renvoie parfois le même message : déjà traité
         }
 
-        $from = preg_replace('/\D/', '', (string) ($message['from'] ?? ''));
+        $from = ltrim((string) Phone::normalize('+'.preg_replace('/\D/', '', (string) ($message['from'] ?? ''))), '+');
         $partners = $this->partnersFor($from);
         if ($partners->isEmpty()) {
             return; // numéro inconnu : on ignore (agents, spam)
@@ -100,13 +101,13 @@ class WhatsAppWebhookController extends Controller
 
         return match ($parts[0]) {
             'booking.confirm' => ($b = Booking::whereIn('partner_id', $ids)->find($parts[1] ?? 0))
-                ? ($this->actions->confirmBooking($b) ? "✓ Réservation {$b->reference} confirmée. Le client est prévenu." : "La réservation {$b->reference} n'est plus à confirmer ({$b->status->label()}).")
+                ? ($this->actions->confirmBooking($b) ? "Réservation {$b->reference} confirmée. Le client est prévenu." : "La réservation {$b->reference} n'est plus à confirmer ({$b->status->label()}).")
                 : 'Réservation introuvable pour votre établissement.',
             'group.confirm' => ($m = GroupBooking::find($parts[1] ?? 0)) && $ids->contains((int) ($parts[2] ?? 0))
-                ? (($n = $this->actions->confirmGroup($m, Partner::find($parts[2]))) ? "✓ {$n} chambre(s) de la mission {$m->reference} confirmée(s)." : "La mission {$m->reference} est déjà confirmée.")
+                ? (($n = $this->actions->confirmGroup($m, Partner::find($parts[2]))) ? "{$n} chambre(s) de la mission {$m->reference} confirmée(s)." : "La mission {$m->reference} est déjà confirmée.")
                 : 'Mission introuvable pour votre établissement.',
             'order.advance' => ($o = Order::whereIn('partner_id', $ids)->find($parts[1] ?? 0))
-                ? (($s = $this->actions->advanceOrder($o)) ? "✓ Commande {$o->reference} : {$s->label()}.".$this->nextHint($s) : "La commande {$o->reference} est déjà {$o->status->label()}.")
+                ? (($s = $this->actions->advanceOrder($o)) ? "Commande {$o->reference} : {$s->label()}.".$this->nextHint($s) : "La commande {$o->reference} est déjà {$o->status->label()}.")
                 : 'Commande introuvable pour votre établissement.',
             default => 'Action inconnue.',
         };

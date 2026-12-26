@@ -63,7 +63,7 @@ class CsvReader
     }
 
     /**
-     * Numéro béninois au format +229XXXXXXXX(XX). Accepte espaces, points, tirets, 00229.
+     * Numéro béninois au format +22901XXXXXXXX (ancien numéro à 8 chiffres complété par 01). Accepte espaces, points, tirets, 00229.
      * Renvoie null si vide, false si invalide.
      */
     public static function phone(?string $value): string|false|null
@@ -71,12 +71,8 @@ class CsvReader
         if ($value === null) {
             return null;
         }
-        $digits = preg_replace('/[\s.\-()]/', '', $value);
-        $digits = preg_replace('/^00/', '+', $digits);
-        if (preg_match('/^\d{8}$|^\d{10}$/', $digits)) {
-            $digits = '+229'.$digits;
-        }
+        $phone = Phone::normalize($value);
 
-        return preg_match('/^\+229\d{8,10}$/', $digits) ? $digits : false;
+        return Phone::isValid($phone) ? $phone : false;
     }
 }

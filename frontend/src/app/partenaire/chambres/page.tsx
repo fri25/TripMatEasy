@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Button, Empty, Field, inputCls, Loading, PageTitle, Panel } from "@/components/dashboard/ui";
+import { ArrowIcon, PlusIcon } from "@/components/icons";
 import { errorMessage, useResource } from "@/lib/dashboard";
 import { money } from "@/lib/format";
 import { useToday } from "@/lib/useToday";
@@ -53,7 +54,7 @@ export default function RoomsPage() {
 
   return (
     <>
-      <PageTitle title="Chambres et calendrier" subtitle="Tarifs par nuit, nombre de chambres et fermetures ponctuelles." action={<Button onClick={() => setEditing({ ...EMPTY })}>+ Type de chambre</Button>} />
+      <PageTitle title="Chambres et calendrier" subtitle="Tarifs par nuit, nombre de chambres et fermetures ponctuelles." action={<Button onClick={() => setEditing({ ...EMPTY })}><PlusIcon size={15} /> Type de chambre</Button>} />
 
       {editing && (
         <Panel title={editing.id ? `Modifier « ${editing.name} »` : "Nouveau type de chambre"} className="mb-5">
@@ -143,7 +144,7 @@ function Calendar({
     <Panel
       title="Calendrier des disponibilités"
       action={
-        <select value={roomId} onChange={(e) => onRoom(Number(e.target.value))} className="h-9 rounded-xl border-2 border-line bg-white px-2 text-sm font-semibold">
+        <select value={roomId} onChange={(e) => onRoom(Number(e.target.value))} className="h-9 rounded-2xl border-2 border-line bg-white px-2 text-sm font-semibold">
           {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
       }
@@ -153,8 +154,8 @@ function Calendar({
           Nombre de chambres « {room?.name} » ouvertes chaque nuit. Mettez 0 pour fermer une date. Par défaut : {room?.quantity}.
         </p>
         <div className="flex items-center justify-between">
-          <Button size="sm" variant="ghost" disabled={offset === 0} onClick={() => setOffset((o) => o - 1)}>← 14 jours</Button>
-          <Button size="sm" variant="ghost" onClick={() => setOffset((o) => o + 1)}>14 jours →</Button>
+          <Button size="sm" variant="ghost" disabled={offset === 0} onClick={() => setOffset((o) => o - 1)}><ArrowIcon size={14} className="rotate-180" /> 14 jours</Button>
+          <Button size="sm" variant="ghost" onClick={() => setOffset((o) => o + 1)}>14 jours <ArrowIcon size={14} /></Button>
         </div>
         {!data ? <Loading /> : (
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
@@ -162,7 +163,7 @@ function Calendar({
               const value = draft[d.date] ?? d.stock;
               const free = value - d.booked;
               return (
-                <label key={d.date} className={`flex flex-col gap-1 rounded-xl border-2 p-2 text-center ${draft[d.date] !== undefined ? "border-clay" : d.custom ? "border-sand-deep" : "border-transparent"} ${value === 0 ? "bg-line" : "bg-sand"}`}>
+                <label key={d.date} className={`flex flex-col gap-1 rounded-2xl border-2 p-2 text-center ${draft[d.date] !== undefined ? "border-clay" : d.custom ? "border-sand-deep" : "border-transparent"} ${value === 0 ? "bg-line" : "bg-sand"}`}>
                   <span className="text-[11px] text-muted capitalize">{weekday.format(new Date(d.date))}</span>
                   <span className="text-xs font-semibold">{dayNum.format(new Date(d.date))}</span>
                   <input

@@ -46,14 +46,14 @@ class PaymentWebhookTest extends TestCase
         config(['services.payment_gateway' => 'fake']);
         FakeGateway::reset();
 
-        Sanctum::actingAs(User::where('phone', '+22990000001')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
         $booking = $this->postJson('/api/v1/bookings', [
             'room_type_id' => RoomType::where('name', 'Chambre climatisée')->value('id'),
             'check_in' => today()->addDays(3)->toDateString(),
             'check_out' => today()->addDays(5)->toDateString(),
         ])->assertCreated()->json();
         $payment = $this->postJson('/api/v1/payments', [
-            'payable_type' => 'booking', 'payable_id' => $booking['id'], 'method' => 'mtn_momo', 'phone' => '+22990000001',
+            'payable_type' => 'booking', 'payable_id' => $booking['id'], 'method' => 'mtn_momo', 'phone' => '+2290190000001',
         ])->assertCreated()->json();
 
         $this->booking = Booking::findOrFail($booking['id']);

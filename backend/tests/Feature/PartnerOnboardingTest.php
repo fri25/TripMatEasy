@@ -30,16 +30,16 @@ class PartnerOnboardingTest extends TestCase
 
     public function test_admin_assigns_existing_establishment_to_its_real_owner(): void
     {
-        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
 
         $this->putJson("/api/v1/admin/partners/{$this->hotel->id}/owner", [
-            'owner_name' => 'Moussa', 'owner_phone' => '+22997112233',
-            'payout_phone' => '+22997112233', 'payout_method' => 'moov_money',
+            'owner_name' => 'Moussa', 'owner_phone' => '+2290197112233',
+            'payout_phone' => '+2290197112233', 'payout_method' => 'moov_money',
         ])->assertOk()
-            ->assertJsonPath('owner.phone', '+22997112233')
+            ->assertJsonPath('owner.phone', '+2290197112233')
             ->assertJsonPath('payout_method', 'moov_money');
 
-        $owner = User::where('phone', '+22997112233')->first();
+        $owner = User::where('phone', '+2290197112233')->first();
         $this->assertSame('partner', $owner->role->value);
         $this->assertSame($owner->id, $this->hotel->fresh()->owner_id);
         $this->assertSame(1, Partner::where('name', $this->hotel->name)->count(), 'pas de doublon');
@@ -51,7 +51,7 @@ class PartnerOnboardingTest extends TestCase
 
     public function test_admin_sets_status_and_verification_independently(): void
     {
-        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
         $url = "/api/v1/admin/partners/{$this->hotel->id}/status";
 
         // Publié sans visite : visible, sans badge
@@ -75,9 +75,9 @@ class PartnerOnboardingTest extends TestCase
         Sanctum::actingAs($this->hotel->owner);
         $this->putJson("/api/v1/admin/partners/{$this->hotel->id}/owner", [])->assertForbidden();
 
-        Sanctum::actingAs(User::where('phone', '+22990000000')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
         $this->putJson("/api/v1/admin/partners/{$this->hotel->id}/owner", [
-            'owner_name' => 'X', 'owner_phone' => '97112233', 'payout_phone' => '+22997112233', 'payout_method' => 'mtn_momo',
+            'owner_name' => 'X', 'owner_phone' => '971122', 'payout_phone' => '+2290197112233', 'payout_method' => 'mtn_momo',
         ])->assertUnprocessable()->assertJsonValidationErrors('owner_phone');
     }
 
@@ -108,7 +108,7 @@ class PartnerOnboardingTest extends TestCase
     public function test_partner_cannot_touch_another_establishments_photos(): void
     {
         $photo = $this->hotel->photos()->first();
-        Sanctum::actingAs(User::create(['phone' => '+22997000000', 'name' => 'Autre', 'role' => 'partner']));
+        Sanctum::actingAs(User::create(['phone' => '+2290197000000', 'name' => 'Autre', 'role' => 'partner']));
 
         $this->deleteJson("/api/v1/partner/photos/{$photo->id}")->assertNotFound();
         $this->assertNotNull($photo->fresh());

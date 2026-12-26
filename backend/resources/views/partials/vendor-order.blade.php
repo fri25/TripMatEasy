@@ -9,7 +9,7 @@
   @if($order->payment_mode->value === 'on_site')
     <div class="cash">À ENCAISSER : {{ number_format($order->total_amount, 0, ',', ' ') }} FCFA</div>
   @else
-    <div class="paid">✓ Déjà payée en ligne ({{ number_format($order->subtotal + $order->delivery_fee, 0, ',', ' ') }} FCFA pour vous)</div>
+    <div class="paid">@include('partials.icon', ['name' => 'check', 'size' => 16]) Déjà payée en ligne ({{ number_format($order->subtotal + $order->delivery_fee, 0, ',', ' ') }} FCFA pour vous)</div>
   @endif
   @if($step)
     <form method="post" action="{{ request()->fullUrl() }}">

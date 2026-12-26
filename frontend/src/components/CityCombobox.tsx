@@ -86,7 +86,7 @@ export function CityCombobox({
         className={`w-full min-w-0 ${inputClassName}`}
       />
       {open && (
-        <ul id={`${id}-list`} role="listbox" aria-label={label} className="absolute top-full left-0 z-40 mt-2 max-h-72 w-full min-w-56 overflow-auto rounded-2xl bg-white p-1.5 text-ink shadow-float">
+        <ul id={`${id}-list`} role="listbox" aria-label={label} className="absolute top-full left-0 z-40 mt-2 max-h-72 w-full min-w-56 overflow-auto rounded-[22px] bg-white p-1.5 text-ink shadow-lift animate-[tz-drop_0.3s_var(--ease-soft)]">
           {results.length ? (
             results.map((c) => (
               <li
@@ -99,7 +99,7 @@ export function CityCombobox({
                   pick(c.slug);
                 }}
                 onMouseEnter={() => setActive(results.indexOf(c))}
-                className={`cursor-pointer rounded-xl px-3 py-2.5 text-[15px] ${c === highlighted ? "bg-mint text-forest" : ""} ${c.slug === value ? "font-semibold" : ""}`}
+                className={`cursor-pointer rounded-[16px] px-3 py-2.5 text-[16px] transition-colors ${c === highlighted ? "bg-mint text-forest" : ""} ${c.slug === value ? "font-semibold" : ""}`}
               >
                 {c.name}
               </li>

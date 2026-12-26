@@ -11,21 +11,21 @@ import { ActiveNavLinks, NavLinks } from "./TopNavLinks";
  */
 export function TopNav() {
   return (
-    <header className="sticky top-0 z-30 hidden border-b border-line bg-cream/90 text-ink backdrop-blur-md lg:block">
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-8 px-8">
-        <Link href="/" aria-label="Tripizi, accueil" className="flex items-center">
-          <Logo className="h-10 w-auto" />
+    <header style={{ viewTransitionName: "tz-topnav" }} className="sticky top-0 z-30 hidden border-b border-line bg-cream/95 text-ink backdrop-blur-md lg:block">
+      <div className="mx-auto flex h-[76px] max-w-6xl items-center gap-8 px-8">
+        <Link href="/" aria-label="Tripizi, accueil" className="logo-draw flex items-center">
+          <Logo draw="haut" className="h-11 w-auto" />
         </Link>
 
         <Suspense fallback={<NavLinks pathname="" />}>
           <ActiveNavLinks />
         </Suspense>
 
-        <Link href="/structure/missions/nouvelle" className="flex h-10 items-center gap-2 rounded-full border-2 border-forest/15 px-4 text-sm font-bold text-forest hover:border-forest/40 hover:text-forest">
+        <Link href="/structure/missions/nouvelle" className="press flex h-11 items-center gap-2 rounded-full border-2 border-forest/15 px-4 text-sm font-bold text-forest hover:border-forest/40 hover:text-forest">
           <GroupIcon size={18} />
           Réservation de groupe
         </Link>
-        <Link href="/reservations" aria-label="Mon compte" className="flex size-10 items-center justify-center rounded-full bg-forest text-white hover:text-white">
+        <Link href="/reservations" aria-label="Mon compte" className="press flex size-11 items-center justify-center rounded-full bg-forest text-white hover:text-white">
           <UserIcon />
         </Link>
       </div>

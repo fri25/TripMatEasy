@@ -16,13 +16,13 @@
  * Quand une réponse vient du cache, la page est prévenue (message « cached ») pour
  * afficher la date des données.
  */
-const VERSION = "tripizi-v4"; // nouvelle identité : les anciennes copies (Mission&Séjour) sont effacées
+const VERSION = "tripizi-v5"; // logo officiel : mêmes noms de fichiers, donc les anciennes copies doivent être effacées
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const CATALOG = `${VERSION}-catalog`;
 const PRIVATE = `${VERSION}-private`;
 
-const PRECACHE = ["/", "/hors-ligne", "/reservations", "/recus", "/aide", "/vodun-days", "/manifest.webmanifest", "/icons/icon.svg"];
+const PRECACHE = ["/", "/hors-ligne", "/reservations", "/recus", "/aide", "/vodun-days", "/manifest.webmanifest", "/icons/tripizi.svg"];
 const CATALOG_API = /\/api\/v1\/(cities|hotels|eateries|partners\/[^/?]+)(\?|$)/;
 const PRIVATE_API = /\/api\/v1\/(me|bookings(\/\d+)?|orders(\/\d+)?|documents(\/[A-Z]{3}-\d{4}-\d+)?|partner\/(establishments|profile|bookings|orders|payouts))(\?|$)/;
 const PAGE_TIMEOUT = 4000; // au-delà, on montre la copie en cache plutôt que de laisser attendre
@@ -168,7 +168,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /\.(woff2|svg|png|ico)$/.test(url.pathname)) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /\.(woff2|svg|png|webp|ico)$/.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
     return;
   }

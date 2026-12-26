@@ -52,7 +52,7 @@ export default function TransactionsPage() {
                     <td className="tabular-nums">{money(commission)}</td>
                     <td>
                       {p.payouts.map((o) => (
-                        <span key={o.id} className="flex items-center gap-1.5 text-xs whitespace-nowrap">
+                        <span key={o.id} className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px]">
                           {o.partner.name} · {money(o.net_amount)} F <StatusBadge status={o.status} map={PAYOUT_STATUS} />
                         </span>
                       ))}

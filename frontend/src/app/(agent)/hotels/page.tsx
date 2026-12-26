@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { HotelResult } from "@/components/HotelResult";
 import { ClearFilters, FilterGroup, FilterLink, ResultsShell, ResultsSkeleton, searchLink, SortLinks } from "@/components/Results";
+import { Screen } from "@/components/motion/Screen";
 import { SearchBar } from "@/components/SearchBar";
 import { EmptyState } from "@/components/ui";
 import { catalog, cityName } from "@/lib/api";
@@ -13,16 +14,16 @@ export const metadata: Metadata = { title: "Hôtels" };
 
 const str = (v: string | string[] | undefined) => (typeof v === "string" && v ? v : undefined);
 
-/** Résultats de recherche d'hôtels, disposés comme sur les sites de réservation. */
+/** Résultats de recherche d'hôtels. */
 export default function HotelsPage({ searchParams }: PageProps<"/hotels">) {
   return (
-    <>
+    <Screen>
       <Suspense fallback={<ResultsSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
       <div className="h-4 lg:h-16" />
       <BottomNav />
-    </>
+    </Screen>
   );
 }
 
@@ -58,7 +59,7 @@ async function Results({ searchParams }: Pick<PageProps<"/hotels">, "searchParam
       search={<SearchBar key={`${city}|${checkIn}|${checkOut}`} path="/hotels" city={city} checkIn={checkIn} checkOut={checkOut} cities={cities} />}
       activeFilters={activeFilters}
       sorted={!!sort}
-      count={`${name} : ${shown.length} établissement${shown.length > 1 ? "s" : ""} trouvé${shown.length > 1 ? "s" : ""}`}
+      count={`${shown.length} établissement${shown.length > 1 ? "s" : ""}`}
       filters={
         <>
           <FilterGroup>
@@ -66,13 +67,15 @@ async function Results({ searchParams }: Pick<PageProps<"/hotels">, "searchParam
               Vérifié sur place
             </FilterLink>
           </FilterGroup>
-          <FilterGroup title="Équipements">
-            {amenityFacets(hotels).map((f) => (
-              <FilterLink key={f.code} href={toggle(f.code)} checked={picked.includes(f.code)} count={f.count}>
-                {f.label}
-              </FilterLink>
-            ))}
-          </FilterGroup>
+          {amenityFacets(hotels).length > 0 && (
+            <FilterGroup title="Équipements">
+              {amenityFacets(hotels).map((f) => (
+                <FilterLink key={f.code} href={toggle(f.code)} checked={picked.includes(f.code)} count={f.count}>
+                  {f.label}
+                </FilterLink>
+              ))}
+            </FilterGroup>
+          )}
           {activeFilters > 0 && <ClearFilters href={link({ equipements: undefined, verifie: undefined })} />}
         </>
       }

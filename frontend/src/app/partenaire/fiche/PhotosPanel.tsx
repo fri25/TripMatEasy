@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button, Panel } from "@/components/dashboard/ui";
+import { PlusIcon } from "@/components/icons";
 import { photoUrl } from "@/lib/api";
 import { errorMessage } from "@/lib/dashboard";
 import type { Photo } from "@/lib/types";
@@ -73,7 +74,7 @@ export function PhotosPanel({ initial }: { initial: Photo[] }) {
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => upload(e.target.files)} />
 
         {onlyIllustrations ? (
-          <p className="rounded-xl bg-blush px-3.5 py-2.5 text-sm text-clay-dark">
+          <p className="rounded-2xl bg-blush px-3.5 py-2.5 text-sm text-clay-dark">
             Ces images sont des <strong>illustrations provisoires</strong>, pas votre établissement. Ajoutez vos vraies photos : elles les remplaceront
             automatiquement.
           </p>
@@ -87,15 +88,15 @@ export function PhotosPanel({ initial }: { initial: Photo[] }) {
           <button
             type="button"
             onClick={() => input.current?.click()}
-            className="flex h-36 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-sand-deep text-sm text-muted hover:border-clay hover:text-clay"
+            className="flex h-36 flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed border-sand-deep text-sm text-muted hover:border-clay hover:text-clay"
           >
-            <span className="text-2xl">+</span>
+            <PlusIcon size={24} />
             Ajouter vos premières photos
           </button>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {photos.map((p, i) => (
-              <li key={p.id} className="group relative overflow-hidden rounded-xl bg-sand">
+              <li key={p.id} className="group relative overflow-hidden rounded-2xl bg-sand">
                 {/* eslint-disable-next-line @next/next/no-img-element -- miniatures déjà compressées par l'API */}
                 <img src={photoUrl(p.path)} alt={p.alt ?? ""} loading="lazy" className={`aspect-[4/3] w-full object-cover ${isIllustration(p) ? "opacity-60" : ""}`} />
                 {i === 0 && <span className="absolute top-2 left-2 rounded-lg bg-forest px-2 py-0.5 text-[11px] font-semibold text-white">Couverture</span>}

@@ -47,8 +47,8 @@ class BookingHoldTest extends TestCase
 
         $this->room = RoomType::where('name', 'Chambre climatisée')->firstOrFail();
         $this->room->update(['quantity' => 1]); // une seule chambre : la dernière
-        $this->agent = User::where('phone', '+22990000001')->firstOrFail();
-        $this->other = User::create(['phone' => '+22990000011', 'name' => 'Autre agent']);
+        $this->agent = User::where('phone', '+2290190000001')->firstOrFail();
+        $this->other = User::create(['phone' => '+2290190000011', 'name' => 'Autre agent']);
     }
 
     protected function tearDown(): void
@@ -209,7 +209,7 @@ class BookingHoldTest extends TestCase
 
     public function test_the_admin_can_change_the_delay(): void
     {
-        Sanctum::actingAs(User::where('phone', '+22990000000')->firstOrFail());
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->firstOrFail());
 
         $this->putJson('/api/v1/admin/settings', ['booking_hold_minutes' => 20])->assertOk()->assertJsonPath('booking_hold_minutes', 20);
         $this->putJson('/api/v1/admin/settings', ['booking_hold_minutes' => 2])->assertUnprocessable();

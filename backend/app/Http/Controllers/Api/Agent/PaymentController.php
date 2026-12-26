@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
+use App\Support\Phone;
 
 /**
  * Lance un paiement Mobile Money pour une réservation, une commande ou une mission de groupe.
@@ -37,8 +38,8 @@ class PaymentController extends Controller
             // Mobile Money : numéro béninois obligatoire. Carte : numéro facultatif, international accepté.
             'phone' => ['required_unless:method,card', 'nullable', 'regex:/^\+\d{8,15}$/'],
         ], ['method.in' => 'Moyen de paiement indisponible.']);
-        if ($data['method'] !== PaymentMethod::Card->value && ! preg_match('/^\+229\d{8,10}$/', (string) $data['phone'])) {
-            throw ValidationException::withMessages(['phone' => 'Numéro Mobile Money béninois attendu (+229…).']);
+        if ($data['method'] !== PaymentMethod::Card->value && ! Phone::isValid($data['phone'] ?? null)) {
+            throw ValidationException::withMessages(['phone' => 'Numéro Mobile Money béninois attendu (+229 01…).']);
         }
         $user = $request->user();
 

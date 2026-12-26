@@ -1,26 +1,20 @@
 import { rating, scoreLabel } from "@/lib/format";
 import type { Partner } from "@/lib/types";
+import { StarIcon } from "./icons";
 
-/**
- * Note des agents dans un carré foncé, avec l'appréciation et le nombre d'avis à côté
- * (disposition des sites de réservation). Sans avis : « Nouveau ».
- */
-export function ScoreBadge({ partner, size = "md", align = "right" }: { partner: Pick<Partner, "rating_avg" | "reviews_count">; size?: "sm" | "md"; align?: "left" | "right" }) {
+/** Note des clients dans une pastille, avec l'appréciation et le nombre d'avis. Sans avis : « Nouveau ». */
+export function ScoreBadge({ partner, size = "md", align = "right", endOnPc = false }: { partner: Pick<Partner, "rating_avg" | "reviews_count">; size?: "sm" | "md"; align?: "left" | "right"; endOnPc?: boolean }) {
   if (!partner.reviews_count) {
-    return <span className="self-start rounded-md bg-mint px-2 py-1 text-[11px] font-semibold text-forest">Nouveau</span>;
+    return <span className="shrink-0 self-start rounded-full bg-mint px-3 py-1.5 text-[13px] font-bold text-forest">Nouveau</span>;
   }
-  const box = size === "sm" ? "size-8 text-[13px]" : "size-10 text-base";
   return (
-    <span className={`flex items-center gap-2 ${align === "right" ? "flex-row" : "flex-row-reverse justify-end"}`}>
-      <span className={`flex flex-col leading-tight ${align === "right" ? "items-end text-right" : "items-start"}`}>
-        <span className={`font-semibold ${size === "sm" ? "text-[13px]" : "text-[15px]"}`}>{scoreLabel(partner.rating_avg)}</span>
-        <span className="text-[11px] text-muted">{partner.reviews_count} avis</span>
-      </span>
-      <span
-        aria-label={`Note ${rating(partner.rating_avg)} sur 5`}
-        className={`flex shrink-0 items-center justify-center rounded-[8px_8px_8px_0] bg-forest font-display font-bold text-white ${box}`}
-      >
+    <span className={`flex shrink-0 flex-col gap-1 ${align === "right" ? "items-end text-right" : `items-start ${endOnPc ? "lg:items-end" : ""}`}`}>
+      <span aria-label={`Note ${rating(partner.rating_avg)} sur 5`} className={`flex items-center gap-1 rounded-full bg-forest font-display font-extrabold text-white ${size === "sm" ? "px-2.5 py-1 text-[14px]" : "px-3 py-1.5 text-[16px]"}`}>
+        <StarIcon size={size === "sm" ? 13 : 15} fill="currentColor" className="text-sun" />
         {rating(partner.rating_avg)}
+      </span>
+      <span className="text-[12px] leading-tight whitespace-nowrap text-muted">
+        {scoreLabel(partner.rating_avg)} · {partner.reviews_count} avis
       </span>
     </span>
   );

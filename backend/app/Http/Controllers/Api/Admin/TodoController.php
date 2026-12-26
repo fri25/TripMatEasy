@@ -30,7 +30,7 @@ class TodoController extends Controller
         $groups = [
             $this->group('refunds', 'Paiements à rembourser', 'critical',
                 'Argent reçu mais réservation ou commande impossible à honorer. Remboursez le client puis marquez-le remboursé.',
-                Payment::whereNotNull('refund_required_at')->whereNull('refunded_at')->oldest('refund_required_at'),
+                Payment::with('payable')->whereNotNull('refund_required_at')->whereNull('refunded_at')->oldest('refund_required_at'),
                 fn (Payment $p) => [
                     'id' => $p->id, 'reference' => $p->reference, 'amount' => (int) $p->amount, 'method' => $p->method->value,
                     'payer_phone' => $p->payer_phone, 'reason' => $p->refund_reason, 'since' => $p->refund_required_at,

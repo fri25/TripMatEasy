@@ -1,77 +1,124 @@
+import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BackIcon } from "./icons";
-import { LoopMotif } from "./Logo";
+import { ArrowIcon, BackIcon, BedIcon, CheckIcon, ForkIcon } from "./icons";
+import { BACK } from "./motion/Screen";
+import { HeaderThread, RING, THREAD } from "./motion/Thread";
 import { TopNav } from "./TopNav";
 
-/** Cadre : colonne mobile de 430 px max, pleine largeur sur PC (≥ lg) avec barre de navigation haute. */
+/** Bouton d'action principal, et sa version discrète. */
+export const CTA = "press flex h-14 items-center justify-center gap-2 rounded-full bg-clay px-7 text-[16px] font-bold text-white hover:bg-clay-dark hover:text-white disabled:opacity-60";
+export const CTA_SOFT = "press flex h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-forest shadow-card hover:text-forest disabled:opacity-60";
+
+/** Cadre : colonne mobile de 480 px max, pleine largeur sur PC (≥ lg) avec barre de navigation haute. */
 export function MobileFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-sand lg:max-w-none">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col overflow-x-clip bg-sand lg:max-w-none">
       <TopNav />
       {children}
     </div>
   );
 }
 
-/** Ancien zigzag de l'en-tête : remplacé par la boucle du logo Tripizi. */
-export function Zigzag({ className = "" }: { className?: string }) {
-  return <LoopMotif className={className} />;
-}
-
 export function BackLink({ href, variant = "light", className = "" }: { href: string; variant?: "light" | "glass"; className?: string }) {
   return (
     <Link
-      href={href}
+      href={href as Route}
+      transitionTypes={BACK}
       aria-label="Retour"
-      className={`flex size-11 shrink-0 items-center justify-center rounded-full ${variant === "light" ? "bg-white text-ink" : "bg-white/12 text-white"} ${className}`}
+      className={`press flex size-11 shrink-0 items-center justify-center rounded-full ${variant === "light" ? "bg-white text-ink shadow-card" : "bg-white/12 text-white"} ${className}`}
     >
       <BackIcon />
     </Link>
   );
 }
 
-/** Emplacement photo (couleur sable tant qu'aucune photo n'est fournie). */
-export function PhotoSlot({ src, alt, label, className = "", children }: { src?: string; alt: string; label: string; className?: string; children?: ReactNode }) {
+/** En-tête vert des pages simples (reçus, aide, commandes…) : titre, et la boucle qui traverse le fond. */
+export function PageHeader({ title, subtitle, back, aside }: { title: ReactNode; subtitle?: ReactNode; back?: string; aside?: ReactNode }) {
   return (
-    <div className={`relative flex items-center justify-center overflow-hidden bg-sand-deep text-xs text-muted ${className}`}>
+    <header className="bg-weave relative isolate overflow-hidden rounded-b-[36px] px-5 pt-6 pb-9 text-white lg:rounded-none lg:px-page lg:py-14">
+      <HeaderThread className="-top-16 -right-24 -z-10 w-[420px] opacity-35 lg:-top-20 lg:right-[8%] lg:w-[620px]" />
+      <div className="flex items-start gap-3">
+        {back && <BackLink href={back} variant="glass" className="lg:hidden" />}
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <h1 className="rise font-display text-[28px] text-balance lg:text-5xl">{title}</h1>
+          {subtitle && <p className="rise max-w-xl text-[15px] text-mint-ink [--i:1] lg:text-lg">{subtitle}</p>}
+        </div>
+        {aside}
+      </div>
+    </header>
+  );
+}
+
+/** Emplacement photo. Sans photo : la boucle du logo, avec un lit ou des couverts. `drift` : la photo glisse au défilement. */
+export function PhotoSlot({ src, alt, label, className = "", drift = false, eager = false, empty = "food", children }: { src?: string; alt: string; label: string; className?: string; empty?: "food" | "bed"; drift?: boolean; eager?: boolean; children?: ReactNode }) {
+  return (
+    <div className={`relative flex items-center justify-center overflow-hidden bg-sand-deep text-xs text-muted ${drift ? "drift" : ""} ${className}`}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- images déjà compressées côté API (3G)
-        <img src={src} alt={alt} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+        <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" className="absolute inset-0 size-full object-cover transition-[scale] duration-700 ease-soft group-hover:scale-105" />
       ) : (
-        label
+        <NoPhoto label={label} Icon={empty === "bed" ? BedIcon : ForkIcon} />
       )}
       {children}
     </div>
   );
 }
 
-export function VerifiedBadge({ tone = "white" }: { tone?: "white" | "mint" }) {
+function NoPhoto({ label, Icon }: { label: string; Icon: typeof BedIcon }) {
   return (
-    <span className={`rounded-[10px] px-2.5 py-1.5 text-[11px] font-semibold text-forest ${tone === "white" ? "bg-white" : "bg-mint"}`}>
-      ✓ Vérifié sur place
+    <span className="bg-weave-sand absolute inset-0 flex items-center justify-center">
+      {label && <span className="sr-only">{label} : pas encore de photo</span>}
+      <svg viewBox="0 0 400 230" aria-hidden="true" className="w-[min(66%,230px)] overflow-visible">
+        <path d={THREAD} fill="none" stroke="var(--color-cream)" strokeWidth="20" strokeLinecap="round" />
+        <Icon x={RING.x - 38} y={RING.y - 38} size={76} strokeWidth={1.6} className="text-clay" />
+      </svg>
     </span>
   );
 }
 
-export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+export function VerifiedBadge({ tone = "white" }: { tone?: "white" | "mint" }) {
   return (
-    <div className="flex items-baseline justify-between px-5 pt-5 pb-2.5 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-8 lg:pt-10 lg:pb-4">
-      <h2 className="font-display text-[17px] font-semibold lg:text-2xl">{children}</h2>
-      {action}
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-bold text-forest ${tone === "white" ? "bg-white" : "bg-mint"}`}>
+      <CheckIcon size={13} /> Vérifié sur place
+    </span>
+  );
+}
+
+export function SectionTitle({ children, href, more = "Voir tout" }: { children: ReactNode; href?: string; more?: string }) {
+  return (
+    <div className="reveal [--lift:14px] flex items-center justify-between gap-4 px-5 pt-10 pb-4 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-8 lg:pt-20 lg:pb-6">
+      <h2 className="font-display text-[24px] text-balance lg:text-4xl">{children}</h2>
+      {href && (
+        <Link href={href as Route} className="press group flex h-11 shrink-0 items-center gap-1.5 rounded-full text-[14px] font-bold text-clay hover:text-clay-dark">
+          {more}
+          <ArrowIcon size={16} className="transition-transform duration-300 ease-soft group-hover:translate-x-1" />
+        </Link>
+      )}
     </div>
   );
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <p className="mx-4 rounded-[18px] bg-white p-5 text-center text-sm text-muted lg:mx-auto lg:w-full lg:max-w-6xl">{children}</p>;
+  return <p className="rise mx-4 rounded-[26px] bg-white p-6 text-center text-[15px] text-muted lg:mx-auto lg:w-full lg:max-w-6xl">{children}</p>;
 }
 
-export function CardSkeleton({ count = 2 }: { count?: number }) {
+export function CardSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="flex flex-col gap-2.5 px-4 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-3 lg:gap-5 lg:px-8" aria-busy="true">
+    <div className="nav-hidden-scrollbar flex gap-4 overflow-hidden px-5 pt-10 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-3 lg:px-8" aria-busy="true">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="h-20 animate-pulse rounded-[18px] bg-white lg:h-64" />
+        <div key={i} className="skeleton h-64 w-[62%] shrink-0 rounded-[26px] lg:w-auto" />
+      ))}
+    </div>
+  );
+}
+
+/** Lignes en attente dans une liste (commandes, reçus, missions). */
+export function ListSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="flex flex-col gap-3 px-4 pt-5 lg:mx-auto lg:w-full lg:max-w-3xl lg:px-8 lg:pt-8" aria-busy="true">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="skeleton h-24 rounded-[26px]" />
       ))}
     </div>
   );
@@ -80,9 +127,9 @@ export function CardSkeleton({ count = 2 }: { count?: number }) {
 /** Échec de chargement (réseau) : message clair et bouton pour réessayer. */
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="mx-4 flex flex-col items-center gap-3 rounded-[18px] bg-white p-5 text-center text-sm lg:mx-auto lg:w-full lg:max-w-3xl">
+    <div role="alert" className="rise mx-4 flex flex-col items-center gap-4 rounded-[26px] bg-white p-6 text-center text-[15px] lg:mx-auto lg:w-full lg:max-w-3xl">
       <span className="text-muted">{message}</span>
-      <button onClick={onRetry} className="h-11 rounded-[14px] bg-forest px-5 font-semibold text-white">Réessayer</button>
+      <button onClick={onRetry} className="press h-12 rounded-full bg-forest px-6 font-bold text-white">Réessayer</button>
     </div>
   );
 }

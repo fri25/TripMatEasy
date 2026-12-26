@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback } from "react";
 import { DailyBarChart, type DailyPoint } from "@/components/dashboard/DailyBarChart";
 import { Loading, PageTitle, Panel, StatTile } from "@/components/dashboard/ui";
+import { AlertIcon, ArrowIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/api";
 import { useResource } from "@/lib/dashboard";
 import { TodoBlock } from "./TodoBlock";
@@ -38,9 +39,9 @@ export default function AdminDashboard() {
       {data.pending_partners > 0 && (
         <div className="mb-5 flex flex-col gap-2">
           {data.pending_partners > 0 && (
-            <Link href="/admin/partenaires?status=pending" className="flex items-center justify-between rounded-[14px] bg-[#FCEBC8] px-4 py-3 text-sm text-[#7A4B00]">
-              <span><strong>! {data.pending_partners} établissement{data.pending_partners > 1 ? "s" : ""} à vérifier</strong> sur place avant mise en ligne.</span>
-              <span className="font-semibold">Voir →</span>
+            <Link href="/admin/partenaires?status=pending" className="flex items-center justify-between rounded-[20px] bg-[#FCEBC8] px-4 py-3 text-sm text-[#7A4B00]">
+              <span className="flex items-start gap-2"><AlertIcon size={18} className="mt-px shrink-0" /><span><strong>{data.pending_partners} établissement{data.pending_partners > 1 ? "s" : ""} à vérifier</strong> sur place avant mise en ligne.</span></span>
+              <span className="flex shrink-0 items-center gap-1.5 font-semibold">Voir <ArrowIcon size={14} /></span>
             </Link>
           )}
         </div>

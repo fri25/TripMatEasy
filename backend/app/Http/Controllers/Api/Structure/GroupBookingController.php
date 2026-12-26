@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\Phone;
 
 /**
  * Espace structure : missions de groupe (CDC 4.2).
@@ -40,7 +41,7 @@ class GroupBookingController extends Controller
             'meal_plans.*' => [Rule::enum(MealPlan::class)],
             'members' => ['required', 'array', 'min:1'],
             'members.*.name' => ['required', 'string', 'max:120'],
-            'members.*.phone' => ['required', 'regex:/^\+229\d{8,10}$/'],
+            'members.*.phone' => ['required', Phone::RULE],
             'members.*.job_title' => ['nullable', 'string', 'max:120'],
         ]);
 

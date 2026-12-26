@@ -42,9 +42,9 @@ class WhatsAppFlowTest extends TestCase
         $room = $this->hotel->roomTypes()->first();
 
         return Booking::create([
-            'user_id' => User::where('phone', '+22990000001')->value('id'), 'partner_id' => $this->hotel->id, 'room_type_id' => $room->id,
+            'user_id' => User::where('phone', '+2290190000001')->value('id'), 'partner_id' => $this->hotel->id, 'room_type_id' => $room->id,
             'check_in' => today()->addDay(), 'check_out' => today()->addDays(3), 'nights' => 2, 'rooms' => 1, 'guest_name' => 'Agent démo',
-            'guest_phone' => '+22990000001', 'unit_price' => $room->price_per_night, 'total_amount' => $room->price_per_night * 2, 'status' => BookingStatus::Paid,
+            'guest_phone' => '+2290190000001', 'unit_price' => $room->price_per_night, 'total_amount' => $room->price_per_night * 2, 'status' => BookingStatus::Paid,
         ]);
     }
 
@@ -59,10 +59,10 @@ class WhatsAppFlowTest extends TestCase
 
     public function test_paid_booking_reaches_partner_whatsapp_with_button_and_signed_link(): void
     {
-        $agent = User::where('phone', '+22990000001')->first();
+        $agent = User::where('phone', '+2290190000001')->first();
         Sanctum::actingAs($agent);
         $booking = $this->postJson('/api/v1/bookings', ['room_type_id' => $this->hotel->roomTypes()->first()->id, 'check_in' => today()->addDay()->toDateString(), 'check_out' => today()->addDays(2)->toDateString()])->json();
-        $payment = $this->postJson('/api/v1/payments', ['payable_type' => 'booking', 'payable_id' => $booking['id'], 'method' => 'mtn_momo', 'phone' => '+22990000001'])->json();
+        $payment = $this->postJson('/api/v1/payments', ['payable_type' => 'booking', 'payable_id' => $booking['id'], 'method' => 'mtn_momo', 'phone' => '+2290190000001'])->json();
         $body = json_encode(['id' => 'evt_wa', 'transaction_id' => $payment['provider_transaction_id'], 'status' => 'approved']);
         $this->call('POST', '/api/v1/webhooks/payments', [], [], [], $this->transformHeadersToServerVars(['X-Fake-Signature' => hash_hmac('sha256', $body, config('app.key')), 'Content-Type' => 'application/json']), $body)->assertOk();
 
@@ -79,7 +79,7 @@ class WhatsAppFlowTest extends TestCase
         $this->whatsapp(['from' => '22990000003', 'type' => 'button', 'button' => ['payload' => "booking.confirm:{$b->id}", 'text' => 'Confirmer']])->assertOk();
 
         $this->assertSame(BookingStatus::Confirmed, $b->fresh()->status);
-        $this->assertTrue(NotificationLog::where('template', 'booking_confirmed')->where('to', '+22990000001')->exists());
+        $this->assertTrue(NotificationLog::where('template', 'booking_confirmed')->where('to', '+2290190000001')->exists());
         $this->assertTrue(NotificationLog::where('template', 'reply')->where('body', 'like', '%confirmée%')->exists());
     }
 
@@ -123,7 +123,7 @@ class WhatsAppFlowTest extends TestCase
     {
         $maquis = Partner::where('slug', 'maquis-demo')->first();
         $dish = MenuItem::where('partner_id', $maquis->id)->first();
-        $order = Order::create(['user_id' => User::where('phone', '+22990000001')->value('id'), 'partner_id' => $maquis->id, 'fulfillment' => FulfillmentMode::Pickup, 'subtotal' => $dish->price, 'total_amount' => $dish->price, 'status' => OrderStatus::Received]);
+        $order = Order::create(['user_id' => User::where('phone', '+2290190000001')->value('id'), 'partner_id' => $maquis->id, 'fulfillment' => FulfillmentMode::Pickup, 'subtotal' => $dish->price, 'total_amount' => $dish->price, 'status' => OrderStatus::Received]);
 
         $this->whatsapp(['from' => '22990000003', 'type' => 'interactive', 'interactive' => ['button_reply' => ['id' => "order.advance:{$order->id}"]]])->assertOk();
         $this->assertSame(OrderStatus::Preparing, $order->fresh()->status);
@@ -131,14 +131,14 @@ class WhatsAppFlowTest extends TestCase
 
     public function test_group_mission_sends_one_message_per_hotel(): void
     {
-        Sanctum::actingAs(User::where('phone', '+22990000002')->first());
+        Sanctum::actingAs(User::where('phone', '+2290190000002')->first());
         $mission = $this->postJson('/api/v1/structure/missions', [
             'title' => 'Inspection', 'city' => 'tanguieta', 'start_date' => today()->addDays(3)->toDateString(), 'end_date' => today()->addDays(4)->toDateString(),
-            'rooms_count' => 3, 'members' => [['name' => 'A', 'phone' => '+22991000001'], ['name' => 'B', 'phone' => '+22991000002'], ['name' => 'C', 'phone' => '+22991000003']],
+            'rooms_count' => 3, 'members' => [['name' => 'A', 'phone' => '+2290191000001'], ['name' => 'B', 'phone' => '+2290191000002'], ['name' => 'C', 'phone' => '+2290191000003']],
         ])->json();
         $plan = $this->getJson("/api/v1/structure/missions/{$mission['id']}/proposal")->json('plan');
         $this->postJson("/api/v1/structure/missions/{$mission['id']}/allocate", ['plan' => $plan])->assertOk();
-        $payment = $this->postJson('/api/v1/payments', ['payable_type' => 'group_booking', 'payable_id' => $mission['id'], 'method' => 'mtn_momo', 'phone' => '+22990000002'])->json();
+        $payment = $this->postJson('/api/v1/payments', ['payable_type' => 'group_booking', 'payable_id' => $mission['id'], 'method' => 'mtn_momo', 'phone' => '+2290190000002'])->json();
         $body = json_encode(['id' => 'evt_grp', 'transaction_id' => $payment['provider_transaction_id'], 'status' => 'approved']);
         $this->call('POST', '/api/v1/webhooks/payments', [], [], [], $this->transformHeadersToServerVars(['X-Fake-Signature' => hash_hmac('sha256', $body, config('app.key')), 'Content-Type' => 'application/json']), $body)->assertOk();
 

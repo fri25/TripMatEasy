@@ -1,0 +1,165 @@
+/*
+ * Mouvement Tripizi. Une seule idée : la boucle du logo est un fil qui se trace, encadre et relie.
+ *
+ *  - tout est en CSS (transform, opacity, stroke-dashoffset) : aucune bibliothèque à télécharger ;
+ *  - les apparitions au défilement suivent le doigt (animation-timeline) ; un navigateur qui ne
+ *    connaît pas cette propriété affiche simplement le contenu, jamais une page vide ;
+ *  - « réduire les animations » (réglage du téléphone) coupe tout, voir la fin du fichier.
+ */
+@theme {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-thread: cubic-bezier(0.65, 0, 0.25, 1);
+  /* Ressort amorti, dépassement d'environ 8 % */
+  --ease-spring: linear(0, 0.086, 0.278, 0.498, 0.701, 0.862, 0.973, 1.04, 1.072, 1.078, 1.069, 1.054, 1.036, 1.021, 1.009, 1.001, 0.996, 0.994, 0.994, 0.995, 0.996, 0.997, 0.999, 0.999, 1);
+}
+
+@layer components {
+  /* --- Arrivées. --i : rang dans la série (décalage de 55 ms) --- */
+  .rise { animation: tz-rise 0.7s var(--ease-soft) both; animation-delay: calc(var(--i, 0) * 55ms + var(--wait, 0ms)); }
+  .pop { animation: tz-pop 0.6s var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 55ms + var(--wait, 0ms)); }
+  .bump { animation: tz-bump 0.5s var(--ease-spring); }
+  .shake { animation: tz-shake 0.4s ease-in-out; }
+
+  /* --- Le fil. À poser sur un tracé avec pathLength="1" --- */
+  .draw { stroke-dasharray: 1 2; animation: tz-draw var(--draw, 1.3s) var(--ease-thread) var(--wait, 0ms) both; }
+  .thread-run { stroke-dasharray: 0.34 0.66; animation: tz-run 1.5s linear infinite; }
+
+  /* --- Toucher : la pression répond tout de suite, le relâché rebondit --- */
+  .press { transition: transform 0.45s var(--ease-spring), background-color 0.2s, box-shadow 0.3s, color 0.2s; touch-action: manipulation; }
+  .press:active { transform: scale(0.965); transition-duration: 0.09s; }
+
+  /* --- Attente : un reflet qui passe --- */
+  .skeleton { position: relative; overflow: hidden; background: var(--color-sand-deep); }
+  .skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.55) 50%, transparent 80%); transform: translateX(-100%); animation: tz-sweep 1.4s ease-in-out infinite; }
+
+  /* --- Iris : la photo s'ouvre et se ferme dans l'anneau --- */
+  .iris { clip-path: circle(0% at 50% 50%); transition: clip-path 0.65s var(--ease-soft); }
+  .iris[data-on="true"] { clip-path: circle(71% at 50% 50%); }
+
+  /* --- Mot qui change dans une phrase --- */
+  .swap { display: inline-grid; overflow: clip; overflow-clip-margin: 0.12em; vertical-align: bottom; }
+  .swap > * { grid-area: 1 / 1; transition: transform 0.6s var(--ease-soft), opacity 0.3s; }
+  .swap > [data-on="false"] { opacity: 0; transform: translateY(105%); }
+  .swap > [data-on="false"][data-side="before"] { transform: translateY(-105%); }
+
+  /* Le tracé du logo se refait au survol (barre du haut) */
+  .logo-draw:hover .draw { animation-name: tz-draw-again; }
+
+  /* Barre d'une fiche : visible seulement là où elle peut apparaître avec le défilement */
+  .bar-name { visibility: hidden; }
+
+  .nav-hidden-scrollbar { scrollbar-width: none; }
+  .nav-hidden-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Raffia : trois nappes de brins, balancées par le défilement */
+  .raffia > * { transform-origin: 50% 0; }
+
+  /* Menus repliables sans JavaScript (« Trier », « Filtrer ») */
+  .fold[open] > :not(summary) { animation: tz-drop 0.35s var(--ease-soft); transform-origin: top; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal { animation: tz-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+
+    /* La photo glisse dans son cadre pendant le défilement */
+    .drift > img { animation: tz-drift linear both; animation-timeline: view(); animation-range: cover; }
+
+    /* Fil tracé par le défilement : --thread est posé sur le bloc qui contient le tracé */
+    .thread-scope { view-timeline: --thread block; }
+    .thread-scroll { stroke-dasharray: 1 2; animation: tz-draw linear both; animation-timeline: --thread; animation-range: entry 45% exit 5%; }
+    .thread-fill { animation: tz-grow linear both; animation-timeline: --thread; animation-range: entry 45% exit 5%; }
+    .thread-step { animation: tz-step linear both; animation-timeline: view(); animation-range: entry 60% cover 42%; }
+
+    .raffia > :nth-child(1) { animation: tz-sway-a linear both; animation-timeline: view(); animation-range: cover; }
+    .raffia > :nth-child(2) { animation: tz-sway-b linear both; animation-timeline: view(); animation-range: cover; }
+    .raffia > :nth-child(3) { animation: tz-sway-c linear both; animation-timeline: view(); animation-range: cover; }
+
+    /* Carrousels au doigt : la carte du milieu avance */
+    @media (width < 64rem) {
+      /* Fiche : la photo recule et le nom arrive dans la barre du haut */
+      .hero-photo { animation: tz-recede linear both; animation-timeline: scroll(root); animation-range: 0 340px; }
+      .bar-name { visibility: visible; animation: tz-fade linear both; animation-timeline: scroll(root); animation-range: 250px 330px; }
+
+      .focus-card { animation: tz-focus linear both; animation-timeline: view(inline); animation-range: cover; }
+    }
+  }
+}
+
+@keyframes tz-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes tz-pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes tz-bump { 35% { transform: scale(1.06); } }
+@keyframes tz-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes tz-draw { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
+@keyframes tz-unroll { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px 0 -10px 0); } }
+@keyframes tz-draw-again { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
+@keyframes tz-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tz-sweep { to { transform: translateX(100%); } }
+@keyframes tz-drop { from { opacity: 0; transform: translateY(-8px) scale(0.97); } }
+@keyframes tz-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tz-reveal { from { opacity: 0.25; transform: translateY(var(--lift, 36px)) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes tz-drift { from { transform: scale(1.16) translateY(-5%); } to { transform: scale(1.16) translateY(5%); } }
+@keyframes tz-recede { to { transform: translateY(26%) scale(1.08); } }
+@keyframes tz-focus { from, to { transform: scale(0.92); } 40%, 60% { transform: none; } }
+@keyframes tz-step { from { opacity: 0.35; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes tz-sway-a { from { transform: skewX(9deg); } 50% { transform: skewX(-6deg); } to { transform: skewX(8deg); } }
+@keyframes tz-sway-b { from { transform: skewX(-7deg); } 50% { transform: skewX(8deg); } to { transform: skewX(-6deg); } }
+@keyframes tz-sway-c { from { transform: skewX(5deg); } 50% { transform: skewX(-9deg); } to { transform: skewX(5deg); } }
+@keyframes tz-ring { from { opacity: 0.55; transform: scale(0.7); } to { opacity: 0; transform: scale(1.9); } }
+@keyframes tz-iris-in { from { clip-path: circle(0% at 50% 30%); } to { clip-path: circle(150% at 50% 30%); } }
+@keyframes tz-along { from { offset-distance: 0%; opacity: 1; } 85% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+@keyframes tz-grow { from { transform: scaleY(0); } }
+@keyframes tz-digit { from { opacity: 0; transform: translateY(60%) rotateX(-70deg); } }
+@keyframes tz-from-right { from { opacity: 0; transform: translateX(32px); } }
+@keyframes tz-from-left { from { opacity: 0; transform: translateX(-32px); } }
+
+/* --- Changements de page (View Transitions) --- */
+::view-transition { pointer-events: none; }
+
+/* La photo de la carte devient celle de la fiche */
+::view-transition-group(.morph) { animation-duration: 0.5s; animation-timing-function: var(--ease-soft); z-index: 10; }
+::view-transition-old(.morph),
+::view-transition-new(.morph) { width: 100%; height: 100%; object-fit: cover; }
+
+::view-transition-old(.vt-forward) { animation: 0.16s ease-in both tz-vt-out, 0.4s var(--ease-soft) both tz-vt-to-left; }
+::view-transition-new(.vt-forward) { animation: 0.28s ease-out 0.08s both tz-fade, 0.45s var(--ease-soft) both tz-vt-from-right; }
+::view-transition-old(.vt-back) { animation: 0.16s ease-in both tz-vt-out, 0.4s var(--ease-soft) both tz-vt-to-right; }
+::view-transition-new(.vt-back) { animation: 0.28s ease-out 0.08s both tz-fade, 0.45s var(--ease-soft) both tz-vt-from-left; }
+::view-transition-old(.vt-fade) { animation: 0.14s ease-in both tz-vt-out; }
+::view-transition-new(.vt-fade) { animation: 0.26s ease-out 0.06s both tz-fade; }
+
+@keyframes tz-vt-out { to { opacity: 0; } }
+@keyframes tz-vt-to-left { to { translate: -56px; } }
+@keyframes tz-vt-from-right { from { translate: 56px; } }
+@keyframes tz-vt-to-right { to { translate: 56px; } }
+@keyframes tz-vt-from-left { from { translate: -56px; } }
+
+/* Les barres de navigation ne bougent pas ; seule la pastille glisse d'un onglet à l'autre */
+::view-transition-group(tz-nav),
+::view-transition-group(tz-topnav) { animation: none; z-index: 40; }
+::view-transition-group(tz-pill),
+::view-transition-group(tz-toppill) { z-index: 41; animation-duration: 0.5s; animation-timing-function: var(--ease-spring); }
+::view-transition-old(tz-nav), ::view-transition-old(tz-topnav), ::view-transition-old(tz-pill), ::view-transition-old(tz-toppill) { display: none; }
+::view-transition-new(tz-nav), ::view-transition-new(tz-topnav), ::view-transition-new(tz-pill), ::view-transition-new(tz-toppill) { animation: none; }
+/* Page sans barre : elle descend ; page avec barre : elle remonte */
+::view-transition-old(tz-nav):only-child { display: block; animation: 0.25s ease-in both tz-nav-out; }
+::view-transition-new(tz-nav):only-child { animation: 0.45s var(--ease-soft) both tz-nav-in; }
+::view-transition-old(tz-pill):only-child { display: none; }
+::view-transition-new(tz-pill):only-child { animation: 0.45s var(--ease-soft) both tz-nav-in; }
+@keyframes tz-nav-out { to { transform: translateY(120%); } }
+@keyframes tz-nav-in { from { transform: translateY(120%); } }
+
+/* --- Réglage « réduire les animations » : tout s'affiche directement dans son état final --- */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

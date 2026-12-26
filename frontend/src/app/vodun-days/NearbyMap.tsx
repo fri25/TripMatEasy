@@ -21,13 +21,13 @@ export default function NearbyMap({ center, places }: { center: { lat: number; l
       attribution: "© OpenStreetMap",
     }).addTo(map);
 
-    L.circleMarker([center.lat, center.lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#dd193a", fillOpacity: 1 })
+    L.circleMarker([center.lat, center.lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#b5522b", fillOpacity: 1 })
       .addTo(map)
       .bindTooltip(center.label);
 
     const bounds = L.latLngBounds([[center.lat, center.lng]]);
     for (const p of places) {
-      const marker = L.circleMarker([p.latitude, p.longitude], { radius: 8, color: "#1d1e22", weight: 2, fillColor: p.is_open ? "#067963" : "#9ca3af", fillOpacity: 0.95 }).addTo(map);
+      const marker = L.circleMarker([p.latitude, p.longitude], { radius: 11, color: "#fff", weight: 3, fillColor: p.is_open ? "#14382b" : "#9ca3af", fillOpacity: 0.95 }).addTo(map);
       const popup = document.createElement("div");
       const title = document.createElement("strong");
       title.textContent = p.name;
@@ -47,5 +47,5 @@ export default function NearbyMap({ center, places }: { center: { lat: number; l
     };
   }, [center, places]);
 
-  return <div ref={el} className="h-80 w-full overflow-hidden rounded-[18px] border-2 border-night/8" role="region" aria-label="Carte des vendeurs" />;
+  return <div ref={el} className="isolate h-[60vh] max-h-[620px] min-h-80 w-full overflow-hidden rounded-[36px] shadow-card" role="region" aria-label="Carte des vendeurs" />;
 }
