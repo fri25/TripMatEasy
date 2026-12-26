@@ -1,9 +1,11 @@
 import { photoUrl } from "@/lib/api";
 import { money } from "@/lib/format";
+import { openingOf, openState, type Clock } from "@/lib/hours";
 import type { Partner } from "@/lib/types";
 import { Go } from "./HotelResult";
-import { BagIcon, ClockIcon, PinIcon } from "./icons";
+import { BagIcon, PinIcon } from "./icons";
 import { CardLink, SharedPhoto } from "./motion/SharedPhoto";
+import { OpenStatus } from "./OpenStatus";
 import { ScoreBadge } from "./ScoreBadge";
 import { PhotoSlot, VerifiedBadge } from "./ui";
 
@@ -16,10 +18,10 @@ export function hoursToday(hours: Partner["opening_hours"]): string | null {
 export const eateryKind = (p: Pick<Partner, "type">) => (p.type === "maquis" ? "Maquis" : p.type === "stand" ? "Stand" : "Restaurant");
 
 /** Résultat restaurant / maquis / stand, même disposition que les hôtels. */
-export function EateryResult({ place }: { place: Partner }) {
+export function EateryResult({ place, now }: { place: Partner; now: Clock }) {
   const photo = place.photos?.[0] && photoUrl(place.photos[0].path);
   const where = [place.district, place.city?.name].filter(Boolean).join(", ");
-  const hours = hoursToday(place.opening_hours);
+  const known = openState(place, now) !== null;
 
   return (
     <div className="reveal">
@@ -55,9 +57,9 @@ export function EateryResult({ place }: { place: Partner }) {
 
           <div className="mt-auto flex items-end justify-between gap-4 border-t border-line pt-3">
             <ul className="flex min-w-0 flex-col gap-1 self-center text-[14px]">
-              {hours && (
-                <li className="flex items-center gap-1.5 text-muted">
-                  <ClockIcon size={15} className="shrink-0" /> {hours}
+              {known && (
+                <li>
+                  <OpenStatus place={openingOf(place)} now={now} />
                 </li>
               )}
               {place.delivers_to_hotel && (
@@ -65,7 +67,7 @@ export function EateryResult({ place }: { place: Partner }) {
                   <BagIcon size={15} className="shrink-0" /> Livré à votre hôtel{place.delivery_fee > 0 ? ` · ${money(place.delivery_fee)} F` : ", offert"}
                 </li>
               )}
-              {!hours && !place.delivers_to_hotel && <li className="text-muted">À emporter ou sur place</li>}
+              {!known && !place.delivers_to_hotel && <li className="text-muted">À emporter ou sur place</li>}
             </ul>
             <Go />
           </div>

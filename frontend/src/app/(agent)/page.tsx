@@ -6,6 +6,7 @@ import { eateryKind } from "@/components/EateryResult";
 import { HotelCard } from "@/components/HotelCard";
 import { BedIcon, BookingsIcon, ForkIcon, PinIcon, StarIcon } from "@/components/icons";
 import { Logo } from "@/components/Logo";
+import { OpenStatus } from "@/components/OpenStatus";
 import { FORWARD, Screen } from "@/components/motion/Screen";
 import { CardLink, SharedPhoto } from "@/components/motion/SharedPhoto";
 import { CardSkeleton, EmptyState, PhotoSlot, SectionTitle } from "@/components/ui";
@@ -13,16 +14,31 @@ import { VodunBanner } from "@/components/VodunBanner";
 import { catalog, cityName, photoUrl } from "@/lib/api";
 import { defaultCity, FESTIVAL_CITY } from "@/lib/festival";
 import { rating } from "@/lib/format";
+import { beninClock, momentAt, openingOf, openState, type Clock } from "@/lib/hours";
 import type { Partner } from "@/lib/types";
-import { HomeStage } from "./HomeStage";
+import { Doors } from "./Doors";
+import { HomeFacts, HomeScene, HomeStage, type HomeCity } from "./HomeStage";
 import { HowItWorks } from "./HowItWorks";
+import { MapJourney } from "./MapJourney";
 import { SearchCard } from "./SearchCard";
+import { Story } from "./Story";
 
-/** Accueil Tripizi : la boucle du logo en grand, la recherche, les raccourcis, puis où manger et où dormir. */
+/** Accueil Tripizi : la ville où l'on arrive, ce qui y est ouvert, puis l'histoire, les trois publics et la carte. */
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <Screen>
-      <HomeStage>
+      <HomeStage
+        scene={
+          <Suspense fallback={null}>
+            <Scene searchParams={searchParams} />
+          </Suspense>
+        }
+        facts={
+          <Suspense fallback={null}>
+            <Facts searchParams={searchParams} />
+          </Suspense>
+        }
+      >
         <Suspense fallback={<SearchCard city={FESTIVAL_CITY} />}>
           <HomeSearch searchParams={searchParams} />
         </Suspense>
@@ -41,10 +57,17 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
         <Eateries searchParams={searchParams} />
       </Suspense>
 
-      <HowItWorks />
+      <Story />
 
       <Suspense fallback={<CardSkeleton />}>
         <Hotels searchParams={searchParams} />
+      </Suspense>
+
+      <HowItWorks />
+      <Doors />
+
+      <Suspense fallback={null}>
+        <MapJourney />
       </Suspense>
 
       <footer className="mt-16 flex flex-col items-center gap-4 px-6 pb-8 text-center text-[13px] text-muted lg:mt-28 lg:pb-14">
@@ -74,6 +97,31 @@ async function HomeSearch({ searchParams }: Search) {
   return <SearchCard city={city ?? defaultCity()} fromUrl={!!city} cities={cities} />;
 }
 
+/** Ce que l'en-tête montre de la ville : l'heure là-bas, les adresses et leurs horaires, les hôtels. */
+async function homeCity(searchParams: Search["searchParams"]): Promise<HomeCity> {
+  const slug = await currentCity(searchParams);
+  const [name, eateries, hotels] = await Promise.all([cityName(slug), catalog.eateries(slug), catalog.hotels(slug)]);
+  const prices = (hotels ?? []).flatMap((h) => h.price_from ?? []);
+  return {
+    slug,
+    name,
+    now: beninClock(),
+    eateries: (eateries ?? []).map(openingOf),
+    hotels: { count: hotels?.length ?? 0, from: prices.length ? Math.min(...prices) : null },
+  };
+}
+
+async function Scene({ searchParams }: Search) {
+  const city = await homeCity(searchParams);
+  // Nouvelle ville : nouveau paysage, qui se lève à son tour
+  return <HomeScene key={city.slug} city={city} />;
+}
+
+async function Facts({ searchParams }: Search) {
+  const city = await homeCity(searchParams);
+  return <HomeFacts key={city.slug} city={city} />;
+}
+
 async function CityLinks({ searchParams }: Search) {
   return <QuickLinks city={await currentCity(searchParams)} />;
 }
@@ -82,14 +130,18 @@ async function Eateries({ searchParams }: Search) {
   const city = await currentCity(searchParams);
   const [name, eateries] = await Promise.all([cityName(city), catalog.eateries(city)]);
   if (!eateries?.length) return null;
+  const now = beninClock();
+  // Ce qui est ouvert d'abord, puis les adresses sans horaires, puis ce qui est fermé
+  const rank = (p: Partner) => ({ true: 0, undefined: 1, false: 2 })[String(openState(p, now)?.open) as "true"];
+  const places = [...eateries].sort((a, b) => rank(a) - rank(b));
 
   return (
     <section>
-      <SectionTitle href={`/restaurants?city=${city}`}>Où manger à {name}</SectionTitle>
+      <SectionTitle href={`/restaurants?city=${city}`}>{rank(places[0]) === 0 ? momentAt(now) : "Où manger à"} {name}</SectionTitle>
       <ul className="nav-hidden-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10 lg:overflow-visible lg:px-8">
-        {eateries.slice(0, 8).map((p) => (
+        {places.slice(0, 8).map((p) => (
           <li key={p.id} className="focus-card w-[58%] max-w-[260px] shrink-0 snap-start lg:w-auto lg:max-w-none">
-            <EateryCard place={p} />
+            <EateryCard place={p} now={now} />
           </li>
         ))}
       </ul>
@@ -120,7 +172,7 @@ async function Hotels({ searchParams }: Search) {
 }
 
 /** Carte repas : photo dans une arche (la porte de la maison du logo), nom, type et quartier. */
-function EateryCard({ place }: { place: Partner }) {
+function EateryCard({ place, now }: { place: Partner; now: Clock }) {
   const photo = place.photos?.[0] && photoUrl(place.photos[0].path);
   return (
     <CardLink slug={place.slug} photo={photo} href={`/restaurants/${place.slug}`} className="press group flex flex-col gap-3 text-ink hover:text-ink">
@@ -140,6 +192,7 @@ function EateryCard({ place }: { place: Partner }) {
             {place.district && ` · ${place.district}`}
           </span>
         </span>
+        <OpenStatus place={openingOf(place)} now={now} className="justify-center pt-0.5 text-[14px]" />
       </span>
     </CardLink>
   );

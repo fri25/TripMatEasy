@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ForkIcon } from "@/components/icons";
+import { FORWARD } from "@/components/motion/Screen";
 import { HeaderThread } from "@/components/motion/Thread";
 import { CTA_SOFT } from "@/components/ui";
 import { day, money } from "@/lib/format";
@@ -97,6 +100,11 @@ export function BookingPass({ booking, onClose }: { booking: Booking; onClose: (
         </section>
 
         {receipt && <button onClick={openReceipt} className={`${CTA_SOFT} h-14!`}>Ouvrir le reçu PDF</button>}
+        {["paid", "confirmed"].includes(booking.status) && (
+          <Link href={`/hotels/${booking.partner.slug}#a-cote`} transitionTypes={FORWARD} className="press flex h-14 items-center justify-center gap-2 rounded-full bg-sun px-5 text-[16px] font-extrabold text-night hover:text-night">
+            <ForkIcon /> Où manger près de l&apos;hôtel
+          </Link>
+        )}
         {message && <p role="alert" className="rise rounded-[24px] bg-blush px-4 py-3.5 text-[15px] text-clay-dark">{message}</p>}
         <p className="text-center text-[13px] text-mint-ink">L&apos;hôtel peut vérifier cette référence dans son espace partenaire.</p>
       </div>

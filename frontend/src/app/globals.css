@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./motion.css";
+@import "./home.css";
 
 /*
  * Jetons de design Tripizi, tirés du logo : vert profond (lettres), terre cuite (la boucle),

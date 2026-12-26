@@ -1,0 +1,119 @@
+/*
+ * Le ciel de l'accueil suit l'heure du Bénin. Les couleurs sont déclarées (@property) pour que
+ * le ciel passe en douceur de l'une à l'autre. Le haut reste sombre à toute heure : c'est là que
+ * se trouve le texte blanc.
+ */
+@property --sky-1 { syntax: "<color>"; inherits: true; initial-value: #0b2419; }
+@property --sky-2 { syntax: "<color>"; inherits: true; initial-value: #14382b; }
+@property --sky-3 { syntax: "<color>"; inherits: true; initial-value: #205643; }
+@property --halo { syntax: "<color>"; inherits: true; initial-value: rgb(251 247 240 / 0.2); }
+@property --far { syntax: "<color>"; inherits: true; initial-value: #1c4d3b; }
+@property --mid { syntax: "<color>"; inherits: true; initial-value: #163f30; }
+@property --near { syntax: "<color>"; inherits: true; initial-value: #0f2c22; }
+@property --palm { syntax: "<color>"; inherits: true; initial-value: #0f3022; }
+@property --front { syntax: "<color>"; inherits: true; initial-value: #0a2018; }
+@property --wall { syntax: "<color>"; inherits: true; initial-value: #8a4a2c; }
+@property --thatch { syntax: "<color>"; inherits: true; initial-value: #b98a4e; }
+@property --door { syntax: "<color>"; inherits: true; initial-value: #0b2419; }
+
+@layer components {
+  .sky {
+    background-color: var(--sky-1);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M4 26C16 8 48 8 60 26' fill='none' stroke='%23fff' stroke-opacity='.04' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 48%, var(--sky-3) 88%);
+    transition: --sky-1 1.8s, --sky-2 1.8s, --sky-3 1.8s, --halo 1.8s, --far 1.8s, --mid 1.8s, --near 1.8s, --palm 1.8s, --front 1.8s, --wall 1.8s, --thatch 1.8s, --door 1.8s;
+  }
+  .sky[data-sky="aube"] {
+    --sky-1: #14382b; --sky-2: #3b5a42; --sky-3: #e7b071; --halo: rgb(255 214 150 / 0.5);
+    --far: #7d6a45; --mid: #4d6648; --near: #1d4634; --palm: #2a5340; --front: #12352a;
+    --wall: #b5522b; --thatch: #e3b877; --door: #5d2a16;
+  }
+  .sky[data-sky="jour"] {
+    --sky-1: #14382b; --sky-2: #226049; --sky-3: #8fc0a4; --halo: rgb(240 185 65 / 0.42);
+    --far: #3f8265; --mid: #35755a; --near: #1c4f3b; --palm: #1f5a43; --front: #133b2c;
+    --wall: #c96a3d; --thatch: #ecc787; --door: #6b2f18;
+  }
+  .sky[data-sky="couchant"] {
+    --sky-1: #14382b; --sky-2: #3f4630; --sky-3: #e88a4c; --halo: rgb(240 185 65 / 0.5);
+    --far: #a8583a; --mid: #59472f; --near: #1b3427; --palm: #2b3b2a; --front: #11261c;
+    --wall: #8f3f1f; --thatch: #d19a58; --door: #3a1a0e;
+  }
+
+  .stars { opacity: 0; transition: opacity 1.8s; }
+  .sky[data-sky="nuit"] .stars { opacity: 1; }
+
+  /* Les reliefs montent l'un après l'autre à l'arrivée dans la ville */
+  .land { animation: tz-land 0.9s var(--ease-soft) both; animation-delay: calc(var(--i, 0) * 80ms + 150ms); }
+  /* Une porte s'éclaire quand l'adresse est ouverte */
+  .lamp { opacity: 0; transition: opacity 0.5s; }
+  .lamp[data-on="true"] { opacity: 1; }
+}
+
+@keyframes tz-land { from { opacity: 0; transform: translateY(46px); } }
+
+/* --- L'histoire (Story.tsx) : deux moments, joués par le défilement dans la même scène --- */
+@layer components {
+  .story-stage { position: relative; display: flex; flex-direction: column; gap: 28px; padding: 56px 0 150px; }
+  .story-text + .story-draw { margin-top: -8px; }
+  .story-draw + .story-text { margin-top: 24px; }
+  @media (width >= 64rem) {
+    .story-stage { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 48px; padding: 72px max(2rem, calc((100% - 72rem) / 2 + 2rem)) 240px; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @layer components {
+      .story { height: 260svh; view-timeline: --story block; }
+      .story-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; display: grid; grid-template-rows: auto minmax(0, 1fr); row-gap: 0; padding-block: clamp(28px, 7svh, 72px) calc(76px + 11svh); align-items: center; }
+      .story-text { grid-area: 1 / 1; align-self: start; margin: 0; }
+      .story-draw, .story-draw.story-b { grid-area: 2 / 1; margin-block: 0; max-height: 100%; }
+      @media (width >= 64rem) {
+        .story-stage { grid-template-rows: 1fr; padding-block: 96px 200px; }
+        .story-text { grid-area: 1 / 1; align-self: center; }
+        .story-draw, .story-draw.story-b { grid-area: 1 / 2; }
+      }
+
+      .story-a { animation: tz-story-a linear both; }
+      .story-b { animation: tz-story-b linear both; }
+      .story-night { animation: tz-story-night linear both; }
+      .story-thread { stroke-dasharray: 1 2; animation: tz-story-thread linear both; }
+      .story-loop { stroke-dasharray: 1 2; animation: tz-story-loop linear both; }
+      .story-loop-dot { animation: tz-story-dot linear both; }
+      .story-home { animation: tz-story-home linear both; }
+      .story-end { animation: tz-story-end linear both; }
+      .story-a, .story-b, .story-night, .story-thread, .story-loop, .story-loop-dot, .story-home, .story-end { animation-timeline: --story; animation-range: contain; }
+      .story-node { animation: tz-story-in linear both, tz-story-out linear forwards; animation-timeline: --story, --story; animation-range: contain var(--at) contain calc(var(--at) + 6%), contain 49% contain 56%; }
+
+      /* Fil entre l'hôtel et les adresses voisines (Nearby.tsx) */
+      .hop { animation: tz-hop linear both; animation-timeline: view(inline); animation-range: entry 20% contain 25%; }
+
+      /* --- Les trois portes (Doors.tsx) --- */
+      .door { view-timeline: --door inline; }
+      .door-leaf { animation: tz-door linear both; animation-timeline: --door; animation-range: cover 24% cover 48%; }
+      @media (width >= 64rem) {
+        .door { view-timeline: --door block; }
+        .door-leaf { animation-range: entry calc(45% + var(--i) * 12%) cover calc(30% + var(--i) * 5%); }
+      }
+    }
+  }
+}
+
+@layer components {
+  /* Porte ouverte : état normal, et seul état sans animations */
+  .door-leaf { transform: rotateY(92deg); }
+}
+
+@keyframes tz-story-a { 0%, 48% { opacity: 1; transform: none; visibility: visible; } 56%, 100% { opacity: 0; transform: translateY(-28px); visibility: hidden; } }
+@keyframes tz-story-b { 0%, 56% { opacity: 0; transform: translateY(28px); visibility: hidden; } 66%, 100% { opacity: 1; transform: none; visibility: visible; } }
+@keyframes tz-story-night { 0% { opacity: 0; } 45%, 100% { opacity: 1; } }
+@keyframes tz-story-thread { 0% { stroke-dashoffset: 0.99; } 42%, 48% { stroke-dashoffset: 0; } 64%, 100% { stroke-dashoffset: -1.02; } }
+@keyframes tz-story-loop { 0%, 56% { stroke-dashoffset: 1.02; } 84%, 100% { stroke-dashoffset: 0; } }
+@keyframes tz-story-dot { 0%, 56% { opacity: 0; } 60%, 100% { opacity: 1; } }
+@keyframes tz-story-home { 0%, 70% { opacity: 0; transform: scale(0.3); } 82%, 100% { opacity: 1; transform: none; } }
+@keyframes tz-story-end { 0%, 78% { opacity: 0; transform: translateY(14px) scale(0.8); visibility: hidden; } 90%, 100% { opacity: 1; transform: none; visibility: visible; } }
+@keyframes tz-story-in { from { opacity: 0; transform: scale(0.5); } 70% { transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes tz-story-out { to { opacity: 0; transform: translateY(26px) scale(0.86); } }
+@keyframes tz-hop { from { transform: scaleX(0); } }
+@keyframes tz-door { from { transform: rotateY(0deg); } to { transform: rotateY(92deg); } }

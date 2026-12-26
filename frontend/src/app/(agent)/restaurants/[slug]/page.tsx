@@ -1,14 +1,18 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { hoursToday } from "@/components/EateryResult";
 import { Gallery } from "@/components/Gallery";
 import { BagIcon, ClockIcon } from "@/components/icons";
 import { Screen } from "@/components/motion/Screen";
+import { Nearby } from "@/components/Nearby";
+import { OpenStatus } from "@/components/OpenStatus";
 import { Address, Crumbs, Highlights, PartnerBar, PartnerSheet, PartnerSkeleton, Reviews, Strong } from "@/components/PartnerParts";
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { VerifiedBadge } from "@/components/ui";
 import { catalog } from "@/lib/api";
 import { mapUrl, money } from "@/lib/format";
+import { beninClock, openingOf } from "@/lib/hours";
 import { LangSwitch, T } from "@/lib/lang";
 import { KIND_TEXT } from "@/lib/texts";
 import { MenuCart } from "./MenuCart";
@@ -30,6 +34,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
   if (!place || place.type === "hotel") notFound();
 
   const hours = hoursToday(place.opening_hours);
+  await connection();
   const back = `/restaurants?city=${place.city?.slug ?? "tanguieta"}` as const;
   const where = [place.address, place.district, place.city?.name].filter(Boolean).join(", ");
   const map = mapUrl(place.latitude, place.longitude);
@@ -52,6 +57,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
               </div>
               <h1 className="font-display text-[31px] leading-[1.08] text-balance lg:text-6xl">{place.name}</h1>
               <Address place={where || <T fr="Adresse communiquée à la commande" en="Address given when you order" />} map={map} mapLabel={<T fr="Voir sur la carte" en="View on map" />} />
+              <OpenStatus place={openingOf(place)} now={beninClock()} className="rounded-full bg-white px-4 py-2 text-[15px] shadow-card" />
             </div>
             <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-end">
               <ScoreBadge partner={place} align="left" endOnPc />
@@ -93,6 +99,10 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
               {place.delivers_to_hotel && <Strong><T fr="Livré à l'hôtel où vous avez réservé" en="Delivered to the hotel you booked" /></Strong>}
             </Highlights>
           </div>
+
+          <Suspense fallback={null}>
+            <Nearby from={place} />
+          </Suspense>
 
           {(place.reviews?.length ?? 0) > 0 && <Reviews partner={place} />}
           <div className="h-10 lg:hidden" />

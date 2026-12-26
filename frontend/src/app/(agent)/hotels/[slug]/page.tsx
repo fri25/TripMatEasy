@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Gallery } from "@/components/Gallery";
 import { amenityIcon } from "@/components/icons";
 import { Screen } from "@/components/motion/Screen";
+import { Nearby } from "@/components/Nearby";
 import { Address, Crumbs, Highlights, PartnerBar, PartnerSheet, PartnerSkeleton, Reviews, Strong } from "@/components/PartnerParts";
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { VerifiedBadge } from "@/components/ui";
@@ -92,6 +93,10 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
             <h2 className="px-5 pb-4 font-display text-[26px] lg:px-0 lg:pb-6 lg:text-4xl">Choisissez votre chambre</h2>
             <RoomPicker rooms={rooms} initialCheckIn={checkIn} initialCheckOut={checkOut} />
           </section>
+
+          <Suspense fallback={null}>
+            <Nearby from={hotel} />
+          </Suspense>
 
           {(hotel.reviews?.length ?? 0) > 0 && <Reviews partner={hotel} />}
         </PartnerSheet>
