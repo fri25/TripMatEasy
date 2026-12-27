@@ -113,24 +113,24 @@ export function OrderTracker({ id }: { id: string }) {
 
         <div className="flex w-full items-center gap-3">
           <BackLink href="/reservations" variant="glass" />
-          <span className="min-w-0 flex-1 truncate text-[16px] font-bold">{order.partner.name}</span>
+          <span className="min-w-0 flex-1 truncate text-base font-bold">{order.partner.name}</span>
           <LangSwitch tone="light" />
         </div>
 
         <PickupThread code={order.pickup_code} reference={order.reference} step={step} ready={isReady} cancelled={cancelled} label={t("Numéro de retrait", "Pickup number")} />
 
-        <p key={order.status} aria-live="polite" className="rise font-display text-[30px] leading-tight font-black lg:text-5xl">{t(...ORDER_STATUS_TEXT[order.status])}</p>
+        <p key={order.status} aria-live="polite" className="rise font-display text-2xl leading-tight font-black lg:text-display">{t(...ORDER_STATUS_TEXT[order.status])}</p>
         {isReady && (
           <div className="rise flex flex-col items-center gap-4 pt-2 [--i:2]">
-            <p className="max-w-xs text-[16px] leading-snug font-semibold">{t("Votre commande est prête : allez la chercher et montrez ce numéro.", "Your order is ready: go and pick it up and show this number.")}</p>
-            <button type="button" onClick={() => setBig(true)} className="press h-14 rounded-full bg-white px-7 text-[16px] font-bold text-clay-dark">
+            <p className="max-w-xs text-base leading-snug font-semibold">{t("Votre commande est prête : allez la chercher et montrez ce numéro.", "Your order is ready: go and pick it up and show this number.")}</p>
+            <button type="button" onClick={() => setBig(true)} className="press h-14 rounded-full bg-white px-7 text-base font-bold text-clay-dark">
               {t("Afficher le numéro en grand", "Show the number full screen")}
             </button>
           </div>
         )}
 
         {step !== undefined && (
-          <ol className="grid grid-cols-4 gap-1 pt-7 text-[13px] leading-tight lg:text-[15px]">
+          <ol className="grid grid-cols-4 gap-1 pt-7 text-sm leading-tight lg:text-base">
             {STEPS.map((s, i) => {
               const reached = i <= step;
               return (
@@ -139,7 +139,7 @@ export function OrderTracker({ id }: { id: string }) {
                     {/* L'étape en cours respire tant que le vendeur travaille */}
                     {i === step && !done && <span aria-hidden className="absolute inset-0 rounded-full bg-white/60 [animation:tz-ring_2.2s_var(--ease-soft)_infinite]" />}
                     <span className={`relative flex size-8 items-center justify-center rounded-full transition-colors duration-500 ${reached ? "bg-white text-forest" : "bg-white/15"}`}>
-                      {i < step || (i === step && done) ? <CheckIcon size={17} className="pop" /> : <span className="text-[14px] font-extrabold">{i + 1}</span>}
+                      {i < step || (i === step && done) ? <CheckIcon size={17} className="pop" /> : <span className="text-sm font-extrabold">{i + 1}</span>}
                     </span>
                   </span>
                   {i === 0 && order.payment_mode === "on_site" ? t("Transmise", "Sent") : t(s.label, s.en)}
@@ -155,10 +155,10 @@ export function OrderTracker({ id }: { id: string }) {
           <section className="rise flex flex-col gap-4 rounded-[30px] bg-sun p-5 text-night">
             {secondsLeft > 0 ? (
               <>
-                <p className="flex items-center gap-3 text-[15px] leading-snug">
+                <p className="flex items-center gap-3 text-base leading-snug">
                   <ClockIcon size={26} className="shrink-0" />
                   <span>
-                    {t("À payer dans", "Pay within")} <strong className="font-display text-[18px] font-black tabular-nums">{Math.floor(secondsLeft / 60)} min {String(secondsLeft % 60).padStart(2, "0")} s</strong>
+                    {t("À payer dans", "Pay within")} <strong className="font-display text-lg font-black tabular-nums">{Math.floor(secondsLeft / 60)} min {String(secondsLeft % 60).padStart(2, "0")} s</strong>
                     {t(", sinon la commande est annulée.", ", or the order is cancelled.")}
                   </span>
                 </p>
@@ -167,21 +167,21 @@ export function OrderTracker({ id }: { id: string }) {
                 </Link>
               </>
             ) : (
-              <p className="text-[15px]">{t("Délai de paiement dépassé : la commande va être annulée. Refaites-la depuis le menu.", "Payment time is up: the order will be cancelled. Order again from the menu.")}</p>
+              <p className="text-base">{t("Délai de paiement dépassé : la commande va être annulée. Refaites-la depuis le menu.", "Payment time is up: the order will be cancelled. Order again from the menu.")}</p>
             )}
           </section>
         )}
 
         {order.status === "cancelled" && (
-          <p className="rise rounded-[30px] bg-white p-5 text-[15px] leading-relaxed shadow-card">
+          <p className="rise rounded-[30px] bg-white p-5 text-base leading-relaxed shadow-card">
             {t("Commande annulée", "Order cancelled")}
             {order.cancellation_reason ? ` : ${order.cancellation_reason.toLowerCase()}` : ""}.
             {toRefund && t(" Votre paiement sera remboursé : notre équipe vous contacte.", " Your payment will be refunded: our team will contact you.")}
           </p>
         )}
 
-        <section className="rise flex flex-col gap-2.5 rounded-[30px] bg-white p-5 text-[15px] shadow-card [--i:1]">
-          <h2 className="flex items-center gap-2.5 pb-1 font-display text-[19px] font-extrabold"><BagIcon size={20} className="text-clay" />{t("Votre repas", "Your meal")}</h2>
+        <section className="rise flex flex-col gap-2.5 rounded-[30px] bg-white p-5 text-base shadow-card [--i:1]">
+          <h2 className="flex items-center gap-2.5 pb-1 font-display text-lg font-extrabold"><BagIcon size={20} className="text-clay" />{t("Votre repas", "Your meal")}</h2>
           {order.items.map((i) => (
             <div key={i.id} className="flex justify-between gap-3">
               <span><strong className="text-clay">{i.quantity}</strong> {i.name}</span>
@@ -196,24 +196,24 @@ export function OrderTracker({ id }: { id: string }) {
           )}
           <div className="mt-1 flex items-baseline justify-between border-t-2 border-dashed border-line pt-3">
             <span className="font-bold">{order.payment_mode === "on_site" ? t("À payer au vendeur", "To pay the seller") : "Total"}</span>
-            <span className="font-display text-[24px] leading-none font-black">{money(order.total_amount)} F</span>
+            <span className="font-display text-xl leading-none font-black">{money(order.total_amount)} F</span>
           </div>
-          <p className="text-[13px] text-muted">{t("Réf.", "Ref.")} {order.reference}</p>
+          <p className="text-sm text-muted">{t("Réf.", "Ref.")} {order.reference}</p>
         </section>
 
         <section className="rise flex flex-wrap gap-2 [--i:2]">
           {map && <a href={map} className={CTA_SOFT}><PinIcon size={18} className="text-clay" />{t("Itinéraire", "Directions")}</a>}
           {order.partner.phone && <a href={`tel:${order.partner.phone}`} className={CTA_SOFT}><PhoneIcon size={18} className="text-clay" />{t("Appeler le vendeur", "Call the seller")}</a>}
           {cancellable && (
-            <button onClick={cancel} disabled={busy} className="press h-12 rounded-full px-4 text-[15px] font-bold text-clay-dark underline underline-offset-4 disabled:opacity-60">
+            <button onClick={cancel} disabled={busy} className="press h-12 rounded-full px-4 text-base font-bold text-clay-dark underline underline-offset-4 disabled:opacity-60">
               {t("Annuler la commande", "Cancel the order")}
             </button>
           )}
         </section>
 
-        {error && <p role="alert" className="shake px-1 text-[14px] font-bold text-flame">{error}</p>}
+        {error && <p role="alert" className="shake px-1 text-base font-bold text-flame">{error}</p>}
         {!done && (
-          <p className="px-1 pt-1 text-[14px] leading-relaxed text-muted">
+          <p className="px-1 pt-1 text-base leading-relaxed text-muted">
             {t("Mise à jour automatique toutes les 10 secondes. Vous recevrez aussi un WhatsApp quand ce sera prêt.", "Updates every 10 seconds. You will also get a WhatsApp message when it is ready.")}
           </p>
         )}
@@ -248,7 +248,7 @@ function PickupThread({ code, reference, step, ready, cancelled, label }: { code
         )}
         <circle cx={DOTS.end[0]} cy={DOTS.end[1]} r="11" fill="#fff" opacity={at === 1 ? 1 : 0.35} />
         <circle cx={RING.x} cy={RING.y} r={RING.inner} fill={ready ? "#fff" : "rgb(255 255 255 / 0.08)"} className="transition-[fill] duration-700" />
-        <text x={RING.x} y={RING.y - 28} textAnchor="middle" fill={ready ? "var(--color-clay-dark)" : "#fff"} opacity="0.85" className="text-[11px] font-bold">{label}</text>
+        <text x={RING.x} y={RING.y - 28} textAnchor="middle" fill={ready ? "var(--color-clay-dark)" : "#fff"} opacity="0.85" className="text-sm font-bold">{label}</text>
         <text
           x={RING.x}
           y={RING.y + 16}
@@ -256,7 +256,7 @@ function PickupThread({ code, reference, step, ready, cancelled, label }: { code
           fill={ready ? "var(--color-clay-dark)" : "#fff"}
           textLength={text.length > 6 ? 118 : undefined}
           lengthAdjust="spacingAndGlyphs"
-          className={`font-display font-black ${text.length > 6 ? "text-[22px]" : "text-[41px]"} ${cancelled ? "opacity-60" : ""}`}
+          className={`font-display font-black ${text.length > 6 ? "text-xl" : "text-display"} ${cancelled ? "opacity-60" : ""}`}
         >
           {text}
         </text>
@@ -293,10 +293,10 @@ function PickupScreen({ code, vendor, onClose }: { code: string; vendor: string;
           <span key={i} className="absolute inset-0 rounded-full border-4 border-white/50 opacity-0" style={{ animation: `tz-ring 1.8s var(--ease-soft) ${500 + i * 450}ms` }} />
         ))}
       </span>
-      <span className="rise rounded-full bg-white/20 px-5 py-2 text-[17px] font-bold [--wait:300ms]">{t("Prête chez", "Ready at")} {vendor}</span>
+      <span className="rise rounded-full bg-white/20 px-5 py-2 text-base font-bold [--wait:300ms]">{t("Prête chez", "Ready at")} {vendor}</span>
       <span className="pop font-display text-[clamp(72px,27vw,200px)] leading-none font-black whitespace-nowrap [--wait:380ms]">{code}</span>
-      <p className="rise max-w-sm text-[20px] leading-snug font-bold [--wait:520ms]">{t("Montrez ce numéro au vendeur.", "Show this number to the seller.")}</p>
-      <button type="button" onClick={onClose} autoFocus className="press rise mt-2 h-15 rounded-full bg-white px-9 text-[17px] font-bold text-clay-dark [--wait:600ms]">
+      <p className="rise max-w-sm text-lg leading-snug font-bold [--wait:520ms]">{t("Montrez ce numéro au vendeur.", "Show this number to the seller.")}</p>
+      <button type="button" onClick={onClose} autoFocus className="press rise mt-2 h-15 rounded-full bg-white px-9 text-base font-bold text-clay-dark [--wait:600ms]">
         {t("Fermer", "Close")}
       </button>
     </div>

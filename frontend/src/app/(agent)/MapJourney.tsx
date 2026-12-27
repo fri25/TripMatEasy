@@ -18,17 +18,17 @@ export async function MapJourney() {
   return (
     <section aria-labelledby="carte" className="px-5 pt-16 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16 lg:px-8 lg:pt-32">
       <div className="flex flex-col gap-4 lg:gap-6">
-        <h2 id="carte" className="reveal font-display text-[30px] text-balance [--lift:14px] lg:text-6xl">Né dans l&apos;Atacora, lancé à Ouidah</h2>
-        <p className="max-w-lg text-[16px] leading-relaxed text-muted lg:text-xl">
+        <h2 id="carte" className="reveal font-display text-2xl text-balance [--lift:14px] lg:text-display">Né dans l&apos;Atacora, lancé à Ouidah</h2>
+        <p className="max-w-lg text-base leading-relaxed text-muted">
           L&apos;idée est née là où les agents en mission ont du mal à trouver un bon hôtel et un bon repas. Première étape : les Vodun Days de janvier 2027, pour que les visiteurs trouvent les petits commerces qui servent à manger près d&apos;eux.
         </p>
         {!!cities?.length && (
           <nav aria-label="Villes" className="flex flex-col gap-2.5 pt-1">
-            <span className="text-[15px] font-bold">Où arrivez-vous ?</span>
+            <span className="text-base font-bold">Où arrivez-vous ?</span>
             <ul className="flex flex-wrap gap-2">
               {cities.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/?city=${c.slug}` as Route} className="press flex h-11 items-center rounded-full bg-white px-4 text-[15px] font-bold text-forest shadow-card hover:bg-forest hover:text-white">
+                  <Link href={`/?city=${c.slug}` as Route} className="press flex h-11 items-center rounded-full bg-white px-4 text-base font-bold text-forest shadow-card hover:bg-forest hover:text-white">
                     {c.name}
                   </Link>
                 </li>
@@ -56,8 +56,8 @@ export async function MapJourney() {
             </g>
           ))}
         </svg>
-        <span className="reveal absolute top-[24.6%] left-[25%] rounded-full bg-white px-3.5 py-1.5 text-[14px] font-extrabold text-forest shadow-lift lg:text-base">Tanguiéta</span>
-        <span className="reveal absolute top-[89%] left-[51%] rounded-full bg-sun px-3.5 py-1.5 text-[14px] font-extrabold text-night shadow-lift lg:text-base">Ouidah</span>
+        <span className="reveal absolute top-[24.6%] left-[25%] rounded-full bg-white px-3.5 py-1.5 text-sm font-extrabold text-forest shadow-lift lg:text-base">Tanguiéta</span>
+        <span className="reveal absolute top-[89%] left-[51%] rounded-full bg-sun px-3.5 py-1.5 text-sm font-extrabold text-night shadow-lift lg:text-base">Ouidah</span>
       </div>
     </section>
   );

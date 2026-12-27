@@ -5,9 +5,9 @@ import { HotelResult } from "@/components/HotelResult";
 import { ClearFilters, FilterGroup, FilterLink, ResultsShell, ResultsSkeleton, searchLink, SortLinks } from "@/components/Results";
 import { Screen } from "@/components/motion/Screen";
 import { SearchBar } from "@/components/SearchBar";
-import { EmptyState } from "@/components/ui";
+import { EmptyState, NoHotel } from "@/components/ui";
 import { catalog, cityName } from "@/lib/api";
-import { day, nightsBetween } from "@/lib/format";
+import { day, inPlace, nightsBetween } from "@/lib/format";
 import type { Partner } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Hôtels" };
@@ -54,12 +54,12 @@ async function Results({ searchParams }: Pick<PageProps<"/hotels">, "searchParam
 
   return (
     <ResultsShell
-      title={`Hôtels à ${name}`}
+      title={`Hôtels ${inPlace(name)}`}
       subtitle={nights ? `Du ${day(checkIn!)} au ${day(checkOut!)} · ${nights} nuit${nights > 1 ? "s" : ""}` : "Choisissez vos dates pour voir les chambres libres et le prix du séjour"}
       search={<SearchBar key={`${city}|${checkIn}|${checkOut}`} path="/hotels" city={city} checkIn={checkIn} checkOut={checkOut} cities={cities} />}
       activeFilters={activeFilters}
       sorted={!!sort}
-      count={`${shown.length} établissement${shown.length > 1 ? "s" : ""}`}
+      count={shown.length ? `${shown.length} établissement${shown.length > 1 ? "s" : ""}` : undefined}
       filters={
         <>
           <FilterGroup>
@@ -89,7 +89,9 @@ async function Results({ searchParams }: Pick<PageProps<"/hotels">, "searchParam
         />
       }
     >
-      {!shown.length ? (
+      {all && !hotels.length && !nights && city !== "natitingou" ? (
+        <NoHotel city={name} />
+      ) : !shown.length ? (
         <EmptyState>
           {hotels.length ? "Aucun hôtel ne correspond à ces filtres." : nights ? "Aucun hôtel n'a de chambre libre à ces dates. Essayez d'autres dates." : "Aucun hôtel disponible pour cette recherche."}
         </EmptyState>

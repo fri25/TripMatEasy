@@ -59,7 +59,7 @@ export function DailyBarChart({ data }: { data: DailyPoint[] }) {
         <p className="text-sm text-muted">
           <span className="font-semibold text-ink">{money(total)} FCFA</span> encaissés sur {data.length} jours
         </p>
-        <button onClick={() => setAsTable((t) => !t)} className="press h-11 shrink-0 rounded-full px-3 text-[14px] font-bold text-clay">
+        <button onClick={() => setAsTable((t) => !t)} className="press h-11 shrink-0 rounded-full px-3 text-sm font-bold text-clay">
           {asTable ? "Voir le graphique" : "Voir le tableau"}
         </button>
       </div>
@@ -67,7 +67,7 @@ export function DailyBarChart({ data }: { data: DailyPoint[] }) {
       {asTable ? (
         <div className="max-h-72 overflow-y-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-muted"><th className="py-1.5 font-medium">Jour</th><th className="py-1.5 text-right font-medium">Encaissé</th><th className="py-1.5 text-right font-medium">Commission</th></tr></thead>
+            <thead><tr className="text-left text-sm text-muted"><th className="py-1.5 font-medium">Jour</th><th className="py-1.5 text-right font-medium">Encaissé</th><th className="py-1.5 text-right font-medium">Commission</th></tr></thead>
             <tbody>
               {data.map((d) => (
                 <tr key={d.date} className="border-t border-line">
@@ -85,7 +85,7 @@ export function DailyBarChart({ data }: { data: DailyPoint[] }) {
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} stroke="var(--color-line)" strokeWidth={1} />
-                <text x={pad.left - 8} y={y(t) + 4} textAnchor="end" fontSize={11} fill="var(--color-muted)">{compact.format(t)}</text>
+                <text x={pad.left - 8} y={y(t) + 4} textAnchor="end" fontSize={13} fill="var(--color-muted)">{compact.format(t)}</text>
               </g>
             ))}
             {data.map((d, i) => {
@@ -119,7 +119,7 @@ export function DailyBarChart({ data }: { data: DailyPoint[] }) {
                     />
                   )}
                   {labelled(i) && (
-                    <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--color-muted)">{shortDay.format(new Date(d.date))}</text>
+                    <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize={13} fill="var(--color-muted)">{shortDay.format(new Date(d.date))}</text>
                   )}
                 </g>
               );
@@ -129,12 +129,12 @@ export function DailyBarChart({ data }: { data: DailyPoint[] }) {
           {point && hover !== null && (
             <div
               role="status"
-              className="pointer-events-none absolute top-0 z-10 flex -translate-x-1/2 flex-col gap-0.5 rounded-xl bg-ink px-3 py-2 text-xs whitespace-nowrap text-white shadow-float"
+              className="pointer-events-none absolute top-0 z-10 flex -translate-x-1/2 flex-col gap-0.5 rounded-xl bg-ink px-3 py-2 text-sm whitespace-nowrap text-white shadow-float"
               style={{ left: `${((pad.left + hover * slot + slot / 2) / W) * 100}%` }}
             >
               <span className="font-semibold capitalize">{longDay.format(new Date(point.date))}</span>
               <span>Encaissé : {money(point.revenue)} FCFA</span>
-              <span className="text-mint-ink">Commission : {money(point.commission)} FCFA</span>
+              <span className="text-white">Commission : {money(point.commission)} FCFA</span>
             </div>
           )}
         </div>

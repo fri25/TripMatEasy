@@ -92,6 +92,25 @@ class ImportDataTest extends TestCase
         Storage::disk('public')->assertMissing('illustrations/room-1.jpg');
     }
 
+    public function test_old_prospection_notes_are_listed_then_replaced_on_demand(): void
+    {
+        $this->artisan('tripmateasy:import-data')->assertSuccessful();
+        $this->assertTrue(City::where('slug', 'ouidah')->firstOrFail()->is_active);
+        $new = "Hôtel au sud de Natitingou.\n\n".DataImporter::PENDING_NOTE;
+        $kaba = Partner::where('slug', 'hotel-kaba-natitingou')->firstOrFail();
+        $this->assertSame($new, $kaba->description);
+
+        $old = "Hôtel au sud de Natitingou.\n\nFiche de prospection (source : Google Maps). Informations à confirmer lors de la visite.";
+        $kaba->update(['description' => $old]);
+
+        $this->artisan('tripmateasy:refresh-prospect-notes')->expectsOutputToContain("Rien n'a été enregistré")->assertSuccessful();
+        $this->assertSame($old, $kaba->fresh()->description);
+
+        $this->artisan('tripmateasy:refresh-prospect-notes --apply')->assertSuccessful();
+        $this->assertSame($new, $kaba->fresh()->description);
+        $this->artisan('tripmateasy:refresh-prospect-notes')->expectsOutputToContain('Aucune fiche à modifier')->assertSuccessful();
+    }
+
     public function test_it_imports_establishments_from_a_csv_and_is_replayable(): void
     {
         $csv = $this->csv([

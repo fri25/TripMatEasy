@@ -13,13 +13,13 @@ export default function NotFound() {
         <path d={THREAD} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="20" strokeLinecap="round" />
         <path d={THREAD} pathLength="1" fill="none" stroke="var(--color-clay)" strokeWidth="20" strokeLinecap="round" className="draw" style={{ strokeDasharray: "0.72 2" }} />
         <circle cx={DOTS.start[0]} cy={DOTS.start[1]} r="12" fill="#fff" />
-        <text x={RING.x} y={RING.y + 17} textAnchor="middle" fill="#fff" className="pop [transform-box:fill-box] [transform-origin:center] font-display text-[50px] font-black [--wait:700ms]">404</text>
+        <text x={RING.x} y={RING.y + 17} textAnchor="middle" fill="#fff" className="pop [transform-box:fill-box] [transform-origin:center] font-display text-display font-black [--wait:700ms]">404</text>
       </svg>
       <div className="flex max-w-md flex-col gap-3">
-        <h1 className="rise font-display text-[34px] leading-tight text-balance lg:text-5xl">Le chemin s&apos;arrête ici</h1>
-        <p className="rise text-[16px] leading-relaxed text-white/85 [--i:2]">Cette page n&apos;existe pas ou n&apos;existe plus. This page does not exist.</p>
+        <h1 className="rise font-display text-2xl leading-tight text-balance lg:text-display">Le chemin s&apos;arrête ici</h1>
+        <p className="rise text-base leading-relaxed text-white [--i:2]">Cette page n&apos;existe pas ou n&apos;existe plus. This page does not exist.</p>
       </div>
-      <Link href="/" className="press rise group flex h-14 items-center gap-2 rounded-full bg-clay px-7 text-[17px] font-bold text-white [--i:4] hover:bg-clay-dark hover:text-white">
+      <Link href="/" className="press rise group flex h-14 items-center gap-2 rounded-full bg-clay px-7 text-base font-bold text-white [--i:4] hover:bg-clay-dark hover:text-white">
         Retour à l&apos;accueil <ArrowIcon className="transition-transform duration-300 ease-soft group-hover:translate-x-1" />
       </Link>
     </main>

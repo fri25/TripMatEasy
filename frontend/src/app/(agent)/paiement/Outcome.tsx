@@ -14,8 +14,8 @@ export function Outcome({ state, title, children }: { state: "waiting" | "done" 
           <path d="M196 108L236 148M236 108L196 148" pathLength="1" fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" className="draw [--draw:400ms] [--wait:350ms]" />
         </svg>
       )}
-      <h1 key={state} className="rise font-display text-[32px] leading-tight text-balance [--wait:200ms] lg:text-5xl">{title}</h1>
-      <div className="rise flex max-w-md flex-col items-center gap-5 text-[16px] leading-relaxed text-muted [--wait:320ms]">{children}</div>
+      <h1 key={state} className="rise font-display text-2xl leading-tight text-balance [--wait:200ms] lg:text-display">{title}</h1>
+      <div className="rise flex max-w-md flex-col items-center gap-5 text-base leading-relaxed text-muted [--wait:320ms]">{children}</div>
     </div>
   );
 }

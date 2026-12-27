@@ -32,6 +32,23 @@
   --color-night: #0f2c22;       /* vert nuit : page Vodun Days */
   --color-cream: #fbf7f0;
 
+  /*
+   * Échelle de texte : ces six tailles, et aucune autre (13, 16, 20, 24, 32 et 56 px).
+   * sm : étiquettes, menu du bas · base : descriptions, boutons · lg et xl : titres de cartes ·
+   * 2xl : titres de sections · display : très grands titres, réduits sur petit écran.
+   */
+  --text-*: initial;
+  --text-sm: 0.8125rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.3;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.12;
+  --text-display: clamp(2.5rem, 14.4vw, 3.5rem);
+  --text-display--line-height: 1;
+
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-nunito), var(--font-body), sans-serif;
   /* Titres « affiche » : Nunito très gras, aux terminaisons rondes comme le logo */
@@ -47,6 +64,10 @@ html {
   /* PC : un titre visé par une ancre ne passe pas sous la barre du haut */
   @media (width >= 64rem) {
     scroll-padding-top: 96px;
+  }
+  /* Téléphone : un champ atteint au clavier ne se cache pas sous la barre du bas */
+  @media (width < 64rem) {
+    scroll-padding-bottom: 112px;
   }
   background: var(--color-sand);
   color: var(--color-ink);
@@ -115,6 +136,21 @@ h2.font-display {
 input[type="radio"],
 input[type="checkbox"] {
   accent-color: var(--color-clay);
+}
+
+/* Champ de date étroit (téléphone) : l'icône du calendrier s'efface pour laisser lire la date, tout le champ ouvre le calendrier */
+@media (max-width: 480px) {
+  .date-tap {
+    position: relative;
+  }
+  .date-tap::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+  }
 }
 
 /* Sur PC : aligne le contenu des bandeaux sur la colonne de 72rem (max-w-6xl) */

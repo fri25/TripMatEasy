@@ -99,7 +99,7 @@ export function CityCombobox({
                   pick(c.slug);
                 }}
                 onMouseEnter={() => setActive(results.indexOf(c))}
-                className={`cursor-pointer rounded-[16px] px-3 py-2.5 text-[16px] transition-colors ${c === highlighted ? "bg-mint text-forest" : ""} ${c.slug === value ? "font-semibold" : ""}`}
+                className={`cursor-pointer rounded-[16px] px-3 py-2.5 text-base transition-colors ${c === highlighted ? "bg-mint text-forest" : ""} ${c.slug === value ? "font-semibold" : ""}`}
               >
                 {c.name}
               </li>

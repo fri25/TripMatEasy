@@ -52,7 +52,7 @@ function Shell({ children }: { children: ReactNode }) {
 function EstablishmentSwitcher() {
   const { establishments, current, select } = usePartner();
   if (establishments.length < 2) {
-    return current ? <p className="px-2 text-sm text-mint-ink">{current.name}</p> : null;
+    return current ? <p className="px-2 text-sm text-white">{current.name}</p> : null;
   }
   return (
     <label className="flex flex-col gap-1 lg:px-2">
@@ -60,7 +60,7 @@ function EstablishmentSwitcher() {
       <select
         value={current?.id ?? ""}
         onChange={(e) => select(Number(e.target.value))}
-        className="h-10 w-full truncate rounded-2xl border border-white/15 bg-white/10 px-3 text-[13px] font-semibold text-white outline-none [&>option]:text-ink"
+        className="h-10 w-full truncate rounded-2xl border border-white/15 bg-white/10 px-3 text-sm font-semibold text-white outline-none [&>option]:text-ink"
       >
         {establishments.map((e) => (
           <option key={e.id} value={e.id}>

@@ -27,15 +27,15 @@ import { NearbySearch } from "./NearbySearch";
  * (filtre et partage sont des liens), animée en CSS seulement. Données en cache 5 minutes.
  */
 const CITY = "ouidah";
-const TITLE = "Vodun Days à Ouidah : manger et dormir à pied du festival";
-const DESCRIPTION = "Du 2 au 9 janvier 2027 : hôtels, auberges, restaurants et maquis de Ouidah, avec la distance à pied jusqu'à la plage et au centre historique.";
+const TITLE = "Vodun Days à Ouidah : où manger à quelques pas du festival";
+const DESCRIPTION = "Du 2 au 9 janvier 2027 : restaurants, maquis et stands de Ouidah, avec la distance à pied jusqu'à la plage et au centre historique. Hôtels à réserver aussi.";
 const OFFICIAL_SITE = "https://vodundays.bj/";
 const START = "2027-01-02";
 const END = "2027-01-09";
 const POSTER = "font-poster";
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION, type: "website", locale: "fr_FR" },
 };
@@ -45,18 +45,19 @@ const FILTERS: [Filter, string, string][] = [["tout", "Tout", "All"], ["hebergem
 
 export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">) {
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-cream text-ink">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-cream text-ink [--page:var(--color-cream)]">
       <TopNav />
       <Screen>
         <main>
           {/* En-tête statique, pré-rendu : s'affiche tout de suite, même sur un réseau lent */}
-          <header className="relative isolate overflow-hidden bg-night text-cream lg:mx-6 lg:mt-6 lg:rounded-[56px]">
-            {/* Photo du festival (Wikimedia Commons, crédits sur /credits-photos) sous un voile vert nuit */}
-            <picture className="hero-photo absolute inset-x-0 top-0 -z-20 h-[74vw] max-h-[560px] lg:inset-0 lg:h-full lg:max-h-none">
+          <header className="relative isolate overflow-hidden bg-night text-cream [--photo:min(34vw,280px,30svh)] lg:mx-6 lg:mt-6 lg:rounded-[56px]">
+            {/* Photo du festival (Wikimedia Commons, crédits sur /credits-photos) sous un voile vert nuit.
+                Elle s'arrête où le texte commence (132 px de logo + --photo) : le vert est plein sous tout le texte. */}
+            <picture className="hero-photo absolute inset-x-0 top-0 -z-20 h-[calc(var(--photo)+156px)] lg:inset-0 lg:h-full">
               <source media="(min-width: 640px)" srcSet="/images/vodun-tete.webp" />
               <img src="/images/vodun-tete-mobile.webp" alt="" fetchPriority="high" className="size-full object-cover" />
             </picture>
-            <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[74vw] max-h-[561px] bg-[linear-gradient(180deg,rgb(15_44_34/0.35)_0%,rgb(15_44_34/0.1)_35%,var(--color-night)_100%)] lg:inset-0 lg:h-full lg:max-h-none lg:bg-[linear-gradient(90deg,rgb(15_44_34/0.97)_0%,rgb(15_44_34/0.82)_45%,rgb(15_44_34/0.15)_100%)]" />
+            <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[calc(var(--photo)+157px)] bg-[linear-gradient(180deg,rgb(15_44_34/0.35)_0%,rgb(15_44_34/0.1)_35%,var(--color-night)_calc(100%-24px))] lg:inset-0 lg:h-full lg:bg-[linear-gradient(90deg,var(--color-night)_36rem,rgb(15_44_34/0.92)_46rem,rgb(15_44_34/0.15)_100%)]" />
             <Raffia className="absolute! inset-x-0 top-0 -z-10" />
 
             <div className="flex items-center justify-between gap-3 px-5 pt-[84px] lg:hidden">
@@ -66,25 +67,28 @@ export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">
               <LangSwitch tone="light" />
             </div>
 
-            <div className="px-5 pt-[34vw] pb-9 sm:pt-[280px] lg:max-w-[46rem] lg:px-16 lg:pt-36 lg:pb-16">
-              <p className="rise inline-flex rounded-full bg-sun px-4 py-1.5 text-[15px] font-extrabold text-night [--wait:250ms]"><T fr="2 – 9 janvier 2027 · Ouidah" en="2 – 9 January 2027 · Ouidah" /></p>
+            <div className="px-5 pt-(--photo) pb-9 lg:max-w-[46rem] lg:px-16 lg:pt-36 lg:pb-16">
+              <p className="rise inline-flex rounded-full bg-sun px-4 py-1.5 text-base font-extrabold text-night [--wait:250ms]"><T fr="2 – 9 janvier 2027 · Ouidah" en="2 – 9 January 2027 · Ouidah" /></p>
               <h1 className={`pt-4 ${POSTER}`}>
                 <span className="sr-only">Vodun Days : </span>
-                <span aria-hidden className="block text-[min(15.2vw,96px)] leading-[0.92] whitespace-nowrap lg:text-[112px]">
+                <span aria-hidden className="block text-display leading-[0.92] whitespace-nowrap">
                   {[..."Vodun Days"].map((c, i) => (
                     <span key={i} className="pop inline-block whitespace-pre" style={{ "--i": i, "--wait": "320ms" } as React.CSSProperties}>{c}</span>
                   ))}
                 </span>
-                <span className="rise block pt-3 text-[26px] leading-[1.12] text-clay-light [--wait:850ms] lg:text-[42px]">
-                  <T fr="Manger et dormir à pied du festival" en="Eat and sleep within walking distance" />
+                <span className="rise block pt-3 text-xl leading-[1.12] text-balance text-clay-light [--wait:850ms] lg:text-2xl">
+                  <T fr="Manger à quelques pas du festival" en="Eat just steps from the festival" />
                 </span>
               </h1>
-              <p className="rise max-w-xl pt-4 text-[16px] leading-relaxed text-cream/85 [--wait:950ms] lg:text-lg">
+              <p className="rise max-w-xl pt-4 text-base leading-relaxed text-balance text-white [--wait:950ms]">
                 <T
-                  fr="Cérémonies, danses et concerts envahissent Ouidah. Le centre-ville risque d'être réservé aux piétons : trouvez les vendeurs de repas autour de vous, commandez, et récupérez votre plat avec votre numéro de retrait."
-                  en="Ceremonies, dances and concerts fill the streets of Ouidah, and the town centre may be closed to cars. Find food sellers around you, order, and pick up your meal with your pickup number."
+                  fr="Trouvez un vendeur près de vous, commandez, puis retirez votre plat avec votre numéro."
+                  en="Find a seller near you, order, then pick up your meal with your number."
                 />
               </p>
+              <a href="#hebergement" className="rise inline-flex min-h-11 items-center gap-1.5 pt-1 text-base text-white underline underline-offset-4 [--wait:1000ms] hover:text-white">
+                <T fr="Besoin d'une chambre ? Voir les hôtels" en="Need a room? See the hotels" />
+              </a>
               <Suspense fallback={<div className="h-[116px]" />}>
                 <Countdown />
               </Suspense>
@@ -97,7 +101,7 @@ export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">
             {/* Repas à emporter autour du visiteur : la recherche s'ouvre directement, centrée sur Ouidah */}
             <NearbySearch city={CITY} />
 
-            <h2 className={`reveal px-5 pt-14 pb-2 text-[30px] leading-tight text-balance lg:pt-24 lg:text-5xl ${POSTER}`}><T fr="Où dormir à Ouidah, et toutes les adresses" en="Where to stay in Ouidah, and all places" /></h2>
+            <h2 id="hebergement" className={`reveal px-5 pt-14 pb-2 text-2xl leading-tight text-balance lg:pt-24 lg:text-display ${POSTER}`}><T fr="Besoin d'une chambre à Ouidah ?" en="Need a room in Ouidah?" /></h2>
 
             <Suspense fallback={<GuideSkeleton />}>
               <Guide searchParams={searchParams} />
@@ -107,14 +111,14 @@ export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">
           <footer className="bg-weave-night mt-16 overflow-hidden rounded-t-[40px] text-cream lg:mt-28 lg:rounded-t-[64px]">
             <Raffia />
             <div className="flex flex-col gap-6 px-6 pt-8 pb-12 lg:mx-auto lg:max-w-6xl lg:pt-14 lg:pb-20">
-              <p className={`text-[32px] leading-tight text-balance lg:text-6xl ${POSTER}`}><T fr="Partagez la page aux visiteurs" en="Share this page with visitors" /></p>
+              <p className={`text-2xl leading-tight text-balance lg:text-display ${POSTER}`}><T fr="Partagez la page aux visiteurs" en="Share this page with visitors" /></p>
               <div className="flex flex-wrap gap-3">
                 <a className={CTA} href={`https://wa.me/?text=${encodeURIComponent(`${TITLE} : ${SITE_URL}/vodun-days`)}`}>
                   <T fr="Partager sur WhatsApp" en="Share on WhatsApp" />
                 </a>
-                <Link className="press flex h-14 items-center rounded-full bg-white/12 px-6 text-[16px] font-bold text-cream hover:bg-white/20 hover:text-cream" href="/vodun-days/affiche"><T fr="Affiche avec QR code" en="Poster with QR code" /></Link>
+                <Link className="press flex h-14 items-center rounded-full bg-white/12 px-6 text-base font-bold text-cream hover:bg-white/20 hover:text-cream" href="/vodun-days/affiche"><T fr="Affiche avec QR code" en="Poster with QR code" /></Link>
               </div>
-              <p className="max-w-2xl text-[15px] leading-relaxed text-cream/75">
+              <p className="max-w-2xl text-base leading-relaxed text-white">
                 <T fr="Programme officiel, lieux des cérémonies et billetterie :" en="Official programme, ceremony venues and tickets:" />{" "}
                 <a href={OFFICIAL_SITE} className="font-bold text-sun underline underline-offset-4 hover:text-sun">vodundays.bj</a>.{" "}
                 <T fr="Tripizi n'est pas l'organisateur des Vodun Days." en="Tripizi is not the organiser of Vodun Days." />{" "}
@@ -123,7 +127,7 @@ export default function VodunDaysPage({ searchParams }: PageProps<"/vodun-days">
             </div>
           </footer>
         </main>
-        <div className="bg-night lg:hidden"><BottomNav /></div>
+        <BottomNav />
       </Screen>
     </div>
   );
@@ -156,7 +160,7 @@ async function Countdown() {
             <text x={RING.x} y={RING.y + 33} textAnchor="middle" fill="var(--color-sun)" className="pop [transform-box:fill-box] [transform-origin:center] text-[92px] font-black [--wait:1800ms]">{days}</text>
           </svg>
         )}
-        <span className="max-w-[9em] text-[22px] leading-tight text-cream lg:text-[30px]"><T fr={fr} en={en} /></span>
+        <span className="max-w-[9em] text-xl leading-tight text-cream lg:text-2xl"><T fr={fr} en={en} /></span>
       </p>
       {!ended && (
         <ol aria-label="2 – 9 janvier" className="relative flex max-w-md justify-between">
@@ -165,7 +169,7 @@ async function Countdown() {
             <li
               key={d}
               aria-current={d === current ? "date" : undefined}
-              className={`pop relative flex size-9 items-center justify-center rounded-full text-[15px] font-extrabold lg:size-11 lg:text-[17px] ${d === current ? "scale-115 bg-sun text-night" : current && d < current ? "bg-clay text-white" : "bg-[#27493d] text-cream"}`}
+              className={`pop relative flex size-9 items-center justify-center rounded-full text-base font-extrabold lg:size-11 ${d === current ? "scale-115 bg-sun text-night" : current && d < current ? "bg-clay text-white" : "bg-[#27493d] text-cream"}`}
               style={{ "--i": i, "--wait": "1300ms" } as React.CSSProperties}
             >
               {d}
@@ -187,7 +191,7 @@ function GuideSkeleton() {
 
 async function Guide({ searchParams }: Pick<PageProps<"/vodun-days">, "searchParams">) {
   const q = await searchParams;
-  const filter: Filter = q.type === "hebergement" || q.type === "restauration" ? q.type : "tout";
+  const filter: Filter = q.type === "tout" || q.type === "restauration" ? q.type : "hebergement";
   const guide = await cityGuide(CITY);
   // Réponse inattendue de l'API : liste vide plutôt qu'une page en erreur
   const places = (Array.isArray(guide?.partners) ? guide.partners : [])
@@ -198,13 +202,13 @@ async function Guide({ searchParams }: Pick<PageProps<"/vodun-days">, "searchPar
 
   return (
     <>
-      <nav aria-label="Filtrer" className="nav-hidden-scrollbar sticky top-0 z-10 flex gap-2 overflow-x-auto bg-cream/95 px-4 py-3 lg:top-[76px]">
+      <nav aria-label="Filtrer" className="sticky top-0 z-10 flex gap-2 bg-cream/95 px-4 py-3 lg:top-[76px]">
         {FILTERS.map(([value, label, labelEn]) => (
           <Link
             key={value}
-            href={value === "tout" ? "/vodun-days" : `/vodun-days?type=${value}`}
+            href={value === "hebergement" ? "/vodun-days" : `/vodun-days?type=${value}`}
             aria-current={filter === value ? "page" : undefined}
-            className={`press flex h-12 shrink-0 items-center rounded-full px-5 text-[16px] font-extrabold ${filter === value ? "bg-night text-sun hover:text-sun" : "bg-white text-night shadow-card hover:text-night"}`}
+            className={`press flex h-12 flex-auto items-center justify-center rounded-full px-3 text-base sm:flex-none sm:px-5 font-extrabold ${filter === value ? "bg-night text-sun hover:text-sun" : "bg-white text-night shadow-card hover:text-night"}`}
             scroll={false}
           >
             <T fr={label} en={labelEn} />
@@ -213,7 +217,7 @@ async function Guide({ searchParams }: Pick<PageProps<"/vodun-days">, "searchPar
       </nav>
 
       {landmarks.length > 0 && (
-        <p className="px-5 pt-1 pb-4 text-[15px] leading-relaxed text-muted">
+        <p className="px-5 pt-1 pb-4 text-base leading-relaxed text-muted">
           <T fr="Temps à pied jusqu'à :" en="Walking time to:" />{" "}
           {landmarks.map((l, i) => (
             <span key={l.id}>
@@ -224,10 +228,8 @@ async function Guide({ searchParams }: Pick<PageProps<"/vodun-days">, "searchPar
         </p>
       )}
 
-      {!guide ? (
-        <p className="mx-4 rounded-[28px] bg-white p-6 text-[15px] shadow-card"><T fr="Les établissements de Ouidah arrivent bientôt. Revenez dans quelques heures." en="Places in Ouidah are coming soon. Check back in a few hours." /></p>
-      ) : places.length === 0 ? (
-        <p className="mx-4 rounded-[28px] bg-white p-6 text-[15px] shadow-card"><T fr="Aucun établissement dans cette catégorie pour l'instant." en="Nothing in this category yet." /></p>
+      {places.length === 0 ? (
+        <p className="mx-4 rounded-[28px] bg-white p-6 text-base shadow-card"><T fr="Les premières adresses de Ouidah arrivent bientôt." en="The first places in Ouidah are coming soon." /></p>
       ) : (
         <ul key={filter} className="flex flex-col gap-3 px-4 lg:grid lg:grid-cols-2 lg:gap-5">
           {places.map((p) => <Place key={p.id} place={p} landmarks={landmarks} />)}
@@ -235,7 +237,7 @@ async function Guide({ searchParams }: Pick<PageProps<"/vodun-days">, "searchPar
       )}
 
       {guide && landmarks.length > 0 && (
-        <p className="px-5 pt-6 text-[14px] leading-relaxed text-muted">
+        <p className="px-5 pt-6 text-base leading-relaxed text-muted">
           <T
             fr={`Temps à pied estimés : distance à vol d'oiseau majorée de ${Math.round((guide.walk.detour_factor - 1) * 100)} % pour les rues, à ${(guide.walk.meters_per_minute * 60) / 1000} km/h. Comptez plus en cas de foule.`}
             en={`Estimated walking times: straight-line distance plus ${Math.round((guide.walk.detour_factor - 1) * 100)}% for streets, at ${(guide.walk.meters_per_minute * 60) / 1000} km/h. Allow more in crowds.`}
@@ -260,11 +262,11 @@ function Place({ place, landmarks }: { place: GuidePlace; landmarks: Landmark[] 
           <div className={`flex w-[92px] shrink-0 flex-col items-center justify-center gap-1 rounded-l-[30px] px-2 py-4 text-center ${nearest ? "bg-clay text-cream" : "bg-sand text-muted"}`}>
             {nearest ? (
               <>
-                <span className="font-poster text-[40px] leading-none">{nearest.walk_minutes}</span>
-                <span className="text-[13px] leading-tight font-bold"><T fr="min à pied" en="min walk" /></span>
+                <span className="font-poster text-2xl leading-none">{nearest.walk_minutes}</span>
+                <span className="text-sm leading-tight font-bold"><T fr="min à pied" en="min walk" /></span>
               </>
             ) : (
-              <span className="text-[13px] font-bold">{place.located ? "–" : <T fr="GPS à venir" en="GPS soon" />}</span>
+              <span className="text-sm font-bold">{place.located ? "–" : <T fr="GPS à venir" en="GPS soon" />}</span>
             )}
           </div>
         )}
@@ -272,21 +274,21 @@ function Place({ place, landmarks }: { place: GuidePlace; landmarks: Landmark[] 
         <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-4 pl-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <h3 className={`text-[20px] leading-tight text-balance ${POSTER}`}>{place.name}</h3>
-              <p className="text-[14px] text-muted">
+              <h3 className={`text-lg leading-tight text-balance ${POSTER}`}>{place.name}</h3>
+              <p className="text-sm text-muted">
                 <T fr={KIND_TEXT[place.type][0]} en={KIND_TEXT[place.type][1]} />
                 {place.district && ` · ${place.district}`}
               </p>
             </div>
             {place.price_from != null && (
-              <p className="shrink-0 text-right text-[13px] text-muted">
-                <T fr="dès" en="from" /> <span className="block font-poster text-[20px] leading-none text-clay">{money(place.price_from)} F</span>
+              <p className="shrink-0 text-right text-sm text-muted">
+                <T fr="dès" en="from" /> <span className="block font-poster text-lg leading-none text-clay">{money(place.price_from)} F</span>
               </p>
             )}
           </div>
 
           {place.distances.length > 0 ? (
-            <ul className="flex flex-col gap-0.5 text-[14px]">
+            <ul className="flex flex-col gap-0.5 text-base">
               {place.distances.map((d) => (
                 <li key={d.landmark_id}>
                   <strong>{d.walk_minutes} min</strong> ({d.walk_meters >= 1000 ? `${(d.walk_meters / 1000).toLocaleString("fr-FR")} km` : `${d.walk_meters} m`}) <T fr="de" en="from" />{" "}
@@ -295,11 +297,11 @@ function Place({ place, landmarks }: { place: GuidePlace; landmarks: Landmark[] 
               ))}
             </ul>
           ) : (
-            <p className="text-[14px] text-muted">{place.address ?? <T fr="Distance pas encore renseignée." en="Distance not known yet." />}</p>
+            <p className="text-base text-muted">{place.address ?? <T fr="Distance pas encore renseignée." en="Distance not known yet." />}</p>
           )}
 
-          <div className="mt-auto flex flex-wrap gap-2 pt-1 text-[15px] font-bold">
-            <Link href={href} transitionTypes={FORWARD} className="press group flex h-11 items-center gap-1.5 rounded-full bg-forest px-4 text-white hover:text-white">
+          <div className="mt-auto flex flex-wrap gap-2 pt-1 text-base font-bold">
+            <Link href={href} transitionTypes={FORWARD} className={`press group flex h-11 items-center gap-1.5 rounded-full px-4 ${place.category === "hebergement" ? "border-2 border-clay text-clay hover:text-clay-dark" : "bg-clay text-white hover:bg-clay-dark hover:text-white"}`}>
               {place.category === "hebergement" ? <T fr="Voir et réserver" en="View and book" /> : <T fr="Voir le menu" en="See the menu" />}
               <ArrowIcon size={16} className="transition-transform duration-300 ease-soft group-hover:translate-x-0.5" />
             </Link>

@@ -4,16 +4,16 @@ import { Suspense } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { eateryKind } from "@/components/EateryResult";
 import { HotelCard } from "@/components/HotelCard";
-import { BedIcon, BookingsIcon, ForkIcon, PinIcon, StarIcon } from "@/components/icons";
+import { BedIcon, ForkIcon, StarIcon } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { OpenStatus } from "@/components/OpenStatus";
 import { FORWARD, Screen } from "@/components/motion/Screen";
 import { CardLink, SharedPhoto } from "@/components/motion/SharedPhoto";
-import { CardSkeleton, EmptyState, PhotoSlot, SectionTitle } from "@/components/ui";
+import { CardSkeleton, EmptyState, NoHotel, PhotoSlot, SectionTitle } from "@/components/ui";
 import { VodunBanner } from "@/components/VodunBanner";
 import { catalog, cityName, photoUrl } from "@/lib/api";
 import { defaultCity, FESTIVAL_CITY } from "@/lib/festival";
-import { rating } from "@/lib/format";
+import { inPlace, rating } from "@/lib/format";
 import { beninClock, momentAt, openingOf, openState, type Clock } from "@/lib/hours";
 import type { Partner } from "@/lib/types";
 import { Doors } from "./Doors";
@@ -70,9 +70,9 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
         <MapJourney />
       </Suspense>
 
-      <footer className="mt-16 flex flex-col items-center gap-4 px-6 pb-8 text-center text-[13px] text-muted lg:mt-28 lg:pb-14">
+      <footer className="mt-16 flex flex-col items-center gap-4 px-6 pb-8 text-center text-sm text-muted lg:mt-28 lg:pb-14">
         <Logo className="reveal h-16 w-auto lg:h-24" />
-        <span className="max-w-xs text-balance lg:max-w-none">Paiement Mobile Money sécurisé · Reçus automatiques · Vendeurs vérifiés sur place</span>
+        <span className="max-w-xs text-balance lg:max-w-none">Paiement Mobile Money sécurisé · Reçus automatiques</span>
         <Link href="/credits-photos" className="flex h-11 items-center underline underline-offset-4">Crédits photos</Link>
       </footer>
       <BottomNav />
@@ -137,7 +137,7 @@ async function Eateries({ searchParams }: Search) {
 
   return (
     <section>
-      <SectionTitle href={`/restaurants?city=${city}`}>{rank(places[0]) === 0 ? momentAt(now) : "Où manger à"} {name}</SectionTitle>
+      <SectionTitle href={`/restaurants?city=${city}`}>{rank(places[0]) === 0 ? momentAt(now) : "Où manger"} {inPlace(name)}</SectionTitle>
       <ul className="nav-hidden-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10 lg:overflow-visible lg:px-8">
         {places.slice(0, 8).map((p) => (
           <li key={p.id} className="focus-card w-[58%] max-w-[260px] shrink-0 snap-start lg:w-auto lg:max-w-none">
@@ -155,9 +155,9 @@ async function Hotels({ searchParams }: Search) {
 
   return (
     <section>
-      <SectionTitle href={`/hotels?city=${city}`}>Où dormir à {name}</SectionTitle>
+      <SectionTitle href={`/hotels?city=${city}`}>Où dormir {inPlace(name)}</SectionTitle>
       {!hotels?.length ? (
-        <EmptyState>Les hôtels partenaires seront bientôt en ligne.</EmptyState>
+        hotels && city !== "natitingou" ? <NoHotel city={name} /> : <EmptyState>Les hôtels partenaires seront bientôt en ligne.</EmptyState>
       ) : (
         <ul className="nav-hidden-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-8">
           {hotels.slice(0, 6).map((hotel) => (
@@ -180,44 +180,40 @@ function EateryCard({ place, now }: { place: Partner; now: Clock }) {
         <PhotoSlot src={photo} alt={place.name} label="Photo" className="arch aspect-[4/5] w-full shadow-card" />
       </SharedPhoto>
       <span className="flex flex-col gap-0.5 px-1 text-center">
-        <span className="line-clamp-2 font-display text-[17px] leading-tight font-extrabold text-balance">{place.name}</span>
-        <span className="flex items-center justify-center gap-1.5 text-[14px] text-muted">
+        <span className="line-clamp-2 font-display text-base leading-tight font-extrabold text-balance">{place.name}</span>
+        <span className="text-sm leading-snug text-balance text-muted">
           {place.reviews_count > 0 && (
-            <span className="flex items-center gap-0.5 font-bold text-amber">
+            <span className="mr-1.5 inline-flex items-center gap-0.5 align-bottom font-bold text-amber">
               <StarIcon size={13} fill="currentColor" /> {rating(place.rating_avg)}
             </span>
           )}
-          <span className="truncate">
-            {eateryKind(place)}
-            {place.district && ` · ${place.district}`}
-          </span>
+          {eateryKind(place)}
+          {place.district && ` · ${place.district}`}
         </span>
-        <OpenStatus place={openingOf(place)} now={now} className="justify-center pt-0.5 text-[14px]" />
+        <OpenStatus place={openingOf(place)} now={now} className="justify-center pt-0.5 text-sm" />
       </span>
     </CardLink>
   );
 }
 
 const LINKS = [
-  { href: () => "/vodun-days", label: "Autour de moi", Icon: PinIcon, look: "bg-forest text-clay-light" },
   { href: (city: string) => `/restaurants?city=${city}`, label: "Restos", Icon: ForkIcon, look: "bg-clay text-white" },
-  { href: (city: string) => `/hotels?city=${city}`, label: "Hôtels", Icon: BedIcon, look: "bg-sun text-night" },
-  { href: () => "/reservations", label: "Mes commandes", Icon: BookingsIcon, look: "bg-white text-clay" },
+  { href: (city: string) => `/hotels?city=${city}`, label: "Hôtels", Icon: BedIcon, look: "border-2 border-clay bg-white text-clay" },
 ];
 
-/** Raccourcis : quatre portes, comme celle de la maison du logo. */
+/** Raccourcis : deux portes, comme celle de la maison du logo. Les repas en plein, les hôtels en contour. */
 function QuickLinks({ city }: { city: string }) {
   return (
-    <nav aria-label="Raccourcis" className="grid grid-cols-4 gap-2.5 px-5 pt-8 lg:mx-auto lg:w-full lg:max-w-3xl lg:gap-8 lg:px-0 lg:pt-14">
+    <nav aria-label="Raccourcis" className="flex justify-center gap-10 px-5 pt-8 lg:gap-16 lg:pt-14">
       {LINKS.map(({ href, label, Icon, look }, i) => (
         <Link
           key={label}
           href={href(city) as "/"}
           transitionTypes={FORWARD}
-          className="press rise group flex flex-col items-center gap-2 text-center text-[13px] leading-tight font-bold text-ink hover:text-ink lg:text-base"
+          className="press rise group flex w-[84px] flex-col items-center gap-2 text-center text-sm leading-tight font-bold text-ink hover:text-ink lg:w-[104px] lg:text-base"
           style={{ "--i": i + 5 } as React.CSSProperties}
         >
-          <span className={`arch flex aspect-[4/5] w-full max-w-[84px] items-end justify-center pb-[26%] shadow-card transition-transform duration-500 ease-spring group-hover:-translate-y-1.5 lg:max-w-[104px] ${look}`}>
+          <span className={`arch flex aspect-[4/5] w-full items-end justify-center pb-[26%] shadow-card transition-transform duration-500 ease-spring group-hover:-translate-y-1.5 ${look}`}>
             <Icon size={28} />
           </span>
           {label}

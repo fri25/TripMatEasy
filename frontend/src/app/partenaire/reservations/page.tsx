@@ -42,7 +42,7 @@ export default function PartnerBookingsPage() {
                   <td>
                     <span className="flex flex-col">
                       <span className="font-semibold">{b.guest_name ?? "Agent"}</span>
-                      <span className="text-xs text-muted">{b.guest_phone} · {b.reference}{b.group_booking_id ? " · groupe" : ""}</span>
+                      <span className="text-sm text-muted">{b.guest_phone} · {b.reference}{b.group_booking_id ? " · groupe" : ""}</span>
                     </span>
                   </td>
                   <td>{b.room_type.name}{b.rooms > 1 ? ` × ${b.rooms}` : ""}</td>
@@ -55,7 +55,7 @@ export default function PartnerBookingsPage() {
                       {["paid", "confirmed"].includes(b.status) && !b.checked_in_at && arrivalDayReached(b.check_in) && (
                         <Button size="sm" onClick={() => act(b.id, "check-in")}>Client arrivé</Button>
                       )}
-                      {b.checked_in_at && <span className="text-xs text-muted">Arrivé le {day(b.checked_in_at)}</span>}
+                      {b.checked_in_at && <span className="text-sm text-muted">Arrivé le {day(b.checked_in_at)}</span>}
                     </span>
                   </td>
                 </tr>

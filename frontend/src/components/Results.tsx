@@ -29,14 +29,15 @@ export function ResultsShell({
   activeFilters: number;
   sorts: ReactNode;
   sorted: boolean;
-  count: string;
+  /** Absent quand la liste est vide : on n'affiche pas « 0 adresse ». */
+  count?: string;
   children: ReactNode;
 }) {
   return (
     <>
       <ResultsHeader>
-        <h1 className="rise font-display text-[30px] leading-tight text-balance lg:text-6xl">{title}</h1>
-        <p className="rise max-w-xl text-[15px] text-mint-ink [--i:1] lg:text-lg">{subtitle}</p>
+        <h1 className="rise font-display text-2xl leading-tight text-balance lg:text-display">{title}</h1>
+        <p className="rise max-w-xl text-base text-white [--i:1]">{subtitle}</p>
       </ResultsHeader>
 
       <div className="rise relative z-20 mx-4 -mt-14 [--i:2] lg:mx-auto lg:-mt-12 lg:w-full lg:max-w-6xl lg:px-8">{search}</div>
@@ -55,8 +56,8 @@ export function ResultsShell({
           </div>
 
           <div className="flex flex-col gap-2 px-1 lg:flex-row lg:items-center lg:justify-between lg:px-0">
-            <p key={count} aria-live="polite" className="rise font-display text-[18px] font-extrabold lg:text-2xl">{count}</p>
-            <div className="hidden lg:block">{sorts}</div>
+            {count && <p key={count} aria-live="polite" className="rise font-display text-lg font-extrabold lg:text-xl">{count}</p>}
+            <div className="ml-auto hidden lg:block">{sorts}</div>
           </div>
 
           {children}
@@ -95,12 +96,12 @@ export function ResultsSkeleton() {
 /** Case à cocher qui est en fait un lien vers la même recherche, filtre ajouté ou retiré. */
 export function FilterLink({ href, checked, count, children }: { href: Route; checked: boolean; count: number; children: ReactNode }) {
   return (
-    <Link href={href} scroll={false} role="checkbox" aria-checked={checked} className="flex min-h-11 items-center gap-3 rounded-[16px] px-3 py-2 text-[15px] text-ink transition-colors hover:bg-sand hover:text-ink">
+    <Link href={href} scroll={false} role="checkbox" aria-checked={checked} className="flex min-h-11 items-center gap-3 rounded-[16px] px-3 py-2 text-base text-ink transition-colors hover:bg-sand hover:text-ink">
       <span className={`flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 transition-colors duration-300 ${checked ? "border-clay bg-clay text-white" : "border-muted/40 bg-white text-transparent"}`}>
         <CheckIcon size={15} className={`transition-transform duration-300 ease-spring ${checked ? "scale-100" : "scale-0"}`} />
       </span>
       <span className="flex-1">{children}</span>
-      <span className="text-[13px] text-muted tabular-nums">{count}</span>
+      <span className="text-sm text-muted tabular-nums">{count}</span>
     </Link>
   );
 }
@@ -108,7 +109,7 @@ export function FilterLink({ href, checked, count, children }: { href: Route; ch
 export function FilterGroup({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 [&+&]:mt-3 [&+&]:border-t [&+&]:border-line [&+&]:pt-3">
-      {title && <span className="px-3 pb-1 text-[14px] font-bold text-muted">{title}</span>}
+      {title && <span className="px-3 pb-1 text-sm font-bold text-muted">{title}</span>}
       {children}
     </div>
   );
@@ -116,7 +117,7 @@ export function FilterGroup({ title, children }: { title?: string; children: Rea
 
 export function ClearFilters({ href }: { href: Route }) {
   return (
-    <Link href={href} className="press mx-3 mt-2 flex h-11 items-center text-[14px] font-bold text-clay underline underline-offset-4 hover:text-clay-dark">
+    <Link href={href} className="press mx-3 mt-2 flex h-11 items-center text-base font-bold text-clay underline underline-offset-4 hover:text-clay-dark">
       Effacer les filtres
     </Link>
   );
@@ -130,7 +131,7 @@ export function SortLinks({ options }: { options: { href: Route; label: string; 
           key={s.label}
           href={s.href}
           aria-current={s.active ? "true" : undefined}
-          className={`press flex min-h-11 items-center rounded-full px-4 text-[14px] font-bold whitespace-nowrap ${s.active ? "bg-forest text-white hover:text-white" : "text-ink hover:bg-sand lg:bg-white lg:hover:bg-sand-deep"}`}
+          className={`press flex min-h-11 items-center rounded-full px-4 text-base font-bold whitespace-nowrap ${s.active ? "bg-forest text-white hover:text-white" : "text-ink hover:bg-sand lg:bg-white lg:hover:bg-sand-deep"}`}
         >
           {s.label}
         </Link>
@@ -143,9 +144,9 @@ export function SortLinks({ options }: { options: { href: Route; label: string; 
 function Fold({ label, badge, align = "left", children }: { label: string; badge: number; align?: "left" | "right"; children: ReactNode }) {
   return (
     <details className="fold group/fold relative">
-      <summary className="press flex h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold shadow-card [&::-webkit-details-marker]:hidden">
+      <summary className="press flex h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-full bg-white text-base font-bold shadow-card [&::-webkit-details-marker]:hidden">
         {label}
-        {badge > 0 && <span key={badge} className="pop flex size-6 items-center justify-center rounded-full bg-clay text-[13px] text-white">{badge}</span>}
+        {badge > 0 && <span key={badge} className="pop flex size-6 items-center justify-center rounded-full bg-clay text-sm text-white">{badge}</span>}
         <ChevronIcon size={18} className="text-muted transition-transform duration-300 ease-soft group-open/fold:rotate-180" />
       </summary>
       <div className={`absolute top-14 z-20 w-[calc(100vw-2rem)] max-w-[448px] rounded-[28px] bg-white p-2.5 shadow-lift ${align === "right" ? "right-0" : "left-0"}`}>{children}</div>

@@ -28,7 +28,7 @@ export function Gallery({ slug, photos, name, label, empty }: { slug: string; ph
         className={`hero-photo nav-hidden-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto lg:grid lg:gap-2.5 lg:overflow-visible ${GRID[Math.min(n, 5)] ?? ""}`}
       >
         <SharedPhoto slug={slug}>
-          <PhotoSlot src={photos[0] && photoUrl(photos[0].path)} alt={photos[0]?.alt ?? name} label={label} empty={empty} eager className={`group size-full shrink-0 snap-center text-[14px] ${n > 2 ? "lg:row-span-2" : ""}`} />
+          <PhotoSlot src={photos[0] && photoUrl(photos[0].path)} alt={photos[0]?.alt ?? name} label={label} empty={empty} eager className={`group size-full shrink-0 snap-center text-sm ${n > 2 ? "lg:row-span-2" : ""}`} />
         </SharedPhoto>
         {photos.slice(1).map((p, i) => (
           <PhotoSlot
@@ -38,7 +38,7 @@ export function Gallery({ slug, photos, name, label, empty }: { slug: string; ph
             label="Photo"
             className={`group size-full shrink-0 snap-center ${n === 4 && i === 0 ? "lg:col-span-2" : ""} ${i > 3 ? "lg:hidden" : ""}`}
           >
-            {i === 3 && more > 0 && <span className="absolute inset-0 hidden items-center justify-center bg-night/55 font-display text-2xl font-extrabold text-white lg:flex">+{more} photos</span>}
+            {i === 3 && more > 0 && <span className="absolute inset-0 hidden items-center justify-center bg-night/55 font-display text-xl font-extrabold text-white lg:flex">+{more} photos</span>}
           </PhotoSlot>
         ))}
       </div>

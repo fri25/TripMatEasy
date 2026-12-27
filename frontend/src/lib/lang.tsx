@@ -72,14 +72,14 @@ export function LangSwitch({ tone = "dark", className = "" }: { tone?: "light" |
     document.documentElement.lang = lang;
   }, [lang]);
   const other: Lang = lang === "fr" ? "en" : "fr";
-  const look = tone === "light" ? "border-white/40 bg-white/15 text-white" : "border-forest/20 bg-white text-forest";
+  const look = tone === "light" ? "border-white/50 bg-night/60 text-white" : "border-forest/20 bg-white text-forest";
   return (
     <button
       type="button"
       onClick={() => setLang(other)}
       lang={other}
       aria-label={other === "en" ? "Switch to English" : "Passer en français"}
-      className={`inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border-2 px-3.5 text-[14px] font-bold backdrop-blur ${look} ${className}`}
+      className={`inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border-2 px-3.5 text-sm font-bold backdrop-blur ${look} ${className}`}
     >
       {other === "en" ? "English" : "Français"}
     </button>

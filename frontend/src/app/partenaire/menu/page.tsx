@@ -118,7 +118,7 @@ export default function MenuPage() {
                     <li key={i.id} className={`flex items-center gap-3 px-4 py-3 lg:px-5 ${i.is_available ? "" : "opacity-60"}`}>
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="font-semibold">{i.name}</span>
-                        <span className="text-xs text-muted">
+                        <span className="text-sm text-muted">
                           {money(i.price)} FCFA{i.meal_plan ? ` · pension ${MEAL_PLAN[i.meal_plan].toLowerCase()}` : ""}{i.is_available ? "" : " · épuisé"}
                         </span>
                       </span>

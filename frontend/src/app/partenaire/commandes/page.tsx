@@ -37,8 +37,8 @@ export default function PartnerOrdersPage() {
               <div className="flex items-start justify-between gap-3">
                 <span className="flex flex-col">
                   <span className="font-semibold">{o.pickup_code ? <><span className="text-lg">{o.pickup_code}</span> · {o.reference}</> : o.reference}</span>
-                  {o.payment_mode === "on_site" && <span className="text-xs font-bold text-clay-dark">À encaisser : {money(o.total_amount)} FCFA</span>}
-                  <span className="text-xs text-muted">{when(o.created_at)} · {o.fulfillment === "delivery" ? "Livraison à l'hôtel" : "À emporter"}</span>
+                  {o.payment_mode === "on_site" && <span className="text-sm font-bold text-clay-dark">À encaisser : {money(o.total_amount)} FCFA</span>}
+                  <span className="text-sm text-muted">{when(o.created_at)} · {o.fulfillment === "delivery" ? "Livraison à l'hôtel" : "À emporter"}</span>
                 </span>
                 <StatusBadge status={o.status} map={ORDER_STATUS} />
               </div>
@@ -47,7 +47,7 @@ export default function PartnerOrdersPage() {
                   <li key={i.id} className="flex justify-between"><span>{i.quantity} × {i.name}</span><span className="text-muted">{money(i.total)}</span></li>
                 ))}
               </ul>
-              {o.note && <p className="rounded-2xl bg-sand px-3 py-2 text-xs">{o.note}</p>}
+              {o.note && <p className="rounded-2xl bg-sand px-3 py-2 text-sm">{o.note}</p>}
               <div className="flex items-center justify-between border-t border-line pt-3">
                 <span className="font-display font-bold">{money(o.total_amount)} FCFA</span>
                 {NEXT_ORDER_STEP[o.status] && <Button size="sm" onClick={() => advance(o)}>{NEXT_ORDER_STEP[o.status]?.[1]}</Button>}

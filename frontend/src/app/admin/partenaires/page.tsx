@@ -85,38 +85,38 @@ export default function AdminPartnersPage() {
                   <td>
                     <span className="flex flex-col">
                       <Link href={`/${p.type === "hotel" ? "hotels" : "restaurants"}/${p.slug}`} className="font-semibold text-ink hover:underline">{p.name}</Link>
-                      <span className="text-xs text-muted">{PARTNER_TYPE[p.type]} · {p.city.name}{p.district ? ` · ${p.district}` : ""}</span>
+                      <span className="text-sm text-muted">{PARTNER_TYPE[p.type]} · {p.city.name}{p.district ? ` · ${p.district}` : ""}</span>
                     </span>
                   </td>
                   <td>
                     {p.owner.phone === PROSPECT_OWNER_PHONE ? (
                       <span className="flex flex-col items-start gap-1">
-                        <span className="rounded-lg bg-blush px-2 py-0.5 text-xs font-semibold text-clay-dark">Aucun gérant</span>
-                        <button type="button" onClick={() => (setCreating(false), setAssigning(p))} className="text-xs font-semibold text-clay hover:underline">Rattacher au gérant</button>
+                        <span className="rounded-lg bg-blush px-2 py-0.5 text-sm font-semibold text-clay-dark">Aucun gérant</span>
+                        <button type="button" onClick={() => (setCreating(false), setAssigning(p))} className="text-sm font-semibold text-clay hover:underline">Rattacher au gérant</button>
                       </span>
                     ) : (
                       <span className="flex flex-col">
                         <span>{p.owner.name ?? "—"}</span>
-                        <span className="text-xs text-muted">{p.owner.phone}</span>
-                        <button type="button" onClick={() => (setCreating(false), setAssigning(p))} className="self-start text-xs text-muted hover:text-clay hover:underline">Changer</button>
+                        <span className="text-sm text-muted">{p.owner.phone}</span>
+                        <button type="button" onClick={() => (setCreating(false), setAssigning(p))} className="self-start text-sm text-muted hover:text-clay hover:underline">Changer</button>
                       </span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap text-muted">{p.payout_phone ? <>{p.payout_phone}<br /><span className="text-xs">{p.payout_method === "moov_money" ? "Moov" : "MTN"}</span></> : "—"}</td>
+                  <td className="whitespace-nowrap text-muted">{p.payout_phone ? <>{p.payout_phone}<br /><span className="text-sm">{p.payout_method === "moov_money" ? "Moov" : "MTN"}</span></> : "—"}</td>
                   <td className="whitespace-nowrap">
                     {p.commission_rate !== null ? `${Number(p.commission_rate)} %` : <span className="text-muted">taux global</span>}
-                    <button type="button" onClick={() => editCommission(p)} className="block text-xs text-muted hover:text-clay hover:underline">Modifier</button>
+                    <button type="button" onClick={() => editCommission(p)} className="block text-sm text-muted hover:text-clay hover:underline">Modifier</button>
                   </td>
                   <td className="whitespace-nowrap">{p.reviews_count ? <span className="flex items-center gap-1"><StarIcon size={14} className="text-sun" /> {rating(p.rating_avg)} ({p.reviews_count})</span> : <span className="text-muted">—</span>}</td>
                   <td>
                     <StatusBadge status={p.status} map={PARTNER_STATUS} />
                     {p.verified_at ? (
-                      <span className="flex items-center gap-1.5 pt-1 text-xs text-muted">
+                      <span className="flex items-center gap-1.5 pt-1 text-sm text-muted">
                         <CheckIcon size={12} className="shrink-0 text-forest" /> vérifié le {when(p.verified_at)}
                         <button type="button" onClick={() => update(p, { verified: false })} className="font-semibold text-clay hover:underline">Retirer</button>
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1.5 pt-1 text-xs text-muted">
+                      <span className="flex items-center gap-1.5 pt-1 text-sm text-muted">
                         Pas encore visité
                         <button type="button" onClick={() => update(p, { verified: true })} className="font-semibold text-clay hover:underline">Marquer vérifié</button>
                       </span>

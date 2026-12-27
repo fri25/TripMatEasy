@@ -38,10 +38,10 @@ export async function Nearby({ from }: { from: Partner }) {
     <section id="a-cote" aria-labelledby="a-cote-titre" className="scroll-mt-20 pt-12 lg:scroll-mt-28 lg:pt-4">
       <ScrollToMe />
       <div className="reveal flex flex-col gap-1 px-5 [--lift:14px] lg:px-0">
-        <h2 id="a-cote-titre" className="font-display text-[26px] text-balance lg:text-4xl">
+        <h2 id="a-cote-titre" className="font-display text-xl text-balance lg:text-2xl">
           {eating ? <T fr="Et pour manger, à pied" en="Where to eat, on foot" /> : <T fr="Et pour dormir, à pied" en="Where to sleep, on foot" />}
         </h2>
-        <p className="text-[15px] text-muted lg:text-lg">
+        <p className="text-base text-muted">
           <T fr={`Temps de marche estimé depuis ${eating ? "l'hôtel" : "cette adresse"}.`} en={`Estimated walking time from ${eating ? "the hotel" : "here"}.`} />
         </p>
       </div>
@@ -58,7 +58,7 @@ export async function Nearby({ from }: { from: Partner }) {
               <li key={place.id} className={`flex w-[218px] shrink-0 flex-col lg:w-1/4 lg:nth-[n+5]:hidden ${i ? "snap-start" : ""}`}>
                 <span className="relative flex h-12 items-center justify-center">
                   <span aria-hidden className={`hop absolute left-0 h-[7px] origin-left bg-clay ${i === near.length - 1 ? "right-1/2" : i === 3 ? "-right-px lg:right-1/2" : "-right-px"}`} />
-                  <span className="relative flex items-center gap-1 rounded-full bg-sun px-3 py-1.5 text-[14px] font-extrabold text-night shadow-card">
+                  <span className="relative flex items-center gap-1 rounded-full bg-sun px-3 py-1.5 text-sm font-extrabold text-night shadow-card">
                     <WalkIcon size={16} /> {minutes} min
                   </span>
                 </span>
@@ -67,15 +67,15 @@ export async function Nearby({ from }: { from: Partner }) {
                     <PhotoSlot src={photo} alt={place.name} label="Photo" empty={eating ? "food" : "bed"} className="aspect-[16/11] w-full rounded-[22px]" />
                   </SharedPhoto>
                   <span className="flex flex-col gap-0.5 px-2">
-                    <span className="line-clamp-2 font-display text-[17px] leading-tight font-extrabold text-balance">{place.name}</span>
-                    <span className="text-[14px] text-muted">
+                    <span className="line-clamp-2 font-display text-base leading-tight font-extrabold text-balance">{place.name}</span>
+                    <span className="text-sm text-muted">
                       {eating ? (
                         <T fr={KIND_TEXT[place.type][0]} en={KIND_TEXT[place.type][1]} />
                       ) : (
                         !!place.price_from && <T fr={`Dès ${money(place.price_from)} F la nuit`} en={`From ${money(place.price_from)} F a night`} />
                       )}
                     </span>
-                    {eating && <OpenStatus place={openingOf(place)} now={now} className="pt-0.5 text-[14px]" />}
+                    {eating && <OpenStatus place={openingOf(place)} now={now} className="pt-0.5 text-sm" />}
                   </span>
                 </CardLink>
               </li>

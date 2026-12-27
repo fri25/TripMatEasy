@@ -66,7 +66,7 @@ export default function PartnerDashboard() {
                 <li key={b.id} className="flex flex-wrap items-center gap-3 px-4 py-3 lg:px-5">
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="font-semibold">{b.guest_name ?? "Agent"} · {b.room_type.name}</span>
-                    <span className="text-xs text-muted">{day(b.check_in)} au {day(b.check_out)} · {b.nights} nuit(s) · {money(b.total_amount)} FCFA · {b.reference}</span>
+                    <span className="text-sm text-muted">{day(b.check_in)} au {day(b.check_out)} · {b.nights} nuit(s) · {money(b.total_amount)} FCFA · {b.reference}</span>
                   </span>
                   <StatusBadge status={b.status} map={BOOKING_STATUS} />
                   <Button size="sm" onClick={() => confirm(b.id)}>Confirmer</Button>
@@ -83,7 +83,7 @@ export default function PartnerDashboard() {
                 <li key={o.id} className="flex flex-wrap items-center gap-3 px-4 py-3 lg:px-5">
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="font-semibold">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</span>
-                    <span className="text-xs text-muted">{o.fulfillment === "delivery" ? "Livraison à l'hôtel" : "À emporter"} · {money(o.total_amount)} FCFA · {when(o.created_at)}</span>
+                    <span className="text-sm text-muted">{o.fulfillment === "delivery" ? "Livraison à l'hôtel" : "À emporter"} · {money(o.total_amount)} FCFA · {when(o.created_at)}</span>
                   </span>
                   <StatusBadge status={o.status} map={ORDER_STATUS} />
                   <Button size="sm" onClick={() => advance(o)}>{NEXT_ORDER_STEP[o.status]?.[1]}</Button>

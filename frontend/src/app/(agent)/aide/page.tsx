@@ -5,10 +5,10 @@ import { ArrowIcon, BookingsIcon, ChatIcon, ChevronIcon, ReceiptIcon } from "@/c
 import { FORWARD, Screen } from "@/components/motion/Screen";
 import { DOTS, THREAD } from "@/components/motion/Thread";
 import { PageHeader } from "@/components/ui";
+import { EnglishGuide } from "./EnglishGuide";
+import { supportLink } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Aide" };
-
-const SUPPORT = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "";
 
 const QUESTIONS = [
   {
@@ -38,42 +38,40 @@ export default function HelpPage() {
 
         <div className="flex flex-col gap-4 px-4 pt-5 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-[1.15fr_1fr] lg:items-start lg:gap-8 lg:px-8 lg:pt-12">
           <div className="flex flex-col gap-4 lg:gap-5">
-            <Link
-              href="/aide/guide"
-              transitionTypes={FORWARD}
-              className="rise press group relative isolate flex min-h-[272px] flex-col justify-end gap-1 overflow-hidden rounded-[32px] bg-clay p-6 text-white hover:text-white lg:min-h-[340px] lg:p-8"
-            >
+            <div className="rise press group relative isolate flex flex-col gap-1 overflow-hidden rounded-[32px] bg-clay p-6 pt-[178px] text-white lg:p-8 lg:pt-[224px]">
               <svg viewBox="0 0 400 230" aria-hidden="true" className="absolute top-3 right-2 -z-10 w-[270px] lg:top-4 lg:right-6 lg:w-[340px]">
                 <path d={THREAD} fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="20" strokeLinecap="round" />
                 <path d={THREAD} pathLength="1" fill="none" stroke="#fff" strokeWidth="20" strokeLinecap="round" className="draw [--draw:1.8s] [--wait:250ms]" />
                 <circle cx={DOTS.start[0]} cy={DOTS.start[1]} r="12" fill="var(--color-forest)" />
               </svg>
-              <span className="font-display text-[26px] leading-tight font-extrabold lg:text-4xl">Comment ça marche</span>
-              <span className="flex items-center justify-between gap-4 text-[15px] text-white/95">
-                Trouver, commander, payer, retirer. Also in English.
+              {/* Le lien couvre toute la carte ; le bouton « English » reste au-dessus */}
+              <Link href="/aide/guide" transitionTypes={FORWARD} className="font-display text-xl leading-tight font-extrabold after:absolute after:inset-0 hover:text-white lg:text-2xl">Comment ça marche</Link>
+              <span className="flex items-center justify-between gap-4 text-base text-white">
+                Trouver, commander, payer, retirer.
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-clay transition-transform duration-500 ease-spring group-hover:translate-x-1"><ArrowIcon /></span>
               </span>
-            </Link>
+              <EnglishGuide className="relative mt-2 self-start" />
+            </div>
 
             <a
-              href={`https://wa.me/${SUPPORT}?text=${encodeURIComponent("Bonjour, j'ai besoin d'aide sur Tripizi.")}`}
+              href={supportLink("Bonjour, j'ai besoin d'aide sur Tripizi.")}
               className="rise press flex items-center gap-4 rounded-[28px] bg-white p-5 text-ink shadow-card [--i:2]"
             >
               <span className="flex size-13 shrink-0 items-center justify-center rounded-full bg-mint text-forest">
                 <ChatIcon size={24} />
               </span>
               <span className="flex flex-col gap-0.5">
-                <span className="text-[17px] font-bold">Écrire à l&apos;équipe sur WhatsApp</span>
-                <span className="text-[15px] text-muted">Réservation, commande, paiement, reçu : on vous répond.</span>
+                <span className="text-base font-bold">Écrire à l&apos;équipe sur WhatsApp</span>
+                <span className="text-base text-muted">Réservation, commande, paiement, reçu : on vous répond.</span>
               </span>
             </a>
 
-            <div className="rise grid grid-cols-2 gap-3 [--i:3]">
+            <div className="rise grid grid-cols-[1.25fr_1fr] gap-3 [--i:3]">
               {[
                 { href: "/reservations" as const, label: "Mes commandes", Icon: BookingsIcon },
                 { href: "/recus" as const, label: "Mes reçus", Icon: ReceiptIcon },
               ].map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className="press flex h-14 items-center justify-center gap-2.5 rounded-full bg-white text-[15px] font-bold text-forest shadow-card hover:text-forest">
+                <Link key={href} href={href} className="press flex h-14 items-center justify-center gap-2.5 rounded-full bg-white text-base font-bold text-forest shadow-card hover:text-forest">
                   <Icon size={19} /> {label}
                 </Link>
               ))}
@@ -81,17 +79,17 @@ export default function HelpPage() {
           </div>
 
           <section aria-labelledby="questions" className="pt-6 lg:pt-0">
-            <h2 id="questions" className="px-1 pb-3 font-display text-[24px] lg:text-[28px]">Questions courantes</h2>
+            <h2 id="questions" className="px-1 pb-3 font-display text-xl">Questions courantes</h2>
             <div className="overflow-hidden rounded-[28px] bg-white shadow-card">
               {QUESTIONS.map(({ q, a }) => (
                 <details key={q} name="aide" className="fold group border-b border-line last:border-0">
-                  <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[16px] font-bold [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-bold [&::-webkit-details-marker]:hidden">
                     {q}
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sand text-clay transition-[rotate,background-color,color] duration-500 ease-spring group-open:rotate-180 group-open:bg-clay group-open:text-white">
                       <ChevronIcon size={18} />
                     </span>
                   </summary>
-                  <p className="px-5 pb-5 text-[16px] leading-relaxed text-muted">{a}</p>
+                  <p className="px-5 pb-5 text-base leading-relaxed text-muted">{a}</p>
                 </details>
               ))}
             </div>

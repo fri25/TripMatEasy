@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   // Adresse de base de l'image de partage (opengraph-image.jpg), celle qui s'affiche dans WhatsApp
   metadataBase: new URL(SITE_URL),
   title: { default: "Tripizi : trouvez où manger et où dormir au Bénin", template: "%s · Tripizi" },
-  description: "Même dans une ville que vous ne connaissez pas. Commandez votre repas ou réservez votre chambre, puis payez par Mobile Money.",
+  description: "Trouvez où manger et où dormir au Bénin, même dans une ville que vous ne connaissez pas. Payez par Mobile Money.",
   applicationName: "Tripizi",
   appleWebApp: { capable: true, title: "Tripizi", statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/tripizi.svg", apple: "/icons/tripizi-apple-180.png" },

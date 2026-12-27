@@ -83,8 +83,8 @@ export default function RoomsPage() {
             {rooms.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 lg:px-5">
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-semibold">{r.name} {!r.is_active && <span className="text-xs font-normal text-muted">(masquée)</span>}</span>
-                  <span className="text-xs text-muted">{r.description} · {r.quantity} chambre(s) · {r.capacity} pers.</span>
+                  <span className="font-semibold">{r.name} {!r.is_active && <span className="text-sm font-normal text-muted">(masquée)</span>}</span>
+                  <span className="text-sm text-muted">{r.description} · {r.quantity} chambre(s) · {r.capacity} pers.</span>
                 </span>
                 <span className="font-display font-bold">{money(r.price_per_night)} F/nuit</span>
                 <Button size="sm" variant="ghost" onClick={() => setEditing({ ...r })}>Modifier</Button>
@@ -164,8 +164,8 @@ function Calendar({
               const free = value - d.booked;
               return (
                 <label key={d.date} className={`flex flex-col gap-1 rounded-2xl border-2 p-2 text-center ${draft[d.date] !== undefined ? "border-clay" : d.custom ? "border-sand-deep" : "border-transparent"} ${value === 0 ? "bg-line" : "bg-sand"}`}>
-                  <span className="text-[11px] text-muted capitalize">{weekday.format(new Date(d.date))}</span>
-                  <span className="text-xs font-semibold">{dayNum.format(new Date(d.date))}</span>
+                  <span className="text-sm text-muted capitalize">{weekday.format(new Date(d.date))}</span>
+                  <span className="text-sm font-semibold">{dayNum.format(new Date(d.date))}</span>
                   <input
                     type="number"
                     min={0}
@@ -174,7 +174,7 @@ function Calendar({
                     onChange={(e) => setDraft({ ...draft, [d.date]: Math.max(0, Number(e.target.value)) })}
                     className="h-9 w-full rounded-lg bg-white text-center text-sm font-semibold outline-none"
                   />
-                  <span className={`text-[11px] ${free <= 0 ? "font-semibold text-clay-dark" : "text-muted"}`}>
+                  <span className={`text-sm ${free <= 0 ? "font-semibold text-clay-dark" : "text-muted"}`}>
                     {d.booked} réservée{d.booked > 1 ? "s" : ""} · {free <= 0 ? "complet" : `${free} libre${free > 1 ? "s" : ""}`}
                   </span>
                 </label>

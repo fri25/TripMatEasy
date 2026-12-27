@@ -72,7 +72,7 @@ export function LoginForm({ next }: { next: string }) {
 
   if (step === "guide") return <WelcomeGuide onDone={() => router.replace(next)} />;
 
-  const field = "h-15 w-full rounded-[22px] border-2 border-transparent bg-white px-5 text-[18px] font-bold shadow-card outline-none transition-colors placeholder:font-normal placeholder:text-muted focus:border-clay lg:bg-sand lg:shadow-none";
+  const field = "h-15 w-full rounded-[22px] border-2 border-transparent bg-white px-5 text-lg font-bold shadow-card outline-none transition-colors placeholder:font-normal placeholder:text-muted focus:border-clay lg:bg-sand lg:shadow-none";
   const title = step === "profile" ? t("Votre profil", "Your profile") : step === "code" ? t("Le code reçu", "Your code") : t("Bienvenue", "Welcome");
 
   return (
@@ -86,8 +86,8 @@ export function LoginForm({ next }: { next: string }) {
       <form onSubmit={submit} className="relative z-10 -mt-9 flex flex-1 flex-col overflow-hidden rounded-t-[36px] bg-sand px-5 pt-9 pb-10 lg:mt-0 lg:justify-center lg:rounded-none lg:bg-white lg:px-16 lg:py-20">
         <div key={step} className="flex flex-col gap-5 lg:mx-auto lg:w-full lg:max-w-md" style={{ animation: `${step === "phone" ? "tz-from-left" : "tz-from-right"} 0.55s var(--ease-soft) both` }}>
           <div className="flex flex-col gap-2">
-            <h1 className="font-display text-[36px] leading-tight lg:text-6xl">{title}</h1>
-            <p className="text-[16px] leading-relaxed text-muted">
+            <h1 className="font-display text-2xl leading-tight lg:text-display">{title}</h1>
+            <p className="text-base leading-relaxed text-muted">
               {step === "phone" && t("Saisissez votre numéro : vous recevrez un code par SMS.", "Enter your phone number: you will get a code by SMS.")}
               {step === "code" && `${t("Code envoyé au", "Code sent to")} ${phone}.`}
               {step === "profile" && t("Votre nom figure sur vos reçus et aide le vendeur à vous reconnaître.", "Your name appears on your receipts and helps the seller recognise you.")}
@@ -96,7 +96,7 @@ export function LoginForm({ next }: { next: string }) {
 
           {step === "phone" && (
             <label className="flex flex-col gap-2">
-              <span className="text-[15px] font-bold">{t("Numéro de téléphone", "Phone number")}</span>
+              <span className="text-base font-bold">{t("Numéro de téléphone", "Phone number")}</span>
               <input type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className={`${field} tabular-nums`} />
             </label>
           )}
@@ -104,23 +104,23 @@ export function LoginForm({ next }: { next: string }) {
           {step === "profile" && (
             <>
               <label className="flex flex-col gap-2">
-                <span className="text-[15px] font-bold">{t("Nom complet", "Full name")}</span>
+                <span className="text-base font-bold">{t("Nom complet", "Full name")}</span>
                 <input autoComplete="name" required value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} className={field} />
               </label>
               <label className="flex flex-col gap-2">
-                <span className="text-[15px] font-bold">{t("Fonction (facultatif, pour les missions)", "Job title (optional)")}</span>
+                <span className="text-base font-bold">{t("Fonction (facultatif, pour les missions)", "Job title (optional)")}</span>
                 <input autoComplete="organization-title" value={profile.job_title} onChange={(e) => setProfile({ ...profile, job_title: e.target.value })} className={field} />
               </label>
             </>
           )}
 
-          {error && <p key={error} role="alert" className="shake text-[15px] font-bold text-flame">{error}</p>}
+          {error && <p key={error} role="alert" className="shake text-base font-bold text-flame">{error}</p>}
 
-          <button type="submit" disabled={busy} className={`${CTA} h-16! text-[18px]!`}>
+          <button type="submit" disabled={busy} className={`${CTA} h-16! text-lg!`}>
             {busy ? t("Un instant…", "One moment…") : step === "phone" ? t("Recevoir le code", "Get the code") : step === "code" ? t("Valider", "Confirm") : t("Continuer", "Continue")}
           </button>
           {step === "code" && (
-            <button type="button" onClick={() => (setError(null), setStep("phone"))} className="press min-h-11 text-[15px] font-bold text-forest underline underline-offset-4">
+            <button type="button" onClick={() => (setError(null), setStep("phone"))} className="press min-h-11 text-base font-bold text-forest underline underline-offset-4">
               {t("Changer de numéro", "Change number")}
             </button>
           )}
@@ -141,7 +141,7 @@ function CodeInput({ value, onChange, label, wrong }: { value: string; onChange:
         {Array.from({ length: 6 }, (_, i) => (
           <span
             key={i}
-            className={`flex aspect-[4/5] items-center justify-center rounded-t-[22px] rounded-b-[14px] border-2 bg-white font-display text-[30px] font-black shadow-card transition-[border-color,translate] duration-300 ease-spring lg:bg-sand lg:shadow-none ${wrong ? "border-flame" : i === value.length ? "-translate-y-1 border-clay" : value[i] ? "border-forest" : "border-transparent"}`}
+            className={`flex aspect-[4/5] items-center justify-center rounded-t-[22px] rounded-b-[14px] border-2 bg-white font-display text-2xl font-black shadow-card transition-[border-color,translate] duration-300 ease-spring lg:bg-sand lg:shadow-none ${wrong ? "border-flame" : i === value.length ? "-translate-y-1 border-clay" : value[i] ? "border-forest" : "border-transparent"}`}
           >
             {value[i] && <span style={{ animation: "tz-digit 0.35s var(--ease-soft)" }}>{value[i]}</span>}
           </span>
@@ -157,7 +157,7 @@ function CodeInput({ value, onChange, label, wrong }: { value: string; onChange:
         autoFocus
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="absolute inset-0 size-full bg-transparent text-[16px] text-transparent caret-transparent outline-none"
+        className="absolute inset-0 size-full bg-transparent text-base text-transparent caret-transparent outline-none"
       />
     </div>
   );

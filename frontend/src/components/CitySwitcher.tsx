@@ -27,7 +27,7 @@ export function CitySwitcher({ path, city, cities, keep = {} }: { path: string; 
         onChange={change}
         initialCities={cities}
         className="w-44 lg:w-64"
-        inputClassName="rounded-xl bg-white/12 px-3 py-1 font-display text-xl font-semibold text-white outline-none placeholder:text-mint-ink focus:bg-white/20 lg:text-3xl"
+        inputClassName="rounded-xl bg-white/12 px-3 py-1 font-display text-lg font-semibold text-white outline-none placeholder:text-mint-ink focus:bg-white/20 lg:text-2xl"
       />
     </>
   );

@@ -105,15 +105,15 @@ export function NearbySearch({ city }: { city: string }) {
   const t = useT();
 
   const waiting = !data && !error;
-  const pill = "h-12 rounded-full bg-white text-[15px] font-bold shadow-card";
+  const pill = "h-12 rounded-full bg-white text-base font-bold shadow-card";
 
   return (
     <section aria-labelledby="autour" className="flex flex-col gap-4 px-4 pt-10 lg:pt-20">
       <div className="reveal flex flex-col gap-2 px-1 [--lift:16px]">
-        <h2 id="autour" className={`text-[38px] leading-[0.98] lg:text-7xl ${POSTER}`}>
+        <h2 id="autour" className={`text-2xl leading-[0.98] text-balance sm:text-display ${POSTER}`}>
           {t("Manger", "Food")} <span className="text-clay">{t("autour de moi", "around me")}</span>
         </h2>
-        <p className="max-w-2xl text-[16px] leading-relaxed text-muted lg:text-lg">
+        <p className="max-w-2xl text-base leading-relaxed text-muted">
           {t(
             "Commandez, payez en Mobile Money ou sur place, et récupérez votre plat avec votre numéro de retrait.",
             "Order, pay by Mobile Money or cash at pickup, and collect your meal with your pickup number.",
@@ -131,10 +131,14 @@ export function NearbySearch({ city }: { city: string }) {
           <span key={effective?.label ?? "wait"} className="pop flex size-10 items-center justify-center rounded-full bg-clay text-white"><PinIcon size={20} /></span>
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span aria-live="polite" className="truncate text-[17px] font-bold">
-            {effective ? `${t("Autour de :", "Around:")} ${effective.label === MY_POSITION ? t("Ma position", "My location") : effective.label}` : t("Recherche de votre position…", "Finding your location…")}
+          <span aria-live="polite" className="text-base leading-snug font-bold">
+            {!effective
+              ? t("Recherche de votre position…", "Finding your location…")
+              : effective.label === MY_POSITION
+                ? t("Autour de ma position", "Around my location")
+                : `${t("Autour de :", "Around:")} ${effective.label}`}
           </span>
-          <label className="relative flex w-full max-w-72 items-center text-[15px] font-bold text-sun">
+          <label className="relative flex w-full max-w-72 items-center text-base font-bold text-sun">
             <span className="sr-only">{t("Choisir une zone", "Choose an area")}</span>
             <select className="h-11 w-full cursor-pointer appearance-none rounded-full bg-white/12 pr-10 pl-4 [&>option]:text-ink" value="" onChange={(e) => chooseZone(e.target.value)}>
               <option value="" disabled>
@@ -152,7 +156,7 @@ export function NearbySearch({ city }: { city: string }) {
         </div>
       </div>
       {located === "refused" && !center && (
-        <p className="rise px-1 text-[14px] leading-relaxed text-muted">
+        <p className="rise px-1 text-base leading-relaxed text-muted">
           {t(
             "Position non disponible : choisissez une zone ci-dessus, ou autorisez la localisation dans votre navigateur.",
             "Location unavailable: choose an area above, or allow location access in your browser.",
@@ -173,14 +177,14 @@ export function NearbySearch({ city }: { city: string }) {
           value={plat}
           onChange={(e) => setPlat(e.target.value)}
           placeholder={t("Un plat : poisson, akassa…", "A dish: fish, akassa…")}
-          className="h-15 w-full rounded-full border-2 border-transparent bg-white pr-16 pl-6 text-[17px] font-bold shadow-card outline-none transition-colors placeholder:font-normal placeholder:text-muted focus:border-clay"
+          className="h-15 w-full rounded-full border-2 border-transparent bg-white pr-16 pl-6 text-base font-bold shadow-card outline-none transition-colors placeholder:font-normal placeholder:text-muted focus:border-clay"
           aria-label={t("Type de plat", "Dish")}
         />
         <button type="submit" aria-label={t("Chercher ce plat", "Search this dish")} className="press absolute top-2 right-2 flex size-11 items-center justify-center rounded-full bg-clay text-white hover:bg-clay-dark">
           <SearchIcon />
         </button>
       </form>
-      <div className="nav-hidden-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="flex flex-wrap gap-2 pb-1">
         <button type="button" role="switch" aria-checked={filters.ouvert} onClick={() => setFilters({ ...filters, ouvert: !filters.ouvert })} className={`press flex shrink-0 items-center gap-2.5 px-4 ${pill} ${filters.ouvert ? "bg-forest! text-white" : ""}`}>
           <span aria-hidden className={`flex h-6 w-10 items-center rounded-full p-1 transition-colors duration-300 ${filters.ouvert ? "bg-clay" : "bg-sand-deep"}`}>
             <span className={`size-4 rounded-full bg-white transition-transform duration-400 ease-spring ${filters.ouvert ? "translate-x-4" : ""}`} />
@@ -204,15 +208,24 @@ export function NearbySearch({ city }: { city: string }) {
             { value: "carte", label: t("Carte", "Map") },
           ]}
         />
-        <span aria-live="polite" className="text-[14px] leading-tight text-muted">
+        <span aria-live="polite" className="text-sm leading-tight text-muted">
           {loading ? t("Mise à jour…", "Updating…") : places.length > 0 ? `${places.length} ${t(places.length > 1 ? "vendeurs" : "vendeur", places.length > 1 ? "sellers" : "seller")}` : ""}
         </span>
       </div>
 
-      {error && <p role="alert" className="shake rounded-[28px] bg-white p-5 text-[15px] font-bold text-flame shadow-card">{t("Réseau trop lent ou coupé. Réessayez dans un instant.", "Network too slow or down. Try again in a moment.")}</p>}
+      {error && <p role="alert" className="shake rounded-[28px] bg-white p-5 text-base font-bold text-flame shadow-card">{t("Réseau trop lent ou coupé. Réessayez dans un instant.", "Network too slow or down. Try again in a moment.")}</p>}
       {!error && data && places.length === 0 && (
-        <p className="rise rounded-[28px] bg-white p-5 text-[15px] leading-relaxed shadow-card">
-          {t("Aucun vendeur ne correspond à moins de 3 km. Essayez sans filtre ou une autre zone.", "No seller matches within 3 km. Try without filters or another area.")}
+        <p className="rise rounded-[28px] bg-white p-5 text-base leading-relaxed shadow-card">
+          {filters.ouvert ? (
+            <>
+              {t("Aucun vendeur ouvert à moins de 3 km.", "No seller open within 3 km.")}{" "}
+              <button type="button" onClick={() => setFilters({ ...filters, ouvert: false })} className="font-bold text-clay underline underline-offset-4 hover:text-clay-dark">
+                {t("Affichez aussi ceux qui sont fermés.", "Show closed ones too.")}
+              </button>
+            </>
+          ) : (
+            t("Aucun vendeur ne correspond à moins de 3 km. Essayez sans filtre ou une autre zone.", "No seller matches within 3 km. Try without filters or another area.")
+          )}
         </p>
       )}
       {waiting && (
@@ -228,7 +241,7 @@ export function NearbySearch({ city }: { city: string }) {
           ))}
         </ul>
       )}
-      <p className="px-1 text-[14px] leading-relaxed text-muted">
+      <p className="px-1 text-base leading-relaxed text-muted">
         {t(
           "Temps à pied estimés (rues et foule non comptées précisément). Carte © contributeurs OpenStreetMap.",
           "Estimated walking times (streets and crowds not precisely counted). Map © OpenStreetMap contributors.",
@@ -241,14 +254,14 @@ export function NearbySearch({ city }: { city: string }) {
 function Choice({ label, value, onChange, options, className }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; className: string }) {
   return (
     <label className="relative flex shrink-0 items-center">
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={`cursor-pointer appearance-none pr-10 pl-5 [&>option]:bg-white [&>option]:text-ink ${className} ${value ? "bg-forest! text-white" : ""}`}>
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={`cursor-pointer appearance-none pr-9 pl-4 [&>option]:bg-white [&>option]:text-ink ${className} ${value ? "bg-forest! text-white" : ""}`}>
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
           </option>
         ))}
       </select>
-      <ChevronIcon size={18} className={`pointer-events-none absolute right-3.5 ${value ? "text-white" : "text-muted"}`} />
+      <ChevronIcon size={18} className={`pointer-events-none absolute right-3 ${value ? "text-white" : "text-muted"}`} />
     </label>
   );
 }
@@ -259,25 +272,25 @@ function NearbyItem({ place, rank }: { place: NearbyPlace; rank: number }) {
   const distance = place.walk_meters >= 1000 ? `${(place.walk_meters / 1000).toLocaleString("fr-FR")} km` : `${place.walk_meters} m`;
   return (
     <li className="rise" style={{ "--i": Math.min(rank, 7) } as React.CSSProperties}>
-      <CardLink slug={place.slug} photo={photo} href={`/restaurants/${place.slug}`} className="press group flex h-full gap-4 rounded-[32px] bg-white p-2.5 text-ink shadow-card transition-shadow hover:text-ink lg:hover:shadow-lift">
+      <CardLink slug={place.slug} photo={photo} href={`/restaurants/${place.slug}`} className="press group flex h-full gap-4 rounded-[32px] bg-white p-2.5 max-[400px]:gap-3 text-ink shadow-card transition-shadow hover:text-ink lg:hover:shadow-lift">
         <SharedPhoto slug={place.slug}>
-          <PhotoSlot src={photo} alt="" label="" className="min-h-[148px] w-[118px] shrink-0 self-stretch rounded-t-[59px] rounded-b-[24px] lg:w-[150px] lg:rounded-t-[75px]" />
+          <PhotoSlot src={photo} alt="" label="" className="min-h-[148px] w-[118px] shrink-0 self-stretch max-[400px]:w-[100px] rounded-t-[59px] rounded-b-[24px] lg:w-[150px] lg:rounded-t-[75px]" />
         </SharedPhoto>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-2 pr-2">
-          <h3 className={`text-[19px] leading-tight text-balance ${POSTER}`}>{place.name}</h3>
-          <p className="text-[14px] leading-snug text-muted">
+          <h3 className={`text-lg leading-tight text-balance ${POSTER}`}>{place.name}</h3>
+          <p className="text-sm leading-snug text-muted">
             {t(...KIND_TEXT[place.type])}
             {place.district && ` · ${place.district}`}
           </p>
-          {place.dishes.length > 0 && <p className="line-clamp-1 text-[14px]">{place.dishes.map((d) => d.name).join(", ")}</p>}
-          <p className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold">
+          {place.dishes.length > 0 && <p className="text-sm leading-snug">{place.dishes.map((d) => d.name).join(", ")}</p>}
+          <p className="flex flex-wrap items-center gap-1.5 text-sm font-bold">
             <span className="flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-forest"><WalkIcon size={15} /> {place.walk_minutes} min · {distance}</span>
             {place.rating_avg > 0 && <span className="flex items-center gap-1 rounded-full bg-sand px-2.5 py-1"><StarIcon size={13} fill="currentColor" className="text-sun" />{place.rating_avg.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}</span>}
             {!place.is_open && <span className="flex items-center gap-1 rounded-full bg-blush px-2.5 py-1 text-clay-dark"><ClockIcon size={14} />{t("Fermé", "Closed")}</span>}
           </p>
-          <span className="mt-auto flex items-center justify-between gap-2 pt-1">
-            {place.price_from != null ? <span className="font-poster text-[19px]"><span className="font-sans text-[13px] font-normal text-muted">{t("dès", "from")}</span> {money(place.price_from)} F</span> : <span />}
-            <span className="rounded-full bg-clay px-4 py-2 text-[14px] font-bold text-white transition-transform duration-500 ease-spring group-hover:scale-105">{t("Commander", "Order")}</span>
+          <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
+            {place.price_from != null ? <span className="font-poster text-lg leading-tight max-[400px]:w-min"><span className="font-sans text-sm font-normal text-muted">{t("dès", "from")}</span> <span className="inline-block whitespace-nowrap">{money(place.price_from)} F</span></span> : <span />}
+            <span className="rounded-full bg-clay px-4 py-2 text-sm font-bold text-white transition-transform duration-500 ease-spring group-hover:scale-105 max-[400px]:px-3">{t("Commander", "Order")}</span>
           </span>
         </div>
       </CardLink>

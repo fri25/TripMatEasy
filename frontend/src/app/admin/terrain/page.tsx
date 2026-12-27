@@ -164,7 +164,7 @@ export default function FieldSignupPage() {
                   <input aria-label={`Plat ${i + 1}`} placeholder="Plat" maxLength={120} className={`${inputCls} min-w-0 flex-1`} value={l.name} onChange={(e) => setLine(l.key, { name: e.target.value })} />
                   <input aria-label={`Prix du plat ${i + 1}`} placeholder="Prix" type="number" min={50} max={100000} step={25} inputMode="numeric" className={`${inputCls} w-28`} value={l.price} onChange={(e) => setLine(l.key, { price: e.target.value })} />
                 </div>
-                <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center justify-between gap-2 text-sm">
                   <input type="file" accept="image/*" capture="environment" aria-label={`Photo du plat ${i + 1} (facultatif)`} onChange={(e) => setLine(l.key, { photo: e.target.files?.[0] ?? null })} />
                   {lines.length > 1 && (
                     <button type="button" className="font-semibold text-clay-dark" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}>

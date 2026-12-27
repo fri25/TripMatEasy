@@ -4,7 +4,7 @@ import { ArrowIcon, PinIcon, PhoneIcon, TicketIcon, BagIcon } from "@/components
 const STEPS = [
   { Icon: PinIcon, title: "Trouvez", text: "Les vendeurs les plus proches, avec le temps à pied et les plats du jour." },
   { Icon: PhoneIcon, title: "Commandez", text: "Payez par MTN MoMo ou Moov Money, ou réglez le vendeur au retrait, sans frais." },
-  { Icon: TicketIcon, title: "Gardez votre numéro", text: "Un numéro court par commande, lisible même sans réseau." },
+  { Icon: TicketIcon, title: "Gardez votre numéro", text: "Votre numéro s'affiche même sans réseau." },
   { Icon: BagIcon, title: "Retirez", text: "Un message vous prévient quand c'est prêt. Montrez le numéro, c'est à vous." },
 ];
 
@@ -16,7 +16,7 @@ const LINE = `M-40 92C40 92 80 22 150 22${X.map((x, i) => `A44 44 0 1 1 ${x - 0.
 export function HowItWorks() {
   return (
     <section aria-labelledby="etapes" className="bg-weave-night relative mt-14 overflow-hidden rounded-[40px] px-5 py-12 text-white lg:mx-auto lg:mt-24 lg:w-[calc(100%-4rem)] lg:max-w-[84rem] lg:rounded-[56px] lg:px-16 lg:py-20">
-      <h2 id="etapes" className="font-display text-[30px] text-balance lg:text-center lg:text-5xl">Votre repas, sans faire la queue</h2>
+      <h2 id="etapes" className="font-display text-2xl text-balance lg:text-center lg:text-display">Votre repas, sans faire la queue</h2>
 
       <div className="thread-scope relative mt-8 lg:mt-14">
         {/* Téléphone : fil vertical */}
@@ -34,15 +34,15 @@ export function HowItWorks() {
                 <Icon size={24} />
               </span>
               <span className="flex flex-col gap-1 pt-1">
-                <span className="font-display text-[21px] font-extrabold lg:text-2xl">{title}</span>
-                <span className="text-[15px] leading-relaxed text-white/80">{text}</span>
+                <span className="font-display text-lg font-extrabold lg:text-xl">{title}</span>
+                <span className="text-base leading-relaxed text-white">{text}</span>
               </span>
             </li>
           ))}
         </ol>
       </div>
 
-      <Link href="/aide/guide" className="press group mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-white/12 px-5 text-[15px] font-bold text-white hover:bg-white/20 hover:text-white lg:mx-auto lg:mt-12 lg:flex lg:w-fit">
+      <Link href="/aide/guide" className="press group mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-white/12 px-5 text-base font-bold text-white hover:bg-white/20 hover:text-white lg:mx-auto lg:mt-12 lg:flex lg:w-fit">
         Voir le guide en images <ArrowIcon size={17} className="transition-transform duration-300 ease-soft group-hover:translate-x-1" />
       </Link>
     </section>

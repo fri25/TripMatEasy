@@ -52,7 +52,7 @@ const STEPS: Step[] = [
     scene: <TicketScene />,
   },
   {
-    title: ["Allez la chercher quand c'est prêt", "Pick it up when it's ready"],
+    title: ["Retirez votre repas quand il est prêt", "Pick up your meal when it's ready"],
     text: [
       "Vous recevez un WhatsApp (ou un SMS) et la page affiche votre numéro en grand. Montrez-le au vendeur.",
       "You get a WhatsApp message (or an SMS) and the page shows your number full screen. Show it to the seller.",
@@ -110,7 +110,7 @@ export function WelcomeGuide({ onDone, doneLabel }: { onDone: () => void; doneLa
         <Logo tone="light" className="h-9 w-auto" draw="[--draw:1.4s]" />
         <div className="flex items-center gap-1">
           <LangSwitch tone="light" />
-          <button type="button" onClick={finish} className={`press h-11 rounded-full px-4 text-[15px] font-bold text-mint-ink transition-opacity hover:text-white ${last ? "invisible opacity-0" : ""}`}>
+          <button type="button" onClick={finish} className={`press h-11 rounded-full px-4 text-base font-bold text-white transition-opacity hover:text-white ${last ? "invisible opacity-0" : ""}`}>
             {t("Passer", "Skip")}
           </button>
         </div>
@@ -122,11 +122,11 @@ export function WelcomeGuide({ onDone, doneLabel }: { onDone: () => void; doneLa
         </div>
         <div className="px-6 lg:order-first lg:px-0">
           <div key={`text-${i}`} style={{ animation: `${back ? "tz-from-left" : "tz-from-right"} 0.55s var(--ease-soft) both` }} className="min-h-[196px] lg:min-h-[250px]">
-            <h1 id="guide-title" className="font-display text-[31px] text-balance lg:text-5xl" aria-live="polite">
+            <h1 id="guide-title" className="font-display text-2xl text-balance lg:text-display" aria-live="polite">
               <span className="sr-only">{t("Étape", "Step")} {i + 1} / {STEPS.length} : </span>
               {t(...step.title)}
             </h1>
-            <p className="mt-3 max-w-md text-[17px] leading-relaxed text-white/90 lg:mt-5 lg:text-lg">{t(...step.text)}</p>
+            <p className="mt-3 max-w-md text-base leading-relaxed text-white lg:mt-5">{t(...step.text)}</p>
           </div>
         </div>
       </div>
@@ -146,7 +146,7 @@ export function WelcomeGuide({ onDone, doneLabel }: { onDone: () => void; doneLa
           <button
             type="button"
             onClick={last ? finish : () => go(i + 1)}
-            className="press group flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-clay px-8 text-[17px] font-bold text-white hover:bg-clay-dark lg:flex-none"
+            className="press group flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-clay px-8 text-base font-bold text-white hover:bg-clay-dark lg:flex-none"
           >
             {last ? t(...(doneLabel ?? ["C'est parti", "Let's go"])) : t("Suivant", "Next")}
             <ArrowIcon className="transition-transform duration-300 ease-soft group-hover:translate-x-1" />
@@ -187,7 +187,7 @@ function Progress({ at, onStep, label }: { at: number; onStep: (n: number) => vo
       <div className="absolute inset-0 grid grid-cols-4">
         {X.map((x, n) => (
           <button key={x} type="button" onClick={() => onStep(n)} aria-label={`${label} ${n + 1}`} aria-current={n === at ? "step" : undefined} className="relative rounded-2xl">
-            <span className={`absolute top-[47%] left-1/2 -translate-1/2 font-display text-[17px] leading-none font-black transition-[color,scale] duration-500 ease-spring ${n === at ? "scale-125 text-white" : n < at ? "text-white/80" : "text-white/50"}`}>{n + 1}</span>
+            <span className={`absolute top-[47%] left-1/2 -translate-1/2 font-display text-base leading-none font-black transition-[color,scale] duration-500 ease-spring ${n === at ? "scale-125 text-white" : n < at ? "text-white/80" : "text-white/50"}`}>{n + 1}</span>
           </button>
         ))}
       </div>
@@ -226,7 +226,7 @@ function NearbyScene() {
           </span>
         </span>
       ))}
-      <span className="pop absolute top-[104px] left-[108px] rounded-full bg-forest px-3.5 py-1.5 text-[15px] font-bold text-white [--wait:1800ms]">4 min</span>
+      <span className="pop absolute top-[104px] left-[108px] rounded-full bg-forest px-3.5 py-1.5 text-base font-bold text-white [--wait:1800ms]">4 min</span>
     </div>
   );
 }
@@ -236,17 +236,17 @@ function PayScene() {
     <div className="relative h-[230px] w-[290px]">
       <span className="absolute inset-0 rotate-[7deg]">
         <span className="rise absolute top-10 right-0 flex h-[136px] w-[228px] flex-col justify-between rounded-[22px] bg-sun py-4 pr-4 pl-[88px] text-night shadow-lift [--wait:350ms]">
-          <span className="flex items-center justify-between text-[15px] font-bold">
+          <span className="flex items-center justify-between text-base font-bold">
             <span>Cash</span>
             <span className="size-9 rounded-full border-[5px] border-night/15" />
           </span>
-          <span className="font-display text-[32px] leading-none font-black whitespace-nowrap">2 000 F</span>
+          <span className="font-display text-2xl leading-none font-black whitespace-nowrap">2 000 F</span>
         </span>
       </span>
       <span className="absolute inset-0 -rotate-6">
         <span className="rise absolute top-4 left-3 flex h-[204px] w-[116px] flex-col items-center gap-3 rounded-[26px] border-[6px] border-night bg-cream px-2 pt-6 text-ink shadow-lift">
           <PhoneIcon size={26} className="text-clay" />
-          <span className="text-center text-[14px] leading-tight font-bold">MoMo<br />Moov</span>
+          <span className="text-center text-sm leading-tight font-bold">MoMo<br />Moov</span>
           <span className="pop flex size-13 items-center justify-center rounded-full bg-forest text-white [--wait:1000ms]">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" className="draw [--draw:400ms] [--wait:1200ms]" />
@@ -274,10 +274,10 @@ function TicketScene() {
   return (
     <div className="rise -rotate-3 drop-shadow-[0_18px_30px_rgb(6_20_14/0.4)]">
       <div className="flex w-[244px] flex-col items-center rounded-[30px] bg-cream text-ink" style={{ mask: notch }}>
-        <span className="pt-6 text-[14px] font-bold text-muted">N°</span>
-        <Digits wait={350} className="pt-1 pb-7 text-[66px]" />
+        <span className="pt-6 text-sm font-bold text-muted">N°</span>
+        <Digits wait={350} className="pt-1 pb-7 text-display" />
         <span className="w-[calc(100%-48px)] border-t-[3px] border-dotted border-sand-deep" />
-        <span className="flex w-full items-center gap-3 px-6 pt-5 pb-6 text-[15px] font-bold">
+        <span className="flex w-full items-center gap-3 px-6 pt-5 pb-6 text-base font-bold">
           <span className="pop flex size-10 items-center justify-center rounded-full bg-mint text-forest [--wait:900ms]"><ForkIcon size={18} /></span>
           2 × Poisson braisé
         </span>
@@ -292,7 +292,7 @@ function ReadyScene() {
       <div className="rise absolute bottom-0 left-1/2 h-[250px] w-[142px] -translate-x-1/2 overflow-hidden rounded-[30px] border-[7px] border-night bg-forest-dark">
         <span className="absolute inset-0 origin-bottom bg-clay" style={{ animation: "tz-grow 0.8s var(--ease-soft) 0.9s both" }} />
         <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 pt-10">
-          <Digits wait={1200} className="text-[33px]" />
+          <Digits wait={1200} className="text-2xl" />
           <span className="pop flex size-11 items-center justify-center rounded-full bg-white text-clay [--wait:1700ms]"><CheckIcon size={24} /></span>
         </span>
       </div>
@@ -300,7 +300,7 @@ function ReadyScene() {
         <div className="flex items-center gap-3 rounded-[22px] bg-[#dcf8c6] p-3 text-ink shadow-lift">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#1f7a4d] text-white"><PhoneIcon size={18} /></span>
           <span className="flex flex-1 flex-col gap-1.5">
-            <span className="font-display text-[17px] leading-none font-black">A-042</span>
+            <span className="font-display text-base leading-none font-black">A-042</span>
             <span className="h-2 w-3/4 rounded-full bg-ink/15" />
           </span>
         </div>

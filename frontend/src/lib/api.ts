@@ -1,3 +1,4 @@
+import { FESTIVAL_CITY } from "./festival";
 import type { City, CityGuide, Partner } from "./types";
 
 /**
@@ -41,6 +42,10 @@ async function serverGet<T>(path: string): Promise<T | null> {
   }
 }
 
+/** Photo d'illustration posée sur une fiche en attendant la visite : jamais montrée comme si c'était l'établissement. */
+const isIllustration = (path: string) => path.startsWith("illustrations/");
+const withRealPhotos = (p: Partner): Partner => ({ ...p, photos: p.photos?.filter((photo) => !isIllustration(photo.path)) });
+
 export const catalog = {
   hotels: (city: string, checkIn?: string, checkOut?: string) => {
     const q = new URLSearchParams({ city });
@@ -48,10 +53,10 @@ export const catalog = {
       q.set("check_in", checkIn);
       q.set("check_out", checkOut);
     }
-    return serverGet<Partner[]>(`/hotels?${q}`);
+    return serverGet<Partner[]>(`/hotels?${q}`).then((list) => list?.map(withRealPhotos) ?? null);
   },
-  eateries: (city: string) => serverGet<Partner[]>(`/eateries?city=${encodeURIComponent(city)}`),
-  partner: (slug: string) => serverGet<Partner>(`/partners/${encodeURIComponent(slug)}`),
+  eateries: (city: string) => serverGet<Partner[]>(`/eateries?city=${encodeURIComponent(city)}`).then((list) => list?.map(withRealPhotos) ?? null),
+  partner: (slug: string) => serverGet<Partner>(`/partners/${encodeURIComponent(slug)}`).then((p) => p && withRealPhotos(p)),
   cities: () => serverGet<City[]>("/cities"),
 };
 
@@ -73,7 +78,7 @@ export async function cityGuide(slug: string): Promise<CityGuide | null> {
 
 /** Nom d'une ville à partir de son slug (titres de page). */
 export async function cityName(slug: string): Promise<string> {
-  return (await catalog.cities())?.find((c) => c.slug === slug)?.name ?? "l'Atacora";
+  return (await catalog.cities())?.find((c) => c.slug === slug)?.name ?? (slug === FESTIVAL_CITY ? "Ouidah" : "l'Atacora");
 }
 
 // --- Navigateur : appels authentifiés --------------------------------------

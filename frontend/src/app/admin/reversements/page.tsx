@@ -79,13 +79,13 @@ export default function PayoutsPage() {
                   <td className="tabular-nums">{money(p.gross_amount)}</td>
                   <td className="text-muted tabular-nums">{money(p.commission_amount)}</td>
                   <td className="font-semibold tabular-nums">{money(p.net_amount)} F</td>
-                  <td className="whitespace-nowrap"><span className="flex flex-col"><span>{p.payout_phone}</span><span className="text-xs text-muted">{PAYMENT_METHOD[p.payout_method]}</span></span></td>
+                  <td className="whitespace-nowrap"><span className="flex flex-col"><span>{p.payout_phone}</span><span className="text-sm text-muted">{PAYMENT_METHOD[p.payout_method]}</span></span></td>
                   <td>
                     <StatusBadge status={p.status} map={PAYOUT_STATUS} />
-                    {p.last_error && <span className="block max-w-56 pt-1 text-xs text-clay-dark">{p.last_error} ({p.attempts} essai{p.attempts > 1 ? "s" : ""})</span>}
-                    {p.status === "on_hold" && p.release_on && <span className="block pt-1 text-xs text-muted">Versé {PAYOUT_RELEASE[p.release_on]}</span>}
-                    {p.source?.disputed_at && <span className="block max-w-56 pt-1 text-xs font-semibold text-clay-dark">Litige : {p.source.dispute_reason}</span>}
-                    {p.cancel_reason && <span className="block max-w-56 pt-1 text-xs text-muted">{p.cancel_reason}</span>}
+                    {p.last_error && <span className="block max-w-56 pt-1 text-sm text-clay-dark">{p.last_error} ({p.attempts} essai{p.attempts > 1 ? "s" : ""})</span>}
+                    {p.status === "on_hold" && p.release_on && <span className="block pt-1 text-sm text-muted">Versé {PAYOUT_RELEASE[p.release_on]}</span>}
+                    {p.source?.disputed_at && <span className="block max-w-56 pt-1 text-sm font-semibold text-clay-dark">Litige : {p.source.dispute_reason}</span>}
+                    {p.cancel_reason && <span className="block max-w-56 pt-1 text-sm text-muted">{p.cancel_reason}</span>}
                   </td>
                   <td className="text-right">
                     <span className="flex flex-col items-end gap-1">

@@ -44,15 +44,15 @@ export default function TransactionsPage() {
                 return (
                   <tr key={p.id}>
                     <td className="whitespace-nowrap">{when(p.paid_at ?? p.created_at)}</td>
-                    <td className="text-xs text-muted">{p.reference}</td>
-                    <td><span className="flex flex-col"><span>{PAYABLE_TYPE[p.payable_type] ?? p.payable_type}</span><span className="text-xs text-muted">{p.payable?.reference}</span></span></td>
-                    <td className="whitespace-nowrap"><span className="flex flex-col"><span>{p.payer_phone}</span><span className="text-xs text-muted">{PAYMENT_METHOD[p.method]}</span></span></td>
+                    <td className="text-sm text-muted">{p.reference}</td>
+                    <td><span className="flex flex-col"><span>{PAYABLE_TYPE[p.payable_type] ?? p.payable_type}</span><span className="text-sm text-muted">{p.payable?.reference}</span></span></td>
+                    <td className="whitespace-nowrap"><span className="flex flex-col"><span>{p.payer_phone}</span><span className="text-sm text-muted">{PAYMENT_METHOD[p.method]}</span></span></td>
                     <td className="font-semibold whitespace-nowrap tabular-nums">{money(p.amount)} F</td>
                     <td className="text-muted tabular-nums">{money(p.provider_fee)}</td>
                     <td className="tabular-nums">{money(commission)}</td>
                     <td>
                       {p.payouts.map((o) => (
-                        <span key={o.id} className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px]">
+                        <span key={o.id} className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
                           {o.partner.name} · {money(o.net_amount)} F <StatusBadge status={o.status} map={PAYOUT_STATUS} />
                         </span>
                       ))}

@@ -1,14 +1,16 @@
 import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { inPlace } from "@/lib/format";
+import { T } from "@/lib/lang";
 import { ArrowIcon, BackIcon, BedIcon, CheckIcon, ForkIcon } from "./icons";
 import { BACK } from "./motion/Screen";
 import { HeaderThread, RING, THREAD } from "./motion/Thread";
 import { TopNav } from "./TopNav";
 
 /** Bouton d'action principal, et sa version discrète. */
-export const CTA = "press flex h-14 items-center justify-center gap-2 rounded-full bg-clay px-7 text-[16px] font-bold text-white hover:bg-clay-dark hover:text-white disabled:opacity-60";
-export const CTA_SOFT = "press flex h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-forest shadow-card hover:text-forest disabled:opacity-60";
+export const CTA = "press flex h-14 items-center justify-center gap-2 rounded-full bg-clay px-7 text-base font-bold text-white hover:bg-clay-dark hover:text-white disabled:opacity-60";
+export const CTA_SOFT = "press flex h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-base font-bold text-forest shadow-card hover:text-forest disabled:opacity-60";
 
 /** Cadre : colonne mobile de 480 px max, pleine largeur sur PC (≥ lg) avec barre de navigation haute. */
 export function MobileFrame({ children }: { children: ReactNode }) {
@@ -41,8 +43,8 @@ export function PageHeader({ title, subtitle, back, aside }: { title: ReactNode;
       <div className="flex items-start gap-3">
         {back && <BackLink href={back} variant="glass" className="lg:hidden" />}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h1 className="rise font-display text-[28px] text-balance lg:text-5xl">{title}</h1>
-          {subtitle && <p className="rise max-w-xl text-[15px] text-mint-ink [--i:1] lg:text-lg">{subtitle}</p>}
+          <h1 className="rise font-display text-2xl text-balance lg:text-display">{title}</h1>
+          {subtitle && <p className="rise max-w-xl text-base text-white [--i:1]">{subtitle}</p>}
         </div>
         {aside}
       </div>
@@ -50,36 +52,38 @@ export function PageHeader({ title, subtitle, back, aside }: { title: ReactNode;
   );
 }
 
-/** Emplacement photo. Sans photo : la boucle du logo, avec un lit ou des couverts. `drift` : la photo glisse au défilement. */
+/** Emplacement photo. Sans photo : la boucle du logo, avec un lit (et « Photo à venir ») ou des couverts. `drift` : la photo glisse au défilement. */
 export function PhotoSlot({ src, alt, label, className = "", drift = false, eager = false, empty = "food", children }: { src?: string; alt: string; label: string; className?: string; empty?: "food" | "bed"; drift?: boolean; eager?: boolean; children?: ReactNode }) {
   return (
-    <div className={`relative flex items-center justify-center overflow-hidden bg-sand-deep text-xs text-muted ${drift ? "drift" : ""} ${className}`}>
+    <div className={`relative flex items-center justify-center overflow-hidden bg-sand-deep text-sm text-muted ${drift ? "drift" : ""} ${className}`}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- images déjà compressées côté API (3G)
         <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" className="absolute inset-0 size-full object-cover transition-[scale] duration-700 ease-soft group-hover:scale-105" />
       ) : (
-        <NoPhoto label={label} Icon={empty === "bed" ? BedIcon : ForkIcon} />
+        <NoPhoto label={label} hotel={empty === "bed"} />
       )}
       {children}
     </div>
   );
 }
 
-function NoPhoto({ label, Icon }: { label: string; Icon: typeof BedIcon }) {
+function NoPhoto({ label, hotel }: { label: string; hotel: boolean }) {
+  const Icon = hotel ? BedIcon : ForkIcon;
   return (
-    <span className="bg-weave-sand absolute inset-0 flex items-center justify-center">
-      {label && <span className="sr-only">{label} : pas encore de photo</span>}
+    <span className="bg-weave-sand absolute inset-0 flex flex-col items-center justify-center gap-3 pb-[var(--empty-lift,0px)]">
+      {label && !hotel && <span className="sr-only">{label} : pas encore de photo</span>}
       <svg viewBox="0 0 400 230" aria-hidden="true" className="w-[min(66%,230px)] overflow-visible">
         <path d={THREAD} fill="none" stroke="var(--color-cream)" strokeWidth="20" strokeLinecap="round" />
         <Icon x={RING.x - 38} y={RING.y - 38} size={76} strokeWidth={1.6} className="text-clay" />
       </svg>
+      {hotel && <span className="rounded-full bg-cream px-3 py-1 text-sm font-bold text-forest"><T fr="Photo à venir" en="Photo coming soon" /></span>}
     </span>
   );
 }
 
 export function VerifiedBadge({ tone = "white" }: { tone?: "white" | "mint" }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-bold text-forest ${tone === "white" ? "bg-white" : "bg-mint"}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold text-forest ${tone === "white" ? "bg-white" : "bg-mint"}`}>
       <CheckIcon size={13} /> Vérifié sur place
     </span>
   );
@@ -88,9 +92,9 @@ export function VerifiedBadge({ tone = "white" }: { tone?: "white" | "mint" }) {
 export function SectionTitle({ children, href, more = "Voir tout" }: { children: ReactNode; href?: string; more?: string }) {
   return (
     <div className="reveal [--lift:14px] flex items-center justify-between gap-4 px-5 pt-10 pb-4 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-8 lg:pt-20 lg:pb-6">
-      <h2 className="font-display text-[24px] text-balance lg:text-4xl">{children}</h2>
+      <h2 className="font-display text-xl text-balance lg:text-2xl">{children}</h2>
       {href && (
-        <Link href={href as Route} className="press group flex h-11 shrink-0 items-center gap-1.5 rounded-full text-[14px] font-bold text-clay hover:text-clay-dark">
+        <Link href={href as Route} className="press group flex h-11 shrink-0 items-center gap-1.5 rounded-full text-sm font-bold text-clay hover:text-clay-dark">
           {more}
           <ArrowIcon size={16} className="transition-transform duration-300 ease-soft group-hover:translate-x-1" />
         </Link>
@@ -100,7 +104,17 @@ export function SectionTitle({ children, href, more = "Voir tout" }: { children:
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <p className="rise mx-4 rounded-[26px] bg-white p-6 text-center text-[15px] text-muted lg:mx-auto lg:w-full lg:max-w-6xl">{children}</p>;
+  return <p className="rise mx-4 rounded-[26px] bg-white p-6 text-center text-base text-muted lg:mx-auto lg:w-full lg:max-w-6xl">{children}</p>;
+}
+
+/** Ville sans hôtel : on propose ceux de Natitingou. `city` est le nom de la ville. */
+export function NoHotel({ city }: { city: string }) {
+  return (
+    <EmptyState>
+      Pas encore d&apos;hôtel {inPlace(city)}.{" "}
+      <Link href="/hotels?city=natitingou" className="font-bold text-clay underline underline-offset-4 hover:text-clay-dark">Voir ceux de Natitingou</Link>
+    </EmptyState>
+  );
 }
 
 export function CardSkeleton({ count = 3 }: { count?: number }) {
@@ -127,7 +141,7 @@ export function ListSkeleton({ count = 3 }: { count?: number }) {
 /** Échec de chargement (réseau) : message clair et bouton pour réessayer. */
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="rise mx-4 flex flex-col items-center gap-4 rounded-[26px] bg-white p-6 text-center text-[15px] lg:mx-auto lg:w-full lg:max-w-3xl">
+    <div role="alert" className="rise mx-4 flex flex-col items-center gap-4 rounded-[26px] bg-white p-6 text-center text-base lg:mx-auto lg:w-full lg:max-w-3xl">
       <span className="text-muted">{message}</span>
       <button onClick={onRetry} className="press h-12 rounded-full bg-forest px-6 font-bold text-white">Réessayer</button>
     </div>

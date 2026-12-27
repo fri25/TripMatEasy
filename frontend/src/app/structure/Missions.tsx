@@ -42,16 +42,16 @@ export function Missions() {
         <li key={m.id} className="rise flex flex-col gap-3 rounded-[28px] bg-white p-5 shadow-card" style={{ ["--i" as string]: Math.min(i, 6) }}>
           <span className="flex items-start justify-between gap-4">
             <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="font-display text-[19px] leading-tight font-extrabold">{m.title}</span>
-              <span className="text-[14px] text-muted">{m.reference}</span>
+              <span className="font-display text-lg leading-tight font-extrabold">{m.title}</span>
+              <span className="text-sm text-muted">{m.reference}</span>
             </span>
-            <span className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-mint px-3 text-[14px] font-bold text-forest">
+            <span className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-mint px-3 text-sm font-bold text-forest">
               <GroupIcon size={17} /> {m.members_count}<span className="sr-only"> agents</span>
             </span>
           </span>
           <span className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-            <span className="flex items-center gap-2 text-[15px]">{day(m.start_date)} <ArrowIcon size={15} className="text-clay" /> {day(m.end_date)}</span>
-            <span className="font-display text-[18px] font-black">{money(m.total_amount)} <span className="text-[13px] font-bold text-muted">FCFA</span></span>
+            <span className="flex items-center gap-2 text-base">{day(m.start_date)} <ArrowIcon size={15} className="text-clay" /> {day(m.end_date)}</span>
+            <span className="font-display text-lg font-black">{money(m.total_amount)} <span className="text-sm font-bold text-muted">FCFA</span></span>
           </span>
         </li>
       ))}

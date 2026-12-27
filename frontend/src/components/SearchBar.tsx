@@ -52,8 +52,8 @@ export function SearchBar({
       <label className="flex items-center gap-3 rounded-[22px] px-3.5 py-2.5 transition-colors focus-within:bg-sand lg:flex-1 lg:rounded-full lg:px-5">
         <PinIcon className="shrink-0 text-clay" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[13px] text-muted">Destination</span>
-          <CityCombobox value={city} onChange={setCity} initialCities={cities} label="Destination" inputClassName="w-full bg-transparent text-[16px] font-bold outline-none" />
+          <span className="text-sm text-muted">Destination</span>
+          <CityCombobox value={city} onChange={setCity} initialCities={cities} label="Destination" inputClassName="w-full bg-transparent text-base font-bold outline-none" />
         </span>
       </label>
       {withDates && (
@@ -61,17 +61,17 @@ export function SearchBar({
           <CalendarIcon className="shrink-0 text-clay" />
           <div className="grid flex-1 grid-cols-2 gap-2">
             <label className="flex min-w-0 flex-col">
-              <span className="text-[13px] text-muted">Arrivée</span>
-              <input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className="w-full min-w-0 bg-transparent text-[16px] font-bold outline-none" />
+              <span className="text-sm text-muted">Arrivée</span>
+              <input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className="w-full min-w-0 bg-transparent text-base font-bold outline-none" />
             </label>
             <label className="flex min-w-0 flex-col border-l border-line pl-3">
-              <span className="text-[13px] text-muted">Départ</span>
-              <input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="w-full min-w-0 bg-transparent text-[16px] font-bold outline-none" />
+              <span className="text-sm text-muted">Départ</span>
+              <input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="w-full min-w-0 bg-transparent text-base font-bold outline-none" />
             </label>
           </div>
         </div>
       )}
-      <button type="submit" className="press mt-1 flex h-13 items-center justify-center gap-2 rounded-full bg-clay px-7 text-[16px] font-bold text-white hover:bg-clay-dark lg:mt-0 lg:h-14">
+      <button type="submit" className="press mt-1 flex h-13 items-center justify-center gap-2 rounded-full bg-clay px-7 text-base font-bold text-white hover:bg-clay-dark lg:mt-0 lg:h-14">
         <SearchIcon />
         Rechercher
       </button>

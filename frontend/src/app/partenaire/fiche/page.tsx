@@ -139,7 +139,7 @@ function ProfileForm({ initial, hotel, pfetch, onSaved }: { initial: Profile; ho
             <div className="flex flex-col gap-1 p-4 text-sm lg:p-5">
               <span className="font-semibold">{form.payout_phone}</span>
               <span className="text-muted">{form.payout_method === "moov_money" ? "Moov Money" : "MTN MoMo"}</span>
-              <span className="pt-2 text-xs text-muted">Pour changer de numéro de versement, contactez l&apos;équipe (vérification d&apos;identité).</span>
+              <span className="pt-2 text-sm text-muted">Pour changer de numéro de versement, contactez l&apos;équipe (vérification d&apos;identité).</span>
             </div>
           </Panel>
           {message && <p role="status" className="text-sm font-medium text-forest">{message}</p>}
