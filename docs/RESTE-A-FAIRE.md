@@ -61,6 +61,17 @@ Ils ne se règlent pas dans le code seul : il faut des comptes, des décisions o
 
 ---
 
+## Avant d'activer FedaPay en réel
+
+Deux risques trouvés à la relecture du 29 décembre, à corriger et valider en sandbox :
+
+- **Client débité, commande perdue** : si la demande FedaPay expire après avoir atteint le téléphone, le paiement est marqué en échec sans identifiant de transaction, et la confirmation reçue ensuite est ignorée (`PaymentService::initiate`). Enregistrer l'identifiant dès la création de la transaction, et chercher aussi par référence.
+- **Double versement possible** : si l'envoi d'un reversement expire après acceptation, la nouvelle tentative peut créer un second transfert (`ProcessPayout`, `FedaPayGateway::sendPayout`). Enregistrer l'identifiant du transfert avant de le démarrer.
+
+Avec `WHATSAPP_DRIVER=log` et un vrai fournisseur SMS, les vendeurs ne reçoivent rien : le message est seulement écrit dans les journaux. Activer WhatsApp, ou décider de tout envoyer par SMS (payant).
+
+---
+
 ## 3. Après le festival (pilote Atacora)
 
 ### Bloquants du CDC encore ouverts
