@@ -17,6 +17,7 @@ use App\Models\Order;
 use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Payout;
+use App\Services\Notifications\Channels\LogChannel;
 use App\Services\Notifications\Channels\MessageChannel;
 use App\Support\Phone;
 use Illuminate\Support\Facades\Log;
@@ -209,7 +210,7 @@ class NotificationService
             "Nouvelle commande {$o->reference}, {$where} : {$lines}. Déjà payée : {$this->fcfa($o->total_amount)}. Touchez « En préparation » ou répondez OK.",
             $o,
             [$o->reference, $where, $lines, $this->fcfa($o->total_amount)],
-            [["order.advance:{$o->id}", 'En préparation']],
+            [["order.advance:{$o->id}:preparing", 'En préparation']],
             $this->signed('partner.order.advance', ['order' => $o->id]),
         ));
     }
@@ -243,7 +244,7 @@ class NotificationService
             "Nouvelle commande {$o->pickup_code} : {$lines}. {$payment}. Touchez « En préparation » ou ouvrez vos commandes :",
             $o,
             [(string) $o->pickup_code, $lines, $payment],
-            [["order.advance:{$o->id}", 'En préparation']],
+            [["order.advance:{$o->id}:preparing", 'En préparation']],
             VendorScreenController::link($o->partner, $o),
         ));
     }
@@ -325,6 +326,11 @@ class NotificationService
         $last = null;
 
         foreach ($order as [$channel, $driver]) {
+            // Code de connexion : le canal de développement ne fait qu'écrire dans les logs. Il ne
+            // « rattrape » pas un SMS raté, sinon l'écran annonce un code que personne ne reçoit.
+            if ($preferSms && $last && $driver instanceof LogChannel) {
+                break;
+            }
             $log = NotificationLog::create([
                 'channel' => $channel,
                 'to' => $to,
@@ -344,7 +350,7 @@ class NotificationService
             }
         }
 
-        throw $last; // les deux canaux ont échoué : la file réessaiera
+        throw $last; // aucun vrai canal n'a abouti : la file réessaiera
     }
 
     private function partnerPhone(Partner $partner): string

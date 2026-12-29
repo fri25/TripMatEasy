@@ -32,6 +32,7 @@
   </div>
   @if($action)
     <form method="post" action="{{ request()->fullUrl() }}">
+      @isset($to)<input type="hidden" name="to" value="{{ $to }}">@endisset
       <button type="submit">{{ $action }}</button>
     </form>
   @endif

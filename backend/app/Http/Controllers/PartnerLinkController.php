@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BookingStatus;
+use App\Enums\OrderStatus;
 use App\Models\Booking;
 use App\Models\GroupBooking;
 use App\Models\Order;
@@ -66,7 +67,8 @@ class PartnerLinkController extends Controller
     public function order(Request $request, Order $order, PartnerActionService $actions): View
     {
         $order->load('partner', 'items');
-        $next = $request->isMethod('post') ? $actions->advanceOrder($order) : null;
+        // « to » : étape affichée sur le bouton, un double appui ne fait pas sauter la suivante
+        $next = $request->isMethod('post') ? $actions->advanceOrder($order, OrderStatus::tryFrom((string) $request->input('to'))) : null;
         $order->refresh();
         $step = PartnerActionService::ORDER_STEPS[$order->status->value] ?? null;
 
@@ -79,6 +81,7 @@ class PartnerLinkController extends Controller
                 'Payé' => number_format($order->total_amount, 0, ',', ' ').' FCFA',
             ],
             'state' => $order->status->label(),
+            'to' => $step?->value,
             'action' => $step ? 'Passer à : '.mb_strtolower($step->label()) : null,
             'flash' => $next ? "Commande passée à « {$next->label()} ». Le client est prévenu." : null,
         ]);

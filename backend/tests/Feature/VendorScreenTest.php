@@ -79,6 +79,23 @@ class VendorScreenTest extends TestCase
         $this->get($link)->assertSee('Récupérée');
     }
 
+    public function test_a_double_tap_does_not_skip_a_step(): void
+    {
+        $order = $this->placeOnSite();
+        $link = VendorScreenController::link($this->maquis, $order);
+        $this->get($link)->assertSee('name="to" value="preparing"', false);
+
+        $this->post($link, ['action' => 'advance', 'order_id' => $order->id, 'to' => 'preparing']);
+        $this->post($link, ['action' => 'advance', 'order_id' => $order->id, 'to' => 'preparing'])->assertRedirect($link);
+        $this->assertSame(OrderStatus::Preparing, $order->fresh()->status);
+
+        $page = \Illuminate\Support\Facades\URL::temporarySignedRoute('partner.order.advance', now()->addDay(), ['order' => $order->id]);
+        $this->get($page)->assertOk()->assertSee('name="to" value="ready"', false);
+        $this->post($page, ['to' => 'ready'])->assertOk();
+        $this->post($page, ['to' => 'ready'])->assertOk();
+        $this->assertSame(OrderStatus::Ready, $order->fresh()->status);
+    }
+
     public function test_orders_are_grouped_by_what_the_vendor_has_to_do(): void
     {
         $link = VendorScreenController::link($this->maquis);

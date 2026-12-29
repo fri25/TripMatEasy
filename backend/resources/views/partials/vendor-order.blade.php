@@ -15,6 +15,7 @@
     <form method="post" action="{{ request()->fullUrl() }}">
       <input type="hidden" name="action" value="advance">
       <input type="hidden" name="order_id" value="{{ $order->id }}">
+      <input type="hidden" name="to" value="{{ $step->value }}">
       <button class="act a-{{ $step->value }}" type="submit">{{ $step->value === 'delivered' ? ($order->fulfillment->value === 'delivery' ? 'Livrée' : 'Récupérée') : $step->label() }}</button>
     </form>
   @endif

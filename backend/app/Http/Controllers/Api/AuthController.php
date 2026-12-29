@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use App\Support\Phone;
+use Throwable;
 
 /**
  * Connexion par téléphone + OTP (agents, gestionnaires, partenaires).
@@ -22,7 +23,13 @@ class AuthController extends Controller
     public function requestOtp(Request $request, OtpService $otp): JsonResponse
     {
         $data = $request->validate(['phone' => self::PHONE_RULE]);
-        $otp->send($data['phone']);
+        try {
+            $otp->send($data['phone']);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => 'Le code n\'a pas pu être envoyé. Réessayez dans un instant.'], 503);
+        }
 
         return response()->json(['message' => 'Code envoyé par SMS.']);
     }

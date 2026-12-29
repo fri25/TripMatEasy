@@ -68,6 +68,17 @@ class BookingHoldTest extends TestCase
         $this->assertEqualsWithDelta(now()->addMinutes(15)->timestamp, strtotime($second->json('expires_at')), 2);
     }
 
+    public function test_a_suspended_hotel_or_a_withdrawn_room_cannot_be_booked(): void
+    {
+        $this->room->update(['is_active' => false]);
+        $this->book($this->agent)->assertUnprocessable();
+
+        $this->room->update(['is_active' => true]);
+        $this->room->partner->forceFill(['status' => \App\Enums\PartnerStatus::Suspended])->save();
+        $this->book($this->agent)->assertUnprocessable();
+        $this->assertSame(0, Booking::where('room_type_id', $this->room->id)->count());
+    }
+
     public function test_the_last_room_cannot_be_taken_while_held_then_is_released_on_expiry(): void
     {
         $this->book($this->agent)->assertCreated();

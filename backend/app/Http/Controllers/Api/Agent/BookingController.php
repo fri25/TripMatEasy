@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Agent;
 
 use App\Enums\BookingStatus;
+use App\Enums\PartnerStatus;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
@@ -46,6 +47,10 @@ class BookingController extends Controller
         // la dernière chambre ne peut donc être prise qu'une fois.
         $booking = DB::transaction(function () use ($data, $rooms, $in, $out, $availability, $request) {
             $roomType = RoomType::with('partner')->lockForUpdate()->findOrFail($data['room_type_id']);
+            // Établissement suspendu ou chambre retirée : la fiche peut encore être en cache chez le client
+            if ($roomType->partner->status !== PartnerStatus::Active || ! $roomType->is_active) {
+                throw ValidationException::withMessages(['room_type_id' => 'Cette chambre n\'est plus proposée à la réservation.']);
+            }
             if ($availability->availableRooms($roomType, $in, $out) < $rooms) {
                 throw ValidationException::withMessages(['room_type_id' => 'Plus assez de chambres disponibles sur ces dates.']);
             }

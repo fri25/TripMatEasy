@@ -22,7 +22,7 @@ use App\Support\Phone;
 
 /**
  * Webhook de l'API WhatsApp Business : le partenaire agit depuis WhatsApp.
- *  - bouton « Confirmer » / « En préparation » (payload booking.confirm:ID, order.advance:ID, group.confirm:ID:PARTNER)
+ *  - bouton « Confirmer » / « En préparation » (payload booking.confirm:ID, order.advance:ID:ÉTAPE, group.confirm:ID:PARTNER)
  *  - réponse texte « OK » : traite la seule action en attente pour ce numéro
  * L'expéditeur doit être le numéro WhatsApp (ou téléphone) enregistré de l'établissement.
  */
@@ -36,13 +36,16 @@ class WhatsAppWebhookController extends Controller
     /** Vérification de l'URL par Meta lors de la configuration. */
     public function verify(Request $request): Response
     {
+        $token = (string) config('services.whatsapp.verify_token');
         abort_unless(
-            $request->query('hub_mode') === 'subscribe'
-            && hash_equals((string) config('services.whatsapp.verify_token'), (string) $request->query('hub_verify_token')),
+            $token !== '' // non configuré : une demande sans jeton ne doit pas passer
+            && $request->query('hub_mode') === 'subscribe'
+            && hash_equals($token, (string) $request->query('hub_verify_token')),
             403,
         );
 
-        return response((string) $request->query('hub_challenge'));
+        // Texte brut : la valeur vient de l'adresse, elle ne doit jamais être lue comme du HTML
+        return response((string) $request->query('hub_challenge'))->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 
     public function receive(Request $request): JsonResponse
@@ -107,7 +110,7 @@ class WhatsAppWebhookController extends Controller
                 ? (($n = $this->actions->confirmGroup($m, Partner::find($parts[2]))) ? "{$n} chambre(s) de la mission {$m->reference} confirmée(s)." : "La mission {$m->reference} est déjà confirmée.")
                 : 'Mission introuvable pour votre établissement.',
             'order.advance' => ($o = Order::whereIn('partner_id', $ids)->find($parts[1] ?? 0))
-                ? (($s = $this->actions->advanceOrder($o)) ? "Commande {$o->reference} : {$s->label()}.".$this->nextHint($s) : "La commande {$o->reference} est déjà {$o->status->label()}.")
+                ? (($s = $this->actions->advanceOrder($o, OrderStatus::tryFrom($parts[2] ?? ''))) ? "Commande {$o->reference} : {$s->label()}.".$this->nextHint($s) : "La commande {$o->reference} est déjà {$o->refresh()->status->label()}.")
                 : 'Commande introuvable pour votre établissement.',
             default => 'Action inconnue.',
         };

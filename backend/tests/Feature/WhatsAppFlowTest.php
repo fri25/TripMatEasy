@@ -129,6 +129,29 @@ class WhatsAppFlowTest extends TestCase
         $this->assertSame(OrderStatus::Preparing, $order->fresh()->status);
     }
 
+    public function test_pressing_the_preparing_button_twice_does_not_mark_the_order_ready(): void
+    {
+        $maquis = Partner::where('slug', 'maquis-demo')->first();
+        $order = Order::create(['user_id' => User::where('phone', '+2290190000001')->value('id'), 'partner_id' => $maquis->id, 'fulfillment' => FulfillmentMode::Pickup, 'subtotal' => 1000, 'total_amount' => 1000, 'status' => OrderStatus::Received]);
+
+        foreach ([1, 2] as $tap) {
+            $this->whatsapp(['from' => '22990000003', 'type' => 'button', 'button' => ['payload' => "order.advance:{$order->id}:preparing"]])->assertOk();
+        }
+        $this->assertSame(OrderStatus::Preparing, $order->fresh()->status);
+    }
+
+    public function test_webhook_check_needs_a_configured_token_and_never_returns_html(): void
+    {
+        $url = '/api/v1/webhooks/whatsapp?hub.mode=subscribe&hub.challenge='.urlencode('<script>1</script>').'&hub.verify_token=';
+
+        $ok = $this->get($url.'verify-me')->assertOk();
+        $this->assertStringStartsWith('text/plain', $ok->headers->get('Content-Type'));
+        $this->get($url.'autre')->assertForbidden();
+
+        config(['services.whatsapp.verify_token' => null]);
+        $this->get($url)->assertForbidden();
+    }
+
     public function test_group_mission_sends_one_message_per_hotel(): void
     {
         Sanctum::actingAs(User::where('phone', '+2290190000002')->first());
