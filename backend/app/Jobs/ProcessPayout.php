@@ -26,8 +26,12 @@ class ProcessPayout implements ShouldQueue
     /** Secondes accordées à un essai : au-delà, la file l'interrompt. */
     public int $timeout = 60;
 
-    /** Un essai resté « en cours » plus longtemps a été interrompu (serveur redémarré…) : on le reprend. */
-    private const INTERRUPTED_AFTER = 75;
+    /**
+     * Un essai resté « en cours » plus longtemps a été interrompu (serveur redémarré…) : on le reprend.
+     * Plus que $timeout, sinon deux essais se croiseraient ; moins que 65 s, sinon la relance de la
+     * file (90 s après le début, soit 65 s après l'enregistrement du transfert) passerait son tour.
+     */
+    private const INTERRUPTED_AFTER = 62;
 
     public function __construct(public int $payoutId)
     {

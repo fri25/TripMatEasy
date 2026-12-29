@@ -245,10 +245,12 @@ class FedaPayReliabilityTest extends TestCase
         $payout = $this->pendingPayout();
         $payout->update(['status' => PayoutStatus::Processing, 'attempts' => 1]);
 
+        $this->travel(60)->seconds();
         $this->attempt($payout);
         $this->assertSame([], $this->moneySent, 'un autre essai est peut-être en cours');
 
-        $this->travel(90)->seconds();
+        // Au plus tôt, la file relance l'essai 65 s après la dernière écriture
+        $this->travel(5)->seconds();
         $this->attempt($payout);
         $this->attempt($payout);
         $this->assertSame([1], $this->moneySent);
