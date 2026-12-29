@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { flyToCart } from "@/components/motion/flyToCart";
 import { Num } from "@/components/motion/Num";
@@ -51,6 +51,13 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
   }, []);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Page quittée puis retrouvée avec « retour » : le bouton doit resservir, et le panier déjà commandé est vidé
+  const ordered = useRef(false);
+  useLayoutEffect(() => () => {
+    setBusy(false);
+    if (ordered.current) setCart({});
+    ordered.current = false;
+  }, []);
 
   const items = useMemo(() => categories.flatMap((c) => c.items), [categories]);
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
@@ -88,6 +95,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
           items: Object.entries(cart).map(([id, quantity]) => ({ menu_item_id: Number(id), quantity })),
         },
       });
+      ordered.current = true;
       // Sur place : numéro de retrait tout de suite. En ligne : paiement d'abord.
       router.push(onSite ? `/commandes/${created.id}` : `/paiement?type=order&id=${created.id}`, { transitionTypes: FORWARD });
     } catch (e) {

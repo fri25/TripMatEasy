@@ -16,7 +16,7 @@
  * Quand une réponse vient du cache, la page est prévenue (message « cached ») pour
  * afficher la date des données.
  */
-const VERSION = "tripizi-v5"; // logo officiel : mêmes noms de fichiers, donc les anciennes copies doivent être effacées
+const VERSION = "tripizi-v6"; // Ouidah et « Autour de moi » : l'ancienne liste des villes doit être effacée
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const CATALOG = `${VERSION}-catalog`;

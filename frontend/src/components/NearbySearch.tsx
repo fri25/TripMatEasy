@@ -68,7 +68,8 @@ export function NearbySearch({ city: fixed }: { city?: string }) {
       .catch(() => {});
   }, [city]);
 
-  function locate() {
+  /** `auto` : demande faite à l'ouverture de la page. Elle ne remplace jamais une zone déjà choisie. */
+  function locate(auto = false) {
     if (!navigator.geolocation) {
       setTimeout(() => setLocated("refused"), 0);
       return;
@@ -76,7 +77,8 @@ export function NearbySearch({ city: fixed }: { city?: string }) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocated("ok");
-        setCenter({ lat: pos.coords.latitude, lng: pos.coords.longitude, label: MY_POSITION });
+        const here = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: MY_POSITION };
+        setCenter((chosen) => (auto && chosen ? chosen : here));
       },
       () => setLocated("refused"),
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
@@ -84,7 +86,7 @@ export function NearbySearch({ city: fixed }: { city?: string }) {
   }
 
   useEffect(() => {
-    locate();
+    locate(true);
     const timer = setTimeout(() => setLocated((l) => (l === "pending" ? "refused" : l)), LOCATE_PATIENCE);
     return () => clearTimeout(timer);
   }, []);

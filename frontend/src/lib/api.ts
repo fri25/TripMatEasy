@@ -131,7 +131,10 @@ export async function apiFetch<T>(path: string, init: RequestInit & { json?: unk
       await wait(RETRY_DELAYS[attempt]);
       continue;
     }
-    if (res.status === 401) session.clear();
+    if (res.status === 401) {
+      session.clear();
+      window.dispatchEvent(new Event("storage")); // les pages protégées renvoient vers la connexion (useRequireAuth)
+    }
     return parse<T>(res);
   }
 }

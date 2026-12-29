@@ -77,7 +77,8 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
   const [payment, setPayment] = useState<Payment | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const poll = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [timedOut, setTimedOut] = useState(false);
+  const askedAt = useRef(0);
 
   useEffect(() => {
     if (ready) loadSummary(type, id).then(setSummary, (e: Error) => setError(e.message));
@@ -87,12 +88,39 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
     if (ready) apiFetch<{ value: PaymentMethod; label: string }[]>("/payment-methods").then(setMethods, () => {});
   }, [ready]);
 
-  useEffect(() => () => clearTimeout(poll.current), []);
+  // La confirmation arrive par webhook côté serveur : on interroge l'état, de plus en plus espacé
+  // (3 s au 15 s) pendant 15 min ; une coupure réseau ne l'interrompt pas. Le client peut quitter
+  // la page : l'attente reprend quand il revient.
+  const waitingFor = payment?.status === "pending" ? payment.reference : null;
+  useEffect(() => {
+    if (!waitingFor) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const check = async (delay: number) => {
+      const s = await apiFetch<Payment>(`/payments/${waitingFor}`).catch(() => null);
+      if (stopped) return;
+      if (s && s.status !== "pending") {
+        setPayment(s);
+        setBusy(false);
+      } else if (Date.now() - askedAt.current > 15 * 60_000) {
+        setBusy(false);
+        setTimedOut(true);
+      } else {
+        timer = setTimeout(() => check(Math.min(delay * 1.5, 15_000)), delay);
+      }
+    };
+    timer = setTimeout(() => check(4_500), Date.now() - askedAt.current > 3_000 ? 0 : 3_000);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [waitingFor]);
 
   async function pay(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    setTimedOut(false);
     try {
       const typed = phone.replace(/\s/g, "");
       const p = await apiFetch<Payment>("/payments", {
@@ -105,25 +133,9 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
         window.location.assign(p.checkout_url);
         return;
       }
+      askedAt.current = Date.now();
       setPayment(p);
-      // La confirmation arrive par webhook côté serveur : on interroge l'état, de plus en
-      // plus espacé (3 s au 15 s) pendant 15 min ; une coupure réseau ne l'interrompt pas.
-      const started = Date.now();
-      const check = async (delay: number) => {
-        const s = await apiFetch<Payment>(`/payments/${p.reference}`).catch(() => null);
-        if (s && s.status !== "pending") {
-          setPayment(s);
-          setBusy(false);
-          return;
-        }
-        if (Date.now() - started > 15 * 60_000) {
-          setBusy(false);
-          setError(t("Toujours pas de réponse de l'opérateur. Si votre compte a été débité, vous recevrez la confirmation par SMS.", "Still no answer from the operator. If your account was charged, you will get the confirmation by SMS."));
-          return;
-        }
-        poll.current = setTimeout(() => check(Math.min(delay * 1.5, 15_000)), delay);
-      };
-      poll.current = setTimeout(() => check(4_500), 3_000);
+      if (p.status !== "pending") setBusy(false);
     } catch (err) {
       setError(err instanceof ApiError ? Object.values(err.errors)[0]?.[0] ?? err.message : t("Connexion impossible. Réessayez.", "Cannot connect. Please try again."));
       setBusy(false);
@@ -159,6 +171,10 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
       </Outcome>
     );
   }
+
+  const message = error ?? (timedOut
+    ? t("Toujours pas de réponse de l'opérateur. Si votre compte a été débité, vous recevrez la confirmation par SMS.", "Still no answer from the operator. If your account was charged, you will get the confirmation by SMS.")
+    : null);
 
   return (
     <form onSubmit={pay} className="flex flex-1 flex-col lg:mx-auto lg:my-12 lg:w-full lg:max-w-xl lg:flex-none lg:overflow-hidden lg:rounded-[44px] lg:bg-sand lg:shadow-lift">
@@ -244,7 +260,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
       {payment && payment.status !== "pending" && (
         <p role="alert" className="shake mx-5 mt-4 text-base font-bold text-flame">{t("Paiement non abouti. Vous pouvez réessayer.", "Payment did not go through. You can try again.")}</p>
       )}
-      {error && <p key={error} role="alert" className="shake mx-5 mt-4 text-base font-bold text-flame">{error}</p>}
+      {message && <p key={message} role="alert" className="shake mx-5 mt-4 text-base font-bold text-flame">{message}</p>}
 
       <div className="flex-1" />
       <div className="sticky bottom-0 flex flex-col items-center gap-2 bg-[linear-gradient(transparent,var(--color-sand)_22px)] px-4 pt-7 pb-[max(16px,env(safe-area-inset-bottom))]">

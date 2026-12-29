@@ -21,5 +21,6 @@ async function Payment({ searchParams }: Pick<PageProps<"/paiement">, "searchPar
   if ((type !== "booking" && type !== "order" && type !== "group_booking") || typeof id !== "string") {
     return <div className="pt-10"><EmptyState>Rien à payer pour le moment.</EmptyState></div>;
   }
-  return <PaymentForm type={type} id={id} />;
+  // Next garde l'écran précédent en mémoire : sans clé, un autre achat afficherait le résultat du premier
+  return <PaymentForm key={`${type}-${id}`} type={type} id={id} />;
 }

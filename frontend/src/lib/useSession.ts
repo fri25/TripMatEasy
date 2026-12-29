@@ -21,11 +21,11 @@ export function useRequireAuth() {
   const hasToken = useHasToken();
 
   useEffect(() => {
-    // Lecture directe du stockage : fiable même pendant l'hydratation
+    // Lecture directe du stockage : fiable même pendant l'hydratation. Rejoué si la session expire (401).
     if (!session.token()) {
       router.replace(`/connexion?next=${encodeURIComponent(pathname + window.location.search)}`);
     }
-  }, [router, pathname]);
+  }, [router, pathname, hasToken]);
 
   return hasToken;
 }

@@ -2,7 +2,7 @@
 
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useToday } from "@/lib/useToday";
 import { CalendarIcon, PinIcon, SearchIcon, TargetIcon } from "@/components/icons";
 import { CityCombobox } from "@/components/CityCombobox";
@@ -23,6 +23,8 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
   const { mode, setMode } = useHomeMode();
   const remembered = useRememberedCity();
   const [picked, setPicked] = useState<string | null>(null);
+  // Accueil retrouvé plus tard : la ville choisie ailleurs entre-temps l'emporte
+  useLayoutEffect(() => () => setPicked(null), []);
   const city = picked ?? (fromUrl ? initial : remembered);
 
   // Arrivée sur l'accueil sans ville dans l'URL : on reprend la dernière ville choisie.

@@ -39,7 +39,7 @@ class DemoLive extends Command
             NotificationLog::where('id', '>', $lastLog)->orderBy('id')->get()->each(function (NotificationLog $log) use (&$lastLog) {
                 $lastLog = $log->id;
                 $this->newLine();
-                $this->line("<fg=green>[{$log->channel->value} → {$log->to}]</> {$log->body}");
+                $this->line("<fg=green>[{$log->channel->value} pour {$log->to}]</> {$log->body}");
             });
 
             Payment::where('provider', 'fake')->where('status', PaymentStatus::Pending)

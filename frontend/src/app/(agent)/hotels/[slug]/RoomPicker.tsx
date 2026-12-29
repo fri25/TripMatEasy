@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { CheckIcon, UserIcon } from "@/components/icons";
 import { Num } from "@/components/motion/Num";
 import { FORWARD } from "@/components/motion/Screen";
@@ -23,6 +23,8 @@ export function RoomPicker({ rooms, initialCheckIn = "", initialCheckOut = "" }:
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Page quittée pour le paiement puis retrouvée avec « retour » : le bouton doit resservir
+  useLayoutEffect(() => () => setBusy(false), []);
 
   const room = rooms.find((r) => r.id === roomId);
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
