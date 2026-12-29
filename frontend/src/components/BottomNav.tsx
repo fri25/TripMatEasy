@@ -8,7 +8,7 @@ import { BACK, FORWARD } from "./motion/Screen";
 
 const TABS = [
   { href: "/", label: "Accueil", en: "Home", Icon: HomeIcon },
-  { href: "/vodun-days", label: "Autour", en: "Nearby", Icon: PinIcon },
+  { href: "/autour", label: "Autour", en: "Nearby", Icon: PinIcon },
   { href: "/reservations", label: "Commandes", en: "Orders", Icon: BookingsIcon },
   { href: "/recus", label: "Reçus", en: "Receipts", Icon: ReceiptIcon },
   { href: "/aide", label: "Aide", en: "Help", Icon: ChatIcon },

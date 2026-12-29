@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { DEFAULT_CITY, useRememberedCity } from "@/lib/city";
 
 const links = (city: string) => [
-  { href: "/vodun-days", match: "/vodun-days", label: "Autour de moi" },
+  { href: "/autour", match: "/autour", label: "Autour de moi" },
   { href: `/hotels?city=${city}`, match: "/hotels", label: "Hôtels" },
   { href: `/restaurants?city=${city}`, match: "/restaurants", label: "Restos et maquis" },
   { href: "/reservations", match: "/reservations", label: "Mes commandes" },

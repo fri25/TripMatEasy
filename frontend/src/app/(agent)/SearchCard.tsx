@@ -106,7 +106,7 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
 
         <div className="flex flex-wrap gap-2 pt-1 lg:ml-auto lg:pt-0">
           {eating && (
-            <button type="button" onClick={() => router.push("/vodun-days", { transitionTypes: FORWARD })} className="press flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-clay px-3 text-base font-bold whitespace-nowrap text-white hover:bg-clay-dark sm:px-5">
+            <button type="button" onClick={() => router.push("/autour", { transitionTypes: FORWARD })} className="press flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-clay px-3 text-base font-bold whitespace-nowrap text-white hover:bg-clay-dark sm:px-5">
               <TargetIcon /> Autour de moi
             </button>
           )}

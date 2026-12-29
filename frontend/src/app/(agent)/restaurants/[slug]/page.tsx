@@ -95,7 +95,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
             <Highlights title={<T fr="Pourquoi commander ici" en="Why order here" />}>
               {place.verified_at && <Strong><T fr="Visité et vérifié sur place par notre équipe" en="Visited and checked on site by our team" /></Strong>}
               <Strong><T fr="Paiement MTN MoMo ou Moov Money, ou sur place" en="Pay by MTN MoMo, Moov Money or cash at pickup" /></Strong>
-              <Strong><T fr="Reçu officiel à chaque paiement" en="Official receipt for every payment" /></Strong>
+              <Strong><T fr="Reçu PDF à chaque paiement" en="PDF receipt for every payment" /></Strong>
               {place.delivers_to_hotel && <Strong><T fr="Livré à l'hôtel où vous avez réservé" en="Delivered to the hotel you booked" /></Strong>}
             </Highlights>
           </div>

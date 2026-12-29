@@ -80,7 +80,7 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
             <Highlights title="Réservez l'esprit tranquille">
               {hotel.verified_at && <Strong>Visité et vérifié sur place par notre équipe</Strong>}
               <Strong>Paiement MTN MoMo ou Moov Money</Strong>
-              <Strong>Reçu officiel à chaque paiement, utile pour les frais de mission</Strong>
+              <Strong>Reçu PDF à chaque paiement, utile pour les frais de mission</Strong>
               {hotel.reviews_count > 0 && (
                 <Strong>
                   Noté {rating(hotel.rating_avg)}/5 par {hotel.reviews_count} client{hotel.reviews_count > 1 ? "s" : ""}

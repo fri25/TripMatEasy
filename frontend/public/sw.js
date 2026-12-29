@@ -22,7 +22,7 @@ const PAGES = `${VERSION}-pages`;
 const CATALOG = `${VERSION}-catalog`;
 const PRIVATE = `${VERSION}-private`;
 
-const PRECACHE = ["/", "/hors-ligne", "/reservations", "/recus", "/aide", "/vodun-days", "/manifest.webmanifest", "/icons/tripizi.svg"];
+const PRECACHE = ["/", "/hors-ligne", "/reservations", "/recus", "/aide", "/autour", "/vodun-days", "/manifest.webmanifest", "/icons/tripizi.svg"];
 const CATALOG_API = /\/api\/v1\/(cities|hotels|eateries|partners\/[^/?]+)(\?|$)/;
 const PRIVATE_API = /\/api\/v1\/(me|bookings(\/\d+)?|orders(\/\d+)?|documents(\/[A-Z]{3}-\d{4}-\d+)?|partner\/(establishments|profile|bookings|orders|payouts))(\?|$)/;
 const PAGE_TIMEOUT = 4000; // au-delà, on montre la copie en cache plutôt que de laisser attendre

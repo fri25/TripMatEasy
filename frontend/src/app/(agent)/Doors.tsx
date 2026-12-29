@@ -22,7 +22,7 @@ export function Doors() {
           leaf="bg-forest"
           title="Agents en mission et voyageurs"
           text="Trouvez où dormir et où manger sur place."
-          action={<Action href="/vodun-days">Chercher autour de moi</Action>}
+          action={<Action href="/autour">Chercher autour de moi</Action>}
           i={0}
         >
           <PickupTicket />

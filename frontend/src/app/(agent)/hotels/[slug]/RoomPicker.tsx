@@ -116,7 +116,7 @@ export function RoomPicker({ rooms, initialCheckIn = "", initialCheckOut = "" }:
         <ul className="flex flex-col gap-1.5 text-base text-muted">
           <li>Paiement MTN MoMo ou Moov Money à l&apos;étape suivante</li>
           <li>Chambre bloquée pendant le paiement</li>
-          <li>Reçu officiel envoyé après paiement</li>
+          <li>Reçu PDF envoyé après paiement</li>
         </ul>
       </aside>
 

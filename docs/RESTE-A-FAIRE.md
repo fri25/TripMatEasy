@@ -57,7 +57,7 @@ Ils ne se règlent pas dans le code seul : il faut des comptes, des décisions o
 - **Essai de bout en bout** sur un vrai téléphone Android d'entrée de gamme : recherche, commande, paiement (sandbox), écran vendeur, « Prête », retrait.
 - **Remboursements** : aujourd'hui, une commande « à rembourser » est remboursée à la main dans FedaPay, puis marquée « remboursée » dans le bloc « À traiter ». Écrire la procédure pour l'équipe.
 - **Pages CGU et confidentialité**, une fois les textes fournis (B7).
-- **Sécurité minimale** : en-têtes HTTP (HSTS, CSP) sur le serveur. Aucun n'est configuré aujourd'hui.
+- **Sécurité minimale** : fait dans le code le 27 décembre (mode debug coupé par `docker-compose.yml`, en-têtes HTTP du site et de l'API). **Actif après le prochain déploiement**, à vérifier comme indiqué dans [mise-en-ligne-ouidah.md](mise-en-ligne-ouidah.md).
 
 ---
 

@@ -11,12 +11,12 @@ import { ArrowIcon, PhoneIcon } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { FORWARD, Screen } from "@/components/motion/Screen";
 import { RING, THREAD } from "@/components/motion/Thread";
+import { NearbySearch } from "@/components/NearbySearch";
 import { TopNav } from "@/components/TopNav";
 import { CTA } from "@/components/ui";
 import { LangSwitch, T } from "@/lib/lang";
 import { KIND_TEXT } from "@/lib/texts";
 import { Band, Raffia } from "./Band";
-import { NearbySearch } from "./NearbySearch";
 
 /**
  * Page publique « Vodun Days à Ouidah » (2 au 9 janvier 2027), partagée par QR code.
