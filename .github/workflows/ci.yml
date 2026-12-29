@@ -1,0 +1,123 @@
+# Vérifications avant mise en ligne : tests sur PostgreSQL, site, et démarrage des conteneurs de production.
+name: CI
+
+on:
+  push:
+    branches: [main, refonte-design]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: API sur PostgreSQL (${{ matrix.groupe }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        groupe: [1, 2, 3, 4]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: postgres
+      DB_USERNAME: postgres
+      DB_PASSWORD: test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, pdo_sqlite, gd, exif, intl, zip
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Tests du groupe
+        run: |
+          export APP_KEY="$(php artisan key:generate --show)"
+          mapfile -t fichiers < <(find tests -name '*Test.php' | sort | awk -v g=${{ matrix.groupe }} 'NR % 4 == g % 4')
+          printf '%s\n' "${fichiers[@]}"
+          vendor/bin/phpunit --colors=never "${fichiers[@]}"
+
+  frontend:
+    name: Site (${{ matrix.verif }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - verif: types
+            commande: npx next typegen && npx tsc --noEmit
+          - verif: règles de code
+            commande: npx eslint src
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: ${{ matrix.commande }}
+
+  production:
+    name: Conteneurs de production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Réglages jetables
+        run: |
+          cp backend/.env.example backend/.env
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" > .env
+      - name: Construction des images
+        run: docker compose build
+      - name: Démarrage
+        run: docker compose up -d
+      - name: Vérifications
+        run: |
+          web() { docker compose exec -T web wget -q -O - "$@"; }
+          for i in $(seq 1 30); do web http://api:8000/up >/dev/null 2>&1 && web http://127.0.0.1:3000/ >/dev/null 2>&1 && break; sleep 2; done
+          set -x
+          test "$(docker wait "$(docker compose ps -aq migrate)")" = 0
+          test "$(docker wait "$(docker compose ps -aq predeploy-backup)")" = 0
+          web http://api:8000/up >/dev/null
+          web http://api:8000/api/v1/cities
+          for page in / /hotels /restaurants /autour /vodun-days /connexion /aide /sw.js; do web "http://127.0.0.1:3000$page" >/dev/null; done
+          # Erreurs sans détail technique, en-têtes de protection, photos de téléphone acceptées
+          docker compose exec -T web node -e '
+            (async () => {
+              const r = await fetch("http://api:8000/api/v1/adresse-inexistante", { headers: { Accept: "application/json" } });
+              const b = await r.json();
+              if (r.status !== 404 || Object.keys(b).join() !== "message") throw new Error("détails exposés : " + Object.keys(b));
+              for (const u of ["http://api:8000/api/v1/cities", "http://127.0.0.1:3000/"]) {
+                const h = (await fetch(u)).headers;
+                if (h.get("x-frame-options") !== "DENY") throw new Error("en-têtes absents : " + u);
+              }
+            })().catch((e) => { console.error(e); process.exit(1); });'
+          docker compose exec -T api php -r 'exit(ini_get("upload_max_filesize") === "16M" && extension_loaded("exif") && extension_loaded("redis") ? 0 : 1);'
+          docker compose ps -a
+          for s in api worker scheduler web postgres redis backup; do test -n "$(docker compose ps -q --status running $s)"; done
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose ps -a; docker compose logs --tail 80
