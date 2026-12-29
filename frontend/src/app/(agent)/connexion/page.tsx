@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Screen } from "@/components/motion/Screen";
 import { LoginForm } from "./LoginForm";
+import { PRIVATE_PAGE } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Connexion" };
+export const metadata: Metadata = { title: "Connexion", robots: PRIVATE_PAGE };
 
 export default function LoginPage({ searchParams }: PageProps<"/connexion">) {
   return (

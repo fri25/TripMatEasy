@@ -1,6 +1,5 @@
 "use client";
 
-import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useToday } from "@/lib/useToday";
@@ -10,6 +9,7 @@ import { Segmented } from "@/components/motion/Segmented";
 import { FORWARD } from "@/components/motion/Screen";
 import { DEFAULT_CITY, rememberCity, useRememberedCity } from "@/lib/city";
 import { FESTIVAL_CITY, FESTIVAL_END, FESTIVAL_START, festivalSeason } from "@/lib/festival";
+import { cityLink } from "@/lib/links";
 import type { City } from "@/lib/types";
 import { ModeIcon, useHomeMode } from "./HomeStage";
 
@@ -45,12 +45,8 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
 
   function search(e: React.FormEvent) {
     e.preventDefault();
-    const q = new URLSearchParams({ city });
-    if (!eating && checkIn && checkOut) {
-      q.set("check_in", checkIn);
-      q.set("check_out", checkOut);
-    }
-    router.push(`${eating ? "/restaurants" : "/hotels"}?${q}` as Route, { transitionTypes: FORWARD });
+    const dates = !eating && checkIn && checkOut ? { check_in: checkIn, check_out: checkOut } : {};
+    router.push(cityLink(eating ? "/restaurants" : "/hotels", city, dates), { transitionTypes: FORWARD });
   }
 
   return (

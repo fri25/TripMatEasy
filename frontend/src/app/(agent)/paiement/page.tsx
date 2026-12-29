@@ -3,8 +3,9 @@ import { Suspense } from "react";
 import { Screen } from "@/components/motion/Screen";
 import { EmptyState } from "@/components/ui";
 import { PaymentForm } from "./PaymentForm";
+import { PRIVATE_PAGE } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Paiement" };
+export const metadata: Metadata = { title: "Paiement", robots: PRIVATE_PAGE };
 
 export default function PaymentPage({ searchParams }: PageProps<"/paiement">) {
   return (

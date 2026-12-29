@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
 /** Protections envoyées avec chaque page. La localisation reste permise : « Manger autour de moi » en dépend. */
 const securityHeaders = [
@@ -10,7 +11,14 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=()" },
 ];
 
+/**
+ * Robots qui reçoivent le titre, l'adresse officielle et « noindex » dès l'en-tête du HTML, sans avoir à exécuter
+ * le JavaScript : la liste de Next.js, plus Googlebot et les robots des assistants (ChatGPT, Claude, Perplexity).
+ */
+const bots = new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|Googlebot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|Claude-SearchBot|PerplexityBot`, "i");
+
 const nextConfig: NextConfig = {
+  htmlLimitedBots: bots,
   poweredByHeader: false,
   output: "standalone", // image Docker légère (CDC 7 : VPS + Docker)
   cacheComponents: true,

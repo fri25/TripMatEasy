@@ -3,8 +3,9 @@ import { BottomNav } from "@/components/BottomNav";
 import { Screen } from "@/components/motion/Screen";
 import { PageHeader } from "@/components/ui";
 import { Receipts } from "./Receipts";
+import { PRIVATE_PAGE } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Mes reçus" };
+export const metadata: Metadata = { title: "Mes reçus", robots: PRIVATE_PAGE };
 
 export default function ReceiptsPage() {
   return (

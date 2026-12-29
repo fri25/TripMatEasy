@@ -6,8 +6,9 @@ import { PageHeader } from "@/components/ui";
 import { LangSwitch, T } from "@/lib/lang";
 
 export const metadata: Metadata = {
-  title: "Manger autour de moi",
+  title: "Restaurants autour de moi au Bénin",
   description: "Les restaurants, maquis et stands les plus proches de vous, avec le temps à pied et les prix. Commandez et payez par Mobile Money ou sur place.",
+  alternates: { canonical: "/autour" },
 };
 
 /** Vendeurs de repas autour du visiteur, partout au Bénin. La page des Vodun Days reste à part (/vodun-days). */

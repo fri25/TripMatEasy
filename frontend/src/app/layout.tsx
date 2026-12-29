@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   applicationName: "Tripizi",
   appleWebApp: { capable: true, title: "Tripizi", statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/tripizi.svg", apple: "/icons/tripizi-apple-180.png" },
+  // Code donné par Google Search Console (GOOGLE_SITE_VERIFICATION au déploiement)
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   openGraph: { siteName: "Tripizi", locale: "fr_FR", type: "website" },
 };
 

@@ -153,10 +153,3 @@ function Fold({ label, badge, align = "left", children }: { label: string; badge
     </details>
   );
 }
-
-/** Lien vers la même recherche, avec certains paramètres changés (vides = retirés). */
-export function searchLink<P extends string>(path: P, base: Record<string, string | undefined>, change: Record<string, string | undefined> = {}) {
-  const q = new URLSearchParams();
-  Object.entries({ ...base, ...change }).forEach(([k, v]) => v && q.set(k, v));
-  return `${path}?${q}` as Route;
-}

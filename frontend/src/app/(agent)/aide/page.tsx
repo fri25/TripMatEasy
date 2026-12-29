@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/ui";
 import { EnglishGuide } from "./EnglishGuide";
 import { supportLink } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Aide" };
+export const metadata: Metadata = { title: "Aide", description: "Réserver une chambre, commander un repas, payer par Mobile Money, retrouver ses reçus : les réponses de Tripizi.", alternates: { canonical: "/aide" } };
 
 const QUESTIONS = [
   {

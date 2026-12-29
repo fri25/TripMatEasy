@@ -1,6 +1,5 @@
 "use client";
 
-import type { Route } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -9,6 +8,7 @@ import { rememberCity, useCities, useRememberedCity } from "@/lib/city";
 import { CITY_CENTERS, nearestCity } from "@/lib/cityCenters";
 import { money } from "@/lib/format";
 import { KIND_TEXT, useT } from "@/lib/lang";
+import { cityLink } from "@/lib/links";
 import type { NearbyPlace, NearbyResponse, Zone } from "@/lib/types";
 import { ArrowIcon, ChevronIcon, ClockIcon, PinIcon, SearchIcon, StarIcon, WalkIcon } from "./icons";
 import { Segmented } from "./motion/Segmented";
@@ -273,7 +273,7 @@ export function NearbySearch({ city: fixed }: { city?: string }) {
             )}
           </p>
           {!fixed && cityName && (
-            <Link href={`/restaurants?city=${city}` as Route} className="press flex min-h-12 items-center gap-2 rounded-full bg-clay px-5 py-2 font-bold text-white hover:bg-clay-dark hover:text-white">
+            <Link href={cityLink("/restaurants", city)} className="press flex min-h-12 items-center gap-2 rounded-full bg-clay px-5 py-2 font-bold text-white hover:bg-clay-dark hover:text-white">
               {t(`Voir les restos de ${cityName}`, `See places to eat in ${cityName}`)} <ArrowIcon size={18} className="shrink-0" />
             </Link>
           )}

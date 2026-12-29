@@ -73,6 +73,7 @@ export interface Partner {
   menu_categories?: MenuCategory[];
   reviews?: Review[];
   price_from?: number;
+  updated_at?: string;
   city?: City;
 }
 

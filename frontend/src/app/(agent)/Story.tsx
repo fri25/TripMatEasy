@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { BedIcon, ForkIcon } from "@/components/icons";
 import { FORWARD } from "@/components/motion/Screen";
 import { DOTS, RING, THREAD } from "@/components/motion/Thread";
+import { cityLink } from "@/lib/links";
 import { Landscape } from "./Landscape";
 
 /** Le bouche-à-oreille : un fil qui s'emmêle à chaque coup de téléphone. */
@@ -73,8 +74,8 @@ export function Story() {
             <circle cx={DOTS.start[0]} cy={DOTS.start[1]} r="11.5" fill="#fff" className="story-loop-dot" />
             <circle cx={DOTS.end[0]} cy={DOTS.end[1]} r="11.5" fill="#fff" className="story-loop-dot" />
           </svg>
-          <End href="/hotels?city=tanguieta" Icon={BedIcon} className="top-[74%] left-[4%]">Votre chambre</End>
-          <End href="/restaurants?city=tanguieta" Icon={ForkIcon} className="top-[65%] right-[4%]">Votre repas</End>
+          <End href={cityLink("/hotels", "tanguieta")} Icon={BedIcon} className="top-[74%] left-[4%]">Votre chambre</End>
+          <End href={cityLink("/restaurants", "tanguieta")} Icon={ForkIcon} className="top-[65%] right-[4%]">Votre repas</End>
         </div>
       </div>
     </section>

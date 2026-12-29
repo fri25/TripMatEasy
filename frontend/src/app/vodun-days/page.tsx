@@ -37,7 +37,7 @@ const POSTER = "font-poster";
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", locale: "fr_FR" },
+  alternates: { canonical: "/vodun-days" },
 };
 
 type Filter = "tout" | "hebergement" | "restauration";
