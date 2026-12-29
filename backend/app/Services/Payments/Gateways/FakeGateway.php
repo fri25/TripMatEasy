@@ -4,11 +4,11 @@ namespace App\Services\Payments\Gateways;
 
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Enums\PayoutStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\Payment;
 use App\Models\Payout;
 use App\Services\Payments\Contracts\PaymentGateway;
-use App\Services\Payments\GatewayInitiation;
 use App\Services\Payments\TransactionState;
 use App\Services\Payments\WebhookPayload;
 use Illuminate\Http\Request;
@@ -31,17 +31,21 @@ class FakeGateway implements PaymentGateway
         return 'fake';
     }
 
-    public function initiate(Payment $payment): GatewayInitiation
+    public function createTransaction(Payment $payment): string
     {
         if (self::$unreachable) {
             throw new PaymentGatewayException('Agrégateur simulé injoignable.');
         }
-        $id = 'fake_tx_'.Str::lower(Str::random(12));
 
+        return 'fake_tx_'.Str::lower(Str::random(12));
+    }
+
+    public function requestPayment(Payment $payment): ?string
+    {
         // Carte : page de paiement simulée = retour direct sur la PWA (le webhook se simule à la main)
-        return new GatewayInitiation($id, $payment->method === PaymentMethod::Card
+        return $payment->method === PaymentMethod::Card
             ? rtrim((string) config('platform.frontend_url'), '/')."/paiement/retour/{$payment->reference}?simulation=1"
-            : null);
+            : null;
     }
 
     public function verifyWebhookSignature(Request $request): bool
@@ -102,8 +106,13 @@ class FakeGateway implements PaymentGateway
         );
     }
 
-    public function sendPayout(Payout $payout): string
+    public function createPayout(Payout $payout): string
     {
-        return 'fake_po_'.$payout->idempotency_key;
+        return 'fake_po_'.$payout->providerReference();
+    }
+
+    public function startPayout(Payout $payout): PayoutStatus
+    {
+        return PayoutStatus::Sent;
     }
 }

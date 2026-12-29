@@ -119,10 +119,9 @@ class CardPaymentTest extends TestCase
             'provider' => 'fedapay', 'status' => PaymentStatus::Pending, 'payer_id' => $this->agent->id,
         ]);
 
-        $started = $gateway->initiate($payment);
-
-        $this->assertSame('77', $started->transactionId);
-        $this->assertSame('https://process.fedapay.com/tok_77', $started->checkoutUrl);
+        $payment->update(['provider_transaction_id' => $gateway->createTransaction($payment)]);
+        $this->assertSame('77', $payment->provider_transaction_id);
+        $this->assertSame('https://process.fedapay.com/tok_77', $gateway->requestPayment($payment));
         Http::assertSentCount(2);
         Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/transactions')
             && $r['callback_url'] === "https://tripmateasy.eflex.app/paiement/retour/{$payment->reference}"
@@ -142,9 +141,8 @@ class CardPaymentTest extends TestCase
             'provider' => 'fedapay', 'status' => PaymentStatus::Pending,
         ]);
 
-        $started = $gateway->initiate($payment);
-
-        $this->assertNull($started->checkoutUrl);
+        $payment->update(['provider_transaction_id' => $gateway->createTransaction($payment)]);
+        $this->assertNull($gateway->requestPayment($payment));
         Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/mtn_open') && $r['token'] === 'tok_78');
     }
 

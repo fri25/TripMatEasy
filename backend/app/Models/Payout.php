@@ -16,7 +16,7 @@ class Payout extends Model
     protected $fillable = [
         'payment_id', 'partner_id', 'source_type', 'source_id', 'gross_amount', 'commission_rate',
         'commission_amount', 'net_amount', 'payout_phone', 'payout_method', 'idempotency_key',
-        'provider_payout_id', 'status', 'attempts', 'last_error', 'sent_at', 'release_on', 'released_at', 'cancel_reason',
+        'provider_payout_id', 'provider_reference', 'status', 'attempts', 'last_error', 'sent_at', 'release_on', 'released_at', 'cancel_reason',
     ];
 
     protected function casts(): array
@@ -28,6 +28,15 @@ class Payout extends Model
             'commission_rate' => 'decimal:2',
             'sent_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Référence envoyée à l'agrégateur, unique par transfert. Elle ne change que si l'agrégateur a
+     * refusé le transfert précédent (voir ProcessPayout).
+     */
+    public function providerReference(): string
+    {
+        return $this->provider_reference ?? $this->idempotency_key;
     }
 
     public function payment(): BelongsTo

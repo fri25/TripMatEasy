@@ -125,6 +125,8 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
       const typed = phone.replace(/\s/g, "");
       const p = await apiFetch<Payment>("/payments", {
         method: "POST",
+        // Le serveur peut attendre l'opérateur jusqu'à 25 s : renoncer avant inviterait à payer deux fois
+        signal: AbortSignal.timeout(35_000),
         json: { payable_type: type, payable_id: Number(id), method, phone: card && typed.length <= 4 ? null : typed },
       });
       if (p.checkout_url) {
