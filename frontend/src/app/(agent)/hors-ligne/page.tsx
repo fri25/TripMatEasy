@@ -25,8 +25,8 @@ export default function OfflinePage() {
           </g>
         </svg>
         <div className="flex flex-col gap-2.5">
-          <h1 className="rise font-display text-[30px] text-balance lg:text-5xl">Pas de réseau pour le moment</h1>
-          <p className="rise max-w-sm text-[16px] leading-relaxed text-muted [--i:1]">
+          <h1 className="rise font-display text-2xl text-balance lg:text-display">Pas de réseau pour le moment</h1>
+          <p className="rise max-w-sm text-base leading-relaxed text-muted [--i:1]">
             Cette page n&apos;a pas encore été ouverte sur ce téléphone. Vos commandes, réservations et reçus déjà consultés restent disponibles.
           </p>
         </div>
@@ -34,7 +34,7 @@ export default function OfflinePage() {
           <Link href="/reservations" className={CTA}>Mes commandes et réservations</Link>
           <Link href="/recus" className={CTA_SOFT}>Mes reçus</Link>
         </div>
-        <p className="rise text-[14px] text-muted [--i:3]">Un paiement confirmé vous est aussi envoyé par SMS.</p>
+        <p className="rise text-base text-muted [--i:3]">Un paiement confirmé vous est aussi envoyé par SMS.</p>
       </main>
       <BottomNav />
     </>

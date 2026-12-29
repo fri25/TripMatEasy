@@ -31,11 +31,11 @@ export async function VodunBanner() {
 
         <span className="flex items-end justify-between gap-4 p-6 lg:p-10">
           <span className="flex max-w-xl flex-col gap-2">
-            <span className="w-fit rounded-full bg-sun px-3.5 py-1 text-[14px] font-extrabold text-night">
+            <span className="w-fit rounded-full bg-sun px-3.5 py-1 text-sm font-extrabold text-night">
               {days > 0 ? `Dans ${days} jour${days > 1 ? "s" : ""}` : "C'est maintenant"} · Ouidah
             </span>
-            <span className="font-poster text-[42px] leading-[0.98] lg:text-7xl">Vodun Days</span>
-            <span className="text-[15px] leading-relaxed text-cream/85 lg:text-lg">Du 2 au 9 janvier : où manger et dormir à pied du festival.</span>
+            <span className="font-poster text-2xl leading-[0.98] sm:text-display">Vodun Days</span>
+            <span className="text-base leading-relaxed text-white">Du 2 au 9 janvier : où manger à quelques pas du festival, et où dormir si besoin.</span>
           </span>
           <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-clay text-white transition-transform duration-500 ease-spring group-hover:translate-x-1.5 lg:size-16">
             <ArrowIcon size={24} />

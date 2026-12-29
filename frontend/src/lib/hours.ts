@@ -33,14 +33,14 @@ export function skyAt(clock: Clock): Sky {
   return "nuit";
 }
 
-/** « Ce soir à », « À midi à »… : début du titre des adresses mises en avant. */
+/** « Ce soir », « Ce midi »… : début du titre des adresses mises en avant. */
 export function momentAt(clock: Clock): string {
   const m = minutes(timeOf(clock));
-  if (m >= 300 && m < 660) return "Ce matin à";
-  if (m >= 660 && m < 870) return "Ce midi à";
-  if (m >= 870 && m < 1080) return "Cet après-midi à";
-  if (m >= 1080 && m < 1380) return "Ce soir à";
-  return "Cette nuit à";
+  if (m >= 300 && m < 660) return "Ce matin";
+  if (m >= 660 && m < 870) return "Ce midi";
+  if (m >= 870 && m < 1080) return "Cet après-midi";
+  if (m >= 1080 && m < 1380) return "Ce soir";
+  return "Cette nuit";
 }
 
 /** « 23:00 » → « 23 h », « 07:30 » → « 7 h 30 » */

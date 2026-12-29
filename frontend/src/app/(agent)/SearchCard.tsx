@@ -2,7 +2,7 @@
 
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useToday } from "@/lib/useToday";
 import { CalendarIcon, PinIcon, SearchIcon, TargetIcon } from "@/components/icons";
 import { CityCombobox } from "@/components/CityCombobox";
@@ -23,6 +23,8 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
   const { mode, setMode } = useHomeMode();
   const remembered = useRememberedCity();
   const [picked, setPicked] = useState<string | null>(null);
+  // Accueil retrouvé plus tard : la ville choisie ailleurs entre-temps l'emporte
+  useLayoutEffect(() => () => setPicked(null), []);
   const city = picked ?? (fromUrl ? initial : remembered);
 
   // Arrivée sur l'accueil sans ville dans l'URL : on reprend la dernière ville choisie.
@@ -68,8 +70,8 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
         <label className="flex items-center gap-3 rounded-[20px] px-3 py-2.5 transition-colors focus-within:bg-sand lg:w-64 lg:shrink-0">
           <PinIcon className="shrink-0 text-clay" />
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[13px] text-muted">Destination</span>
-            <CityCombobox value={city} onChange={choose} initialCities={cities} label="Destination" inputClassName="bg-transparent text-[17px] font-bold outline-none placeholder:font-normal placeholder:text-muted" />
+            <span className="text-sm text-muted">Destination</span>
+            <CityCombobox value={city} onChange={choose} initialCities={cities} label="Destination" inputClassName="bg-transparent text-base font-bold outline-none placeholder:font-normal placeholder:text-muted" />
           </span>
         </label>
 
@@ -82,11 +84,11 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
                 <legend className="sr-only">Séjour</legend>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="flex min-w-0 flex-col">
-                    <span className="text-[13px] text-muted">Arrivée</span>
+                    <span className="text-sm text-muted">Arrivée</span>
                     <input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className="w-full min-w-0 bg-transparent text-base font-bold outline-none" />
                   </label>
                   <label className="flex min-w-0 flex-col">
-                    <span className="text-[13px] text-muted">Départ</span>
+                    <span className="text-sm text-muted">Départ</span>
                     <input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="w-full min-w-0 bg-transparent text-base font-bold outline-none" />
                   </label>
                 </div>
@@ -96,7 +98,7 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
               <button
                 type="button"
                 onClick={() => (setCheckIn(FESTIVAL_START), setCheckOut(FESTIVAL_END))}
-                className="press mx-3 mb-2 h-10 rounded-full bg-sun/25 px-4 text-[14px] font-bold text-night lg:hidden"
+                className="press mx-3 mb-2 h-10 rounded-full bg-sun/25 px-4 text-sm font-bold text-night lg:hidden"
               >
                 Pendant les Vodun Days, du 2 au 9 janvier
               </button>
@@ -104,18 +106,18 @@ export function SearchCard({ city: initial = DEFAULT_CITY, fromUrl = false, citi
           </div>
         </div>
 
-        <div className="flex gap-2 pt-1 lg:ml-auto lg:pt-0">
+        <div className="flex flex-wrap gap-2 pt-1 lg:ml-auto lg:pt-0">
           {eating && (
-            <button type="button" onClick={() => router.push("/vodun-days", { transitionTypes: FORWARD })} className="press flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-clay px-5 text-[16px] font-bold whitespace-nowrap text-white hover:bg-clay-dark">
+            <button type="button" onClick={() => router.push("/autour", { transitionTypes: FORWARD })} className="press flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-clay px-3 text-base font-bold whitespace-nowrap text-white hover:bg-clay-dark sm:px-5">
               <TargetIcon /> Autour de moi
             </button>
           )}
           <button
             type="submit"
-            aria-label={eating ? "Voir les adresses de la ville" : "Rechercher un hôtel"}
-            className={`press flex h-14 items-center justify-center gap-2 rounded-full text-[16px] font-bold whitespace-nowrap ${eating ? "bg-mint px-5 text-forest hover:bg-mint-ink/60" : "flex-1 bg-clay px-7 text-white hover:bg-clay-dark"}`}
+            aria-label={eating ? "Rechercher les adresses de la ville" : "Rechercher un hôtel"}
+            className={`press flex h-14 items-center justify-center gap-2 rounded-full text-base font-bold whitespace-nowrap ${eating ? "flex-auto bg-mint px-3 text-forest hover:bg-mint-ink/60 sm:px-5" : "flex-1 bg-clay px-7 text-white hover:bg-clay-dark"}`}
           >
-            <SearchIcon /> {eating ? "Par ville" : "Rechercher"}
+            <SearchIcon /> Rechercher
           </button>
         </div>
       </div>

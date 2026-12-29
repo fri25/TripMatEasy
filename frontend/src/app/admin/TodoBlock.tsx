@@ -71,10 +71,10 @@ export function TodoBlock() {
         {data.groups.map((g) => (
           <section key={g.key} className={`rounded-[20px] border-l-4 px-4 py-3 ${TONE[g.severity]}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-[15px] font-semibold">{g.title} <span className="text-muted">({g.count})</span></h3>
+              <h3 className="text-base font-semibold">{g.title} <span className="text-muted">({g.count})</span></h3>
               {LINKS[g.key] && <Link href={LINKS[g.key]![0]} className="flex items-center gap-1.5 text-sm font-semibold text-forest">{LINKS[g.key]![1]} <ArrowIcon size={14} /></Link>}
             </div>
-            <p className="pb-2 text-xs text-muted">{g.help}</p>
+            <p className="pb-2 text-sm text-muted">{g.help}</p>
             <ul className="flex flex-col divide-y divide-line">
               {(expanded[g.key] ? g.items : g.items.slice(0, SHOWN)).map((item) => (
                 <li key={String(item.id)} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
@@ -88,12 +88,12 @@ export function TodoBlock() {
               ))}
               {!expanded[g.key] && g.items.length > SHOWN && (
                 <li className="py-2">
-                  <button type="button" onClick={() => setExpanded({ ...expanded, [g.key]: true })} className="text-xs font-semibold text-forest">
+                  <button type="button" onClick={() => setExpanded({ ...expanded, [g.key]: true })} className="text-sm font-semibold text-forest">
                     Afficher {g.count - SHOWN} de plus
                   </button>
                 </li>
               )}
-              {expanded[g.key] && g.count > g.items.length && <li className="py-2 text-xs text-muted">… et {g.count - g.items.length} autre(s).</li>}
+              {expanded[g.key] && g.count > g.items.length && <li className="py-2 text-sm text-muted">… et {g.count - g.items.length} autre(s).</li>}
             </ul>
           </section>
         ))}
@@ -106,18 +106,18 @@ function describe(key: string, i: Item) {
   const since = i.since ? ` · ${when(String(i.since))}` : "";
   switch (key) {
     case "refunds":
-      return <><strong>{money(Number(i.amount))} F</strong> à {i.payer_phone} ({PAYMENT_METHOD[String(i.method)] ?? i.method}) · {i.reference}{i.about ? ` · ${i.about}` : ""}<span className="block text-xs text-muted">{i.reason}{since}</span></>;
+      return <><strong>{money(Number(i.amount))} F</strong> à {i.payer_phone} ({PAYMENT_METHOD[String(i.method)] ?? i.method}) · {i.reference}{i.about ? ` · ${i.about}` : ""}<span className="block text-sm text-muted">{i.reason}{since}</span></>;
     case "failed_payouts":
-      return <><strong>{money(Number(i.amount))} F</strong> pour {i.partner} ({i.payout_phone})<span className="block text-xs text-clay-dark">{i.error}{since}</span></>;
+      return <><strong>{money(Number(i.amount))} F</strong> pour {i.partner} ({i.payout_phone})<span className="block text-sm text-clay-dark">{i.error}{since}</span></>;
     case "disputes":
-      return <><strong>{i.reference}</strong> · {i.partner}<span className="block text-xs text-muted">{i.reason}{since}</span></>;
+      return <><strong>{i.reference}</strong> · {i.partner}<span className="block text-sm text-muted">{i.reason}{since}</span></>;
     case "unconfirmed":
-      return <><strong>{i.reference}</strong> · {i.partner} · arrivée {i.check_in}<span className="block text-xs text-muted">payée, en attente de l&apos;hôtel{since}</span></>;
+      return <><strong>{i.reference}</strong> · {i.partner} · arrivée {i.check_in}<span className="block text-sm text-muted">payée, en attente de l&apos;hôtel{since}</span></>;
     case "partners_without_payout":
       return <><strong>{i.name}</strong>{i.city ? ` · ${i.city}` : ""}</>;
     case "failed_payments":
-      return <>{money(Number(i.amount))} F · {i.payer_phone} · {PAYMENT_STATUS[String(i.status)]?.[0] ?? i.status}<span className="block text-xs text-muted">{i.reference}{i.error ? ` · ${i.error}` : ""}{since}</span></>;
+      return <>{money(Number(i.amount))} F · {i.payer_phone} · {PAYMENT_STATUS[String(i.status)]?.[0] ?? i.status}<span className="block text-sm text-muted">{i.reference}{i.error ? ` · ${i.error}` : ""}{since}</span></>;
     default:
-      return <>{String(i.event_id ?? i.reference ?? i.id)}<span className="block text-xs text-muted">{i.error}{since}</span></>;
+      return <>{String(i.event_id ?? i.reference ?? i.id)}<span className="block text-sm text-muted">{i.error}{since}</span></>;
   }
 }

@@ -30,13 +30,13 @@ export default function PartnerPayoutsPage() {
                 <tr key={p.id}>
                   <td className="whitespace-nowrap">{when(p.sent_at ?? p.created_at)}</td>
                   <td className="tabular-nums">{money(p.gross_amount)} F</td>
-                  <td className="text-muted tabular-nums">−{money(p.commission_amount)} F <span className="text-xs">({Number(p.commission_rate)} %)</span></td>
+                  <td className="text-muted tabular-nums">−{money(p.commission_amount)} F <span className="text-sm">({Number(p.commission_rate)} %)</span></td>
                   <td className="font-semibold tabular-nums">{money(p.net_amount)} F</td>
                   <td className="text-muted">{p.payout_phone}</td>
                   <td>
                     <StatusBadge status={p.status} map={PAYOUT_STATUS} />
-                    {p.status === "failed" && <span className="block pt-1 text-xs text-muted">L&apos;équipe a été alertée.</span>}
-                    {p.status === "on_hold" && p.release_on && <span className="block pt-1 text-xs text-muted">Versé {PAYOUT_RELEASE[p.release_on]}.</span>}
+                    {p.status === "failed" && <span className="block pt-1 text-sm text-muted">L&apos;équipe a été alertée.</span>}
+                    {p.status === "on_hold" && p.release_on && <span className="block pt-1 text-sm text-muted">Versé {PAYOUT_RELEASE[p.release_on]}.</span>}
                   </td>
                 </tr>
               ))}

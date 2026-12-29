@@ -64,9 +64,16 @@ class AppServiceProvider extends ServiceProvider
             'group_booking_member' => \App\Models\GroupBookingMember::class,
         ]);
 
+        // Limites serrées par numéro, larges par adresse IP : au Bénin, beaucoup de téléphones partagent
+        // la même (réseau mobile, Wi-Fi d'une salle), et 20 personnes ne doivent pas bloquer la 21e.
         RateLimiter::for('otp', fn (Request $request) => [
-            Limit::perMinute(3)->by($request->input('phone')),
-            Limit::perHour(20)->by($request->ip()),
+            Limit::perMinute(3)->by('minute:'.$request->string('phone')),
+            Limit::perHour(10)->by('heure:'.$request->string('phone')),
+            Limit::perHour(150)->by('ip:'.$request->ip()),
+        ]);
+        RateLimiter::for('otp-verify', fn (Request $request) => [
+            Limit::perMinute(10)->by('numero:'.$request->string('phone')),
+            Limit::perMinute(60)->by('ip:'.$request->ip()),
         ]);
     }
 }

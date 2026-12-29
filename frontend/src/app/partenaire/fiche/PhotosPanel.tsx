@@ -99,16 +99,16 @@ export function PhotosPanel({ initial }: { initial: Photo[] }) {
               <li key={p.id} className="group relative overflow-hidden rounded-2xl bg-sand">
                 {/* eslint-disable-next-line @next/next/no-img-element -- miniatures déjà compressées par l'API */}
                 <img src={photoUrl(p.path)} alt={p.alt ?? ""} loading="lazy" className={`aspect-[4/3] w-full object-cover ${isIllustration(p) ? "opacity-60" : ""}`} />
-                {i === 0 && <span className="absolute top-2 left-2 rounded-lg bg-forest px-2 py-0.5 text-[11px] font-semibold text-white">Couverture</span>}
-                {isIllustration(p) && <span className="absolute right-2 bottom-2 rounded-lg bg-white/90 px-2 py-0.5 text-[11px] text-muted">Illustration</span>}
+                {i === 0 && <span className="absolute top-2 left-2 rounded-lg bg-forest px-2 py-0.5 text-sm font-semibold text-white">Couverture</span>}
+                {isIllustration(p) && <span className="absolute right-2 bottom-2 rounded-lg bg-white/90 px-2 py-0.5 text-sm text-muted">Illustration</span>}
                 {!isIllustration(p) && (
                   <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1.5 bg-gradient-to-t from-black/60 p-2">
                     {i > 0 && (
-                      <button type="button" onClick={() => act(p, "cover")} className="rounded-lg bg-white/90 px-2 py-1 text-[11px] font-semibold text-ink">
+                      <button type="button" onClick={() => act(p, "cover")} className="rounded-lg bg-white/90 px-2 py-1 text-sm font-semibold text-ink">
                         Mettre en couverture
                       </button>
                     )}
-                    <button type="button" onClick={() => act(p, "delete")} aria-label="Supprimer la photo" className="rounded-lg bg-white/90 px-2 py-1 text-[11px] font-semibold text-clay-dark">
+                    <button type="button" onClick={() => act(p, "delete")} aria-label="Supprimer la photo" className="rounded-lg bg-white/90 px-2 py-1 text-sm font-semibold text-clay-dark">
                       Supprimer
                     </button>
                   </div>
@@ -120,7 +120,7 @@ export function PhotosPanel({ initial }: { initial: Photo[] }) {
 
         {progress && <p role="status" className="text-sm font-medium text-forest">{progress}</p>}
         {error && <p role="alert" className="text-sm font-medium text-clay-dark">{error}</p>}
-        <p className="text-xs text-muted">{own.length} / {MAX_PHOTOS} photos · JPEG, PNG ou WebP · elles sont allégées automatiquement.</p>
+        <p className="text-sm text-muted">{own.length} / {MAX_PHOTOS} photos · JPEG, PNG ou WebP · elles sont allégées automatiquement.</p>
       </div>
     </Panel>
   );

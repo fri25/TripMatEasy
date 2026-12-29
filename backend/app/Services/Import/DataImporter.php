@@ -32,6 +32,9 @@ class DataImporter
     /** Propriétaire provisoire des fiches de prospection, en attendant le vrai gérant. */
     public const PROVISIONAL_OWNER_PHONE = '+2290190000099';
 
+    /** Mention publique ajoutée à la description d'un hôtel pas encore visité. */
+    public const PENDING_NOTE = 'Informations en cours de vérification. Chambres et prix bientôt disponibles.';
+
     /** Champs qu'un CSV peut compléter sur une fiche existante, seulement s'ils sont vides. */
     private const FILLABLE_IF_EMPTY = ['address', 'district', 'description', 'phone', 'whatsapp', 'latitude', 'longitude'];
 
@@ -54,7 +57,7 @@ class DataImporter
             $this->log('créé', 'Réglage commission_rate', (string) config('platform.commission.default_rate').' %');
         }
 
-        foreach (['Tanguiéta', 'Natitingou', 'Boukoumbé', 'Matéri', 'Toucountouna', 'Kouandé', 'Péhunco', 'Kérou', 'Cobly'] as $name) {
+        foreach (['Tanguiéta', 'Natitingou', 'Boukoumbé', 'Matéri', 'Toucountouna', 'Kouandé', 'Péhunco', 'Kérou', 'Cobly', 'Ouidah'] as $name) {
             $this->city($name);
         }
 
@@ -191,7 +194,7 @@ class DataImporter
                 'type' => PartnerType::Hotel,
                 'name' => $h['name'],
                 'slug' => $slug,
-                'description' => $h['description']."\n\nFiche de prospection (source : {$h['source']}). Informations à confirmer lors de la visite.",
+                'description' => $h['description']."\n\n".self::PENDING_NOTE,
                 'district' => $h['district'] ?? null,
                 'address' => $h['address'],
                 'phone' => $h['phone'] ?? '',

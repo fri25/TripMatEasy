@@ -21,6 +21,22 @@ export function scoreLabel(avg: string | number): string {
   return "Correct";
 }
 
+/** « à Natitingou », ou « dans l'Atacora » quand la ville n'est pas connue. */
+export const inPlace = (name: string) => (name.startsWith("l'") ? `dans ${name}` : `à ${name}`);
+
+const words = (s: string) => ` ${s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+
+/**
+ * Adresse, quartier et ville en une ligne, sans répétition : « Sud de la ville » + « Sud » +
+ * « Natitingou » donne « Sud de Natitingou ».
+ */
+export function fullAddress({ address, district, city }: { address?: string | null; district?: string | null; city?: { name: string } }): string {
+  const street = city ? address?.replace(/de la ville(?![\p{L}-])/iu, `de ${city.name}`) : address;
+  const parts = [street, district, city?.name].filter((p): p is string => !!p);
+  const has = (whole: string, part: string) => words(whole).includes(words(part));
+  return parts.filter((p, i) => !parts.some((q, j) => j !== i && has(q, p) && (j < i || !has(p, q)))).join(", ");
+}
+
 /** Lien Google Maps vers les coordonnées GPS, s'il y en a. */
 export function mapUrl(lat?: string | number | null, lng?: string | number | null): string | null {
   if (lat == null || lng == null || lat === "" || lng === "") return null;

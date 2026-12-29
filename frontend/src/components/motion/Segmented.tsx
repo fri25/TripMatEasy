@@ -19,7 +19,7 @@ export function Segmented<V extends string>({ value, onChange, options, label, t
           role="tab"
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`relative flex h-11 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-bold transition-colors duration-300 ${o.value === value ? "text-white" : "text-ink/75"}`}
+          className={`relative flex h-11 items-center justify-center gap-2 rounded-full px-4 text-base font-bold transition-colors duration-300 ${o.value === value ? "text-white" : "text-ink/75"}`}
         >
           {o.label}
         </button>

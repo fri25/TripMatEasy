@@ -8,6 +8,7 @@ import { Screen } from "@/components/motion/Screen";
 import { SearchBar } from "@/components/SearchBar";
 import { EmptyState } from "@/components/ui";
 import { catalog, cityName } from "@/lib/api";
+import { inPlace } from "@/lib/format";
 import { beninClock, openState } from "@/lib/hours";
 import type { Partner } from "@/lib/types";
 
@@ -52,12 +53,12 @@ async function List({ searchParams }: Pick<PageProps<"/restaurants">, "searchPar
 
   return (
     <ResultsShell
-      title={`Restos et maquis à ${name}`}
+      title={`Restos et maquis ${inPlace(name)}`}
       subtitle="Commandez en ligne, à emporter ou livré à votre hôtel. Paiement Mobile Money."
       search={<SearchBar key={city} path="/restaurants" city={city} cities={cities} />}
       activeFilters={activeFilters}
       sorted={!!sort}
-      count={`${shown.length} adresse${shown.length > 1 ? "s" : ""}`}
+      count={shown.length ? `${shown.length} adresse${shown.length > 1 ? "s" : ""}` : undefined}
       filters={
         <>
           <FilterGroup title="En ce moment">

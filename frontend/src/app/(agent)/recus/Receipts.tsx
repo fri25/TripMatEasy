@@ -42,7 +42,7 @@ export function Receipts() {
           <DownloadIcon size={18} className="text-clay" /> Exporter l&apos;historique (CSV)
         </button>
       )}
-      {error && <p key={error} role="alert" className="shake rounded-[24px] bg-blush px-5 py-4 text-[15px] leading-relaxed text-clay-dark">{error}</p>}
+      {error && <p key={error} role="alert" className="shake rounded-[24px] bg-blush px-5 py-4 text-base leading-relaxed text-clay-dark">{error}</p>}
       {docs.length === 0 && <EmptyState>Vos reçus apparaîtront ici après chaque paiement.</EmptyState>}
       {docs.map((d, i) => {
         const file = `${d.number}.pdf`;
@@ -56,8 +56,8 @@ export function Receipts() {
           >
             <span aria-hidden className="flex size-13 shrink-0 items-center justify-center rounded-t-[26px] rounded-b-[14px] bg-forest text-clay-light"><ReceiptIcon size={22} /></span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="font-display text-[19px] font-black">{money(d.amount)} F</span>
-              <span className="text-[14px] leading-snug text-muted">{day(d.issued_at)} · {TYPE[d.type]} {d.number}</span>
+              <span className="font-display text-lg font-black">{money(d.amount)} F</span>
+              <span className="text-sm leading-snug text-muted">{day(d.issued_at)} · {TYPE[d.type]} {d.number}</span>
             </span>
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sand text-clay">
               <DownloadIcon size={20} className={opening === file ? "animate-bounce" : "transition-transform duration-300 ease-soft group-hover:translate-y-0.5"} />

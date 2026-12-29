@@ -62,7 +62,7 @@ export default function FestivalDashboard() {
               <td className="whitespace-nowrap font-semibold">{dayLabel.format(new Date(`${d.date}T00:00:00Z`))}</td>
               <td>
                 {d.orders}
-                {d.orders_cancelled > 0 && <span className="block text-xs text-muted">{d.orders_cancelled} annulée(s)</span>}
+                {d.orders_cancelled > 0 && <span className="block text-sm text-muted">{d.orders_cancelled} annulée(s)</span>}
               </td>
               <td>{d.picked_up}</td>
               <td className="whitespace-nowrap">{money(d.amount_online)} F</td>
@@ -73,7 +73,7 @@ export default function FestivalDashboard() {
               <td className={d.failed_payouts ? "font-semibold text-clay-dark" : ""}>{d.failed_payouts}</td>
               <td className={d.to_refund ? "font-semibold text-clay-dark" : ""}>
                 {d.to_refund}
-                {d.to_refund > 0 && <span className="block text-xs">{money(d.to_refund_amount)} F</span>}
+                {d.to_refund > 0 && <span className="block text-sm">{money(d.to_refund_amount)} F</span>}
               </td>
             </tr>
           ))}

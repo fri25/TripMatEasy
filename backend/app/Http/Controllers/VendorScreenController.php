@@ -59,12 +59,14 @@ class VendorScreenController extends Controller
         $data = $request->validate([
             'action' => ['required', 'in:advance,open,close,item'],
             'order_id' => ['required_if:action,advance', 'integer'],
+            // Étape affichée sur le bouton : un double appui ne fait pas sauter la suivante
+            'to' => ['nullable', 'in:preparing,ready,delivered'],
             'item_id' => ['required_if:action,item', 'integer'],
             'available' => ['required_if:action,item', 'boolean'],
         ]);
 
         $flash = match ($data['action']) {
-            'advance' => $this->advance($partner, (int) $data['order_id'], $actions),
+            'advance' => $this->advance($partner, (int) $data['order_id'], OrderStatus::tryFrom($data['to'] ?? ''), $actions),
             'open', 'close' => $this->setOpen($partner, $data['action'] === 'open'),
             'item' => $this->setItem($partner, (int) $data['item_id'], (bool) $data['available']),
         };
@@ -73,14 +75,14 @@ class VendorScreenController extends Controller
         return redirect()->to($request->fullUrl())->with('flash', $flash);
     }
 
-    private function advance(Partner $partner, int $orderId, PartnerActionService $actions): string
+    private function advance(Partner $partner, int $orderId, ?OrderStatus $to, PartnerActionService $actions): string
     {
         $order = Order::where('partner_id', $partner->id)->findOrFail($orderId);
-        $next = $actions->advanceOrder($order);
+        $next = $actions->advanceOrder($order, $to);
 
         return $next
             ? "Commande {$order->pickup_code} : {$order->refresh()->status_label}."
-            : "La commande {$order->pickup_code} est déjà « {$order->status_label} ».";
+            : "La commande {$order->pickup_code} est déjà « {$order->refresh()->status_label} ».";
     }
 
     private function setOpen(Partner $partner, bool $open): string

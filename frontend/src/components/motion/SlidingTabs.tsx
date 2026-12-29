@@ -42,7 +42,7 @@ export function SlidingTabs<V extends string | number>({ value, onChange, option
             role="tab"
             aria-selected={on}
             onClick={() => onChange(o.value)}
-            className={`relative h-11 shrink-0 rounded-full px-5 text-[15px] font-bold transition-colors duration-300 ${on ? `text-white ${box ? "" : "bg-forest"}` : "text-ink/75 hover:text-ink"}`}
+            className={`relative h-11 shrink-0 rounded-full px-5 text-base font-bold transition-colors duration-300 ${on ? `text-white ${box ? "" : "bg-forest"}` : "text-ink/75 hover:text-ink"}`}
           >
             {o.label}
           </button>

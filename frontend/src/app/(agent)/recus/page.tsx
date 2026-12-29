@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Mes reçus" };
 export default function ReceiptsPage() {
   return (
     <Screen>
-      <PageHeader title="Mes reçus" subtitle="Un reçu officiel pour chaque paiement, à garder pour vos frais de mission." />
+      <PageHeader title="Mes reçus" subtitle="Un reçu PDF pour chaque paiement, à garder pour vos frais de mission." />
       <Receipts />
       <div className="h-4 lg:h-16" />
       <BottomNav />

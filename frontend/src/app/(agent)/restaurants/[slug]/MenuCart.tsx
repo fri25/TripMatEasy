@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { flyToCart } from "@/components/motion/flyToCart";
 import { Num } from "@/components/motion/Num";
@@ -51,6 +51,13 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
   }, []);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Page quittée puis retrouvée avec « retour » : le bouton doit resservir, et le panier déjà commandé est vidé
+  const ordered = useRef(false);
+  useLayoutEffect(() => () => {
+    setBusy(false);
+    if (ordered.current) setCart({});
+    ordered.current = false;
+  }, []);
 
   const items = useMemo(() => categories.flatMap((c) => c.items), [categories]);
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
@@ -88,6 +95,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
           items: Object.entries(cart).map(([id, quantity]) => ({ menu_item_id: Number(id), quantity })),
         },
       });
+      ordered.current = true;
       // Sur place : numéro de retrait tout de suite. En ligne : paiement d'abord.
       router.push(onSite ? `/commandes/${created.id}` : `/paiement?type=order&id=${created.id}`, { transitionTypes: FORWARD });
     } catch (e) {
@@ -103,7 +111,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
   }
 
   const orderLabel = busy ? t("Un instant…", "One moment…") : t("Commander", "Order");
-  const closed = !isOpen && <p role="status" className="rounded-[20px] bg-blush px-4 py-3 text-[14px] font-bold text-clay-dark">{t("Ce vendeur est fermé pour le moment.", "This seller is closed right now.")}</p>;
+  const closed = !isOpen && <p role="status" className="rounded-[20px] bg-blush px-4 py-3 text-base font-bold text-clay-dark">{t("Ce vendeur est fermé pour le moment.", "This seller is closed right now.")}</p>;
 
   return (
     <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start lg:gap-8 lg:pt-6">
@@ -113,7 +121,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
         </div>
 
         <ul key={tab} className="flex flex-col gap-3 px-4 pt-1 lg:gap-4 lg:px-0 xl:grid xl:grid-cols-2">
-          {visible.length === 0 && <li className="rounded-[28px] bg-white p-5 text-center text-[15px] text-muted">{t("Rien dans cette catégorie pour le moment.", "Nothing in this category yet.")}</li>}
+          {visible.length === 0 && <li className="rounded-[28px] bg-white p-5 text-center text-base text-muted">{t("Rien dans cette catégorie pour le moment.", "Nothing in this category yet.")}</li>}
           {visible.map((item, i) => {
             const qty = cart[item.id] ?? 0;
             const photo = item.photos?.[0] && photoUrl(item.photos[0].path);
@@ -123,12 +131,12 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
                 className={`flex gap-4 rounded-[30px] bg-white p-3 xl:gap-3 transition-shadow duration-300 ${qty ? "shadow-lift ring-2 ring-clay" : "shadow-card"}`}
                 style={{ animation: `${side} 0.5s var(--ease-soft) ${Math.min(i, 7) * 45}ms both` }}
               >
-                <PhotoSlot src={photo} alt={item.name} label={t("Plat", "Dish")} className="w-[108px] shrink-0 self-stretch rounded-t-[54px] rounded-b-[20px] xl:w-[92px] xl:rounded-t-[46px] text-[13px] min-h-[126px]" />
+                <PhotoSlot src={photo} alt={item.name} label={t("Plat", "Dish")} className="w-[108px] shrink-0 self-stretch rounded-t-[54px] rounded-b-[20px] xl:w-[92px] xl:rounded-t-[46px] text-sm min-h-[126px]" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1.5">
-                  <span className="font-display text-[17px] leading-tight font-extrabold">{item.name}</span>
-                  {item.description && <span className="line-clamp-2 text-[14px] leading-snug text-muted">{item.description}</span>}
+                  <span className="font-display text-base leading-tight font-extrabold">{item.name}</span>
+                  {item.description && <span className="line-clamp-2 text-base leading-snug text-muted">{item.description}</span>}
                   <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                    <span className="font-display text-[17px] font-black whitespace-nowrap">{money(item.price)} F</span>
+                    <span className="font-display text-base font-black whitespace-nowrap">{money(item.price)} F</span>
                     <Stepper
                       qty={qty}
                       add={`${t("Ajouter", "Add")} ${item.name}`}
@@ -148,9 +156,9 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
       </div>
 
       <aside ref={summary} id="commande" className="mx-4 mt-8 flex scroll-mt-24 flex-col gap-4 rounded-[34px] bg-white p-5 shadow-card lg:sticky lg:top-28 lg:mx-0 lg:mt-0 lg:p-6 lg:shadow-lift">
-        <h2 className="font-display text-[22px] font-extrabold">{t("Votre commande", "Your order")}</h2>
+        <h2 className="font-display text-xl font-extrabold">{t("Votre commande", "Your order")}</h2>
         {count > 0 ? (
-          <ul className="flex flex-col gap-2 text-[15px]">
+          <ul className="flex flex-col gap-2 text-base">
             {items.filter((i) => cart[i.id]).map((i) => (
               <li key={i.id} className="rise flex justify-between gap-3">
                 <span><strong className="text-clay">{cart[i.id]}</strong> {i.name}</span>
@@ -165,11 +173,11 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
             )}
             <li className="mt-1 flex items-baseline justify-between border-t-2 border-dashed border-line pt-3">
               <span className="font-bold">Total</span>
-              <span className="font-display text-[26px] leading-none font-black"><Num value={total} /> F</span>
+              <span className="font-display text-xl leading-none font-black"><Num value={total} /> F</span>
             </li>
           </ul>
         ) : (
-          <p className="text-[15px] text-muted">{t("Ajoutez des plats depuis le menu.", "Add dishes from the menu.")}</p>
+          <p className="text-base text-muted">{t("Ajoutez des plats depuis le menu.", "Add dishes from the menu.")}</p>
         )}
 
         {delivers ? (
@@ -183,7 +191,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
             ]}
           />
         ) : (
-          <p className="text-[14px] text-muted">{t("À retirer chez le vendeur avec votre numéro.", "Pick up at the seller with your number.")}</p>
+          <p className="text-base text-muted">{t("À retirer chez le vendeur avec votre numéro.", "Pick up at the seller with your number.")}</p>
         )}
 
         {mode === "pickup" && (
@@ -192,11 +200,11 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
             {(["online", "on_site"] as const).map((p) => (
               <label
                 key={p}
-                className={`press flex cursor-pointer flex-col gap-1 rounded-[24px] p-4 text-[15px] font-bold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-clay ${payment === p ? "bg-forest text-white" : "bg-sand text-ink"}`}
+                className={`press flex cursor-pointer flex-col gap-1 rounded-[24px] p-4 text-base font-bold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-clay ${payment === p ? "bg-forest text-white" : "bg-sand text-ink"}`}
               >
                 <input type="radio" name="payment" checked={payment === p} onChange={() => setPayment(p)} className="sr-only" />
                 {p === "online" ? t("Payer maintenant", "Pay now") : t("Payer sur place", "Pay at pickup")}
-                <span className={`text-[13px] leading-snug font-normal ${payment === p ? "text-white/80" : "text-muted"}`}>
+                <span className={`text-sm leading-snug font-normal ${payment === p ? "text-white" : "text-muted"}`}>
                   {p === "online"
                     ? `MoMo, Moov${serviceFee ? ` · ${t("frais", "fee")} ${money(serviceFee)} F` : ""}`
                     : t("Au vendeur, sans frais", "To the seller, no fee")}
@@ -207,9 +215,9 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
         )}
 
         {closed}
-        {error && <p key={error} role="alert" className="shake text-[14px] font-bold text-flame">{error}</p>}
+        {error && <p key={error} role="alert" className="shake text-base font-bold text-flame">{error}</p>}
 
-        <button data-cart onClick={order} disabled={!count || busy || !isOpen} className="press hidden h-15 items-center justify-between rounded-full bg-clay pr-6 pl-3 text-[17px] font-bold text-white hover:bg-clay-dark disabled:opacity-50 lg:flex">
+        <button data-cart onClick={order} disabled={!count || busy || !isOpen} className="press hidden h-15 items-center justify-between rounded-full bg-clay pr-6 pl-3 text-base font-bold text-white hover:bg-clay-dark disabled:opacity-50 lg:flex">
           <span className="flex items-center gap-3">
             <CountBadge n={count} />
             {orderLabel}
@@ -224,7 +232,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
           data-cart
           onClick={() => (atSummary ? order() : summary.current?.scrollIntoView({ behavior: "smooth", block: "start" }))}
           disabled={busy || (atSummary && !isOpen)}
-          className="press flex h-16 w-full items-center justify-between rounded-full bg-clay pr-6 pl-3 text-[17px] font-bold text-white shadow-lift disabled:opacity-60"
+          className="press flex h-16 w-full items-center justify-between rounded-full bg-clay pr-6 pl-3 text-base font-bold text-white shadow-lift disabled:opacity-60"
         >
           <span className="flex items-center gap-3">
             <CountBadge n={count} />
@@ -240,7 +248,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
 /** Nombre de plats : la pastille saute à chaque ajout. */
 function CountBadge({ n }: { n: number }) {
   return (
-    <span key={n} className="bump flex size-10 items-center justify-center rounded-full bg-white font-display text-[18px] font-black text-clay tabular-nums">
+    <span key={n} className="bump flex size-10 items-center justify-center rounded-full bg-white font-display text-lg font-black text-clay tabular-nums">
       {n}
     </span>
   );
@@ -255,7 +263,7 @@ function Stepper({ qty, add, remove, onAdd, onRemove }: { qty: number; add: stri
       <button type="button" aria-label={remove} onClick={onRemove} inert={!on} className={`absolute top-0 left-0 flex size-11 items-center justify-center rounded-full text-ink transition-[translate,rotate,opacity] duration-500 ease-soft ${on ? "" : "translate-x-[84px] rotate-180 opacity-0"}`}>
         <MinusIcon size={19} />
       </button>
-      <span aria-live="polite" className="absolute inset-y-0 left-11 flex w-10 items-center justify-center font-display text-[18px] font-black tabular-nums">
+      <span aria-live="polite" className="absolute inset-y-0 left-11 flex w-10 items-center justify-center font-display text-lg font-black tabular-nums">
         {on && <span key={qty} style={{ animation: "tz-digit 0.35s var(--ease-soft)" }}>{qty}</span>}
       </span>
       <button type="button" aria-label={add} onClick={(e) => onAdd(e.currentTarget)} className="press absolute top-0 right-0 flex size-11 items-center justify-center rounded-full bg-clay text-white hover:bg-clay-dark">

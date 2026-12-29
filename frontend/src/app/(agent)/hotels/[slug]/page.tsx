@@ -8,7 +8,7 @@ import { Address, Crumbs, Highlights, PartnerBar, PartnerSheet, PartnerSkeleton,
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { VerifiedBadge } from "@/components/ui";
 import { catalog } from "@/lib/api";
-import { mapUrl, money, rating } from "@/lib/format";
+import { fullAddress, mapUrl, money, rating } from "@/lib/format";
 import { RoomPicker } from "./RoomPicker";
 
 /** Fiche hôtel : photos, nom, adresse et note, équipements et points forts, chambres libres, avis. */
@@ -31,7 +31,7 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
   const checkIn = typeof q.check_in === "string" ? q.check_in : "";
   const checkOut = typeof q.check_out === "string" ? q.check_out : "";
   const back = `/hotels?city=${citySlug}${checkIn && checkOut ? `&check_in=${checkIn}&check_out=${checkOut}` : ""}` as const;
-  const place = [hotel.address, hotel.district, hotel.city?.name].filter(Boolean).join(", ");
+  const place = fullAddress(hotel);
   const map = mapUrl(hotel.latitude, hotel.longitude);
   const rooms = hotel.room_types ?? [];
   const from = rooms.length ? Math.min(...rooms.map((r) => r.price_per_night)) : null;
@@ -47,13 +47,13 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
           <header className="flex flex-col gap-4 px-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8 lg:px-0">
             <div className="flex min-w-0 flex-col items-start gap-2.5">
               {hotel.verified_at && <VerifiedBadge tone="mint" />}
-              <h1 className="font-display text-[31px] leading-[1.08] text-balance lg:text-6xl">{hotel.name}</h1>
+              <h1 className="font-display text-2xl leading-[1.08] text-balance lg:text-display">{hotel.name}</h1>
               <Address place={place || "Adresse communiquée à la réservation"} map={map} mapLabel="Voir sur la carte" />
             </div>
-            <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-end">
+            <div className="flex flex-wrap items-center justify-between gap-2 lg:flex-col lg:items-end lg:gap-4">
               <ScoreBadge partner={hotel} align="left" endOnPc />
               {from !== null && (
-                <a href="#disponibilites" className="press flex h-13 items-center rounded-full bg-clay px-6 text-[16px] font-bold text-white hover:bg-clay-dark hover:text-white">
+                <a href="#disponibilites" className="press flex h-13 items-center rounded-full bg-clay px-4 text-base font-bold whitespace-nowrap text-white hover:bg-clay-dark hover:text-white sm:px-6">
                   Dès {money(from)} F la nuit
                 </a>
               )}
@@ -62,13 +62,13 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
 
           <div className="flex flex-col gap-7 px-5 pt-7 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-12 lg:px-0 lg:pt-0">
             <div className="flex flex-col gap-6">
-              {hotel.description && <p className="max-w-prose text-[16px] leading-relaxed whitespace-pre-line lg:text-lg">{hotel.description}</p>}
+              {hotel.description && <p className="max-w-prose text-base leading-relaxed whitespace-pre-line">{hotel.description}</p>}
               {!!hotel.amenities?.length && (
                 <ul aria-label="Équipements" className="flex flex-wrap gap-2">
                   {hotel.amenities.map((a) => {
                     const Icon = amenityIcon[a.code];
                     return (
-                      <li key={a.id} className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[14px] font-semibold shadow-card">
+                      <li key={a.id} className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold shadow-card">
                         {Icon && <Icon size={18} className="text-clay" />}
                         {a.code === "generator" ? "Groupe électrogène" : a.label}
                       </li>
@@ -80,7 +80,7 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
             <Highlights title="Réservez l'esprit tranquille">
               {hotel.verified_at && <Strong>Visité et vérifié sur place par notre équipe</Strong>}
               <Strong>Paiement MTN MoMo ou Moov Money</Strong>
-              <Strong>Reçu officiel à chaque paiement, utile pour les frais de mission</Strong>
+              <Strong>Reçu PDF à chaque paiement, utile pour les frais de mission</Strong>
               {hotel.reviews_count > 0 && (
                 <Strong>
                   Noté {rating(hotel.rating_avg)}/5 par {hotel.reviews_count} client{hotel.reviews_count > 1 ? "s" : ""}
@@ -90,7 +90,7 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
           </div>
 
           <section id="disponibilites" className="flex scroll-mt-20 flex-col pt-12 lg:scroll-mt-28 lg:pt-4">
-            <h2 className="px-5 pb-4 font-display text-[26px] lg:px-0 lg:pb-6 lg:text-4xl">Choisissez votre chambre</h2>
+            <h2 className="px-5 pb-4 font-display text-xl lg:px-0 lg:pb-6 lg:text-2xl">Choisissez votre chambre</h2>
             <RoomPicker rooms={rooms} initialCheckIn={checkIn} initialCheckOut={checkOut} />
           </section>
 

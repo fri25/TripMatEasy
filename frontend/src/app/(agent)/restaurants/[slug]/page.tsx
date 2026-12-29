@@ -11,7 +11,7 @@ import { Address, Crumbs, Highlights, PartnerBar, PartnerSheet, PartnerSkeleton,
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { VerifiedBadge } from "@/components/ui";
 import { catalog } from "@/lib/api";
-import { mapUrl, money } from "@/lib/format";
+import { fullAddress, mapUrl, money } from "@/lib/format";
 import { beninClock, openingOf } from "@/lib/hours";
 import { LangSwitch, T } from "@/lib/lang";
 import { KIND_TEXT } from "@/lib/texts";
@@ -36,7 +36,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
   const hours = hoursToday(place.opening_hours);
   await connection();
   const back = `/restaurants?city=${place.city?.slug ?? "tanguieta"}` as const;
-  const where = [place.address, place.district, place.city?.name].filter(Boolean).join(", ");
+  const where = fullAddress(place);
   const map = mapUrl(place.latitude, place.longitude);
 
   return (
@@ -52,16 +52,16 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
           <header className="flex flex-col gap-4 px-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8 lg:px-0">
             <div className="flex min-w-0 flex-col items-start gap-2.5">
               <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-clay px-3 py-1 text-[12px] font-bold text-white"><T fr={KIND_TEXT[place.type][0]} en={KIND_TEXT[place.type][1]} /></span>
+                <span className="rounded-full bg-clay px-3 py-1 text-sm font-bold text-white"><T fr={KIND_TEXT[place.type][0]} en={KIND_TEXT[place.type][1]} /></span>
                 {place.verified_at && <VerifiedBadge tone="mint" />}
               </div>
-              <h1 className="font-display text-[31px] leading-[1.08] text-balance lg:text-6xl">{place.name}</h1>
+              <h1 className="font-display text-2xl leading-[1.08] text-balance lg:text-display">{place.name}</h1>
               <Address place={where || <T fr="Adresse communiquée à la commande" en="Address given when you order" />} map={map} mapLabel={<T fr="Voir sur la carte" en="View on map" />} />
-              <OpenStatus place={openingOf(place)} now={beninClock()} className="rounded-full bg-white px-4 py-2 text-[15px] shadow-card" />
+              <OpenStatus place={openingOf(place)} now={beninClock()} className="rounded-full bg-white px-4 py-2 text-base shadow-card" />
             </div>
             <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-end">
               <ScoreBadge partner={place} align="left" endOnPc />
-              <a href="#menu" className="press flex h-13 items-center rounded-full bg-clay px-6 text-[16px] font-bold text-white hover:bg-clay-dark hover:text-white">
+              <a href="#menu" className="press flex h-13 items-center rounded-full bg-clay px-6 text-base font-bold text-white hover:bg-clay-dark hover:text-white">
                 <T fr="Voir le menu" en="See the menu" />
               </a>
               <span className="hidden lg:block"><LangSwitch /></span>
@@ -69,7 +69,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
           </header>
 
           <div className="flex flex-col gap-4 px-5 pt-5 lg:gap-6 lg:px-0 lg:pt-0">
-            {place.description && <p className="max-w-prose text-[16px] leading-relaxed whitespace-pre-line lg:text-lg">{place.description}</p>}
+            {place.description && <p className="max-w-prose text-base leading-relaxed whitespace-pre-line">{place.description}</p>}
             <dl className="flex flex-wrap gap-2">
               <Info Icon={ClockIcon} label={<T fr="Aujourd'hui" en="Today" />} value={hours ?? <T fr="Horaires non communiqués" en="Hours not given" />} />
               <Info
@@ -87,7 +87,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
           </div>
 
           <section id="menu" className="flex scroll-mt-20 flex-col pt-10 lg:scroll-mt-28 lg:pt-2">
-            <h2 className="px-5 font-display text-[26px] lg:px-0 lg:text-4xl">Menu</h2>
+            <h2 className="px-5 font-display text-xl lg:px-0 lg:text-2xl">Menu</h2>
             <MenuCart partnerId={place.id} categories={place.menu_categories ?? []} delivers={place.delivers_to_hotel} deliveryFee={place.delivery_fee} isOpen={place.is_open ?? true} />
           </section>
 
@@ -95,7 +95,7 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
             <Highlights title={<T fr="Pourquoi commander ici" en="Why order here" />}>
               {place.verified_at && <Strong><T fr="Visité et vérifié sur place par notre équipe" en="Visited and checked on site by our team" /></Strong>}
               <Strong><T fr="Paiement MTN MoMo ou Moov Money, ou sur place" en="Pay by MTN MoMo, Moov Money or cash at pickup" /></Strong>
-              <Strong><T fr="Reçu officiel à chaque paiement" en="Official receipt for every payment" /></Strong>
+              <Strong><T fr="Reçu PDF à chaque paiement" en="PDF receipt for every payment" /></Strong>
               {place.delivers_to_hotel && <Strong><T fr="Livré à l'hôtel où vous avez réservé" en="Delivered to the hotel you booked" /></Strong>}
             </Highlights>
           </div>
@@ -114,10 +114,10 @@ async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
 
 function Info({ Icon, label, value }: { Icon: typeof ClockIcon; label: React.ReactNode; value: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 rounded-[22px] bg-white py-2.5 pr-5 pl-3 text-[14px] shadow-card">
+    <div className="flex items-center gap-3 rounded-[22px] bg-white py-2.5 pr-5 pl-3 text-sm shadow-card">
       <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-sand text-clay"><Icon size={18} /></span>
       <span className="flex flex-col">
-        <dt className="text-[13px] text-muted">{label}</dt>
+        <dt className="text-sm text-muted">{label}</dt>
         <dd className="font-bold">{value}</dd>
       </span>
     </div>

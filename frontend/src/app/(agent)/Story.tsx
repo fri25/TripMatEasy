@@ -32,8 +32,8 @@ export function Story() {
         <span aria-hidden className="absolute inset-0 -z-20"><Landscape city="tanguieta" lit={[true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true]} /></span>
 
         <div className="story-text story-a flex flex-col gap-3 px-5 lg:gap-5 lg:px-0">
-          <h2 id="histoire" className="font-display text-[31px] leading-[1.06] text-balance lg:text-6xl">Vous arrivez à Tanguiéta pour une mission de trois jours.</h2>
-          <p className="max-w-md text-[16px] leading-relaxed text-white/90 lg:text-xl">Il vous faut un bon hôtel avant la nuit, puis un endroit où manger.</p>
+          <h2 id="histoire" className="font-display text-2xl leading-[1.06] text-balance lg:text-display">Vous arrivez à Tanguiéta pour une mission de trois jours.</h2>
+          <p className="max-w-md text-base leading-relaxed text-white">Il vous faut un bon hôtel avant la nuit, puis un endroit où manger.</p>
         </div>
 
         <div className="story-draw relative mx-auto aspect-[400/370] w-full max-w-[430px] lg:max-w-[560px]">
@@ -48,7 +48,7 @@ export function Story() {
                 style={{ left: `${x}%`, top: `${y}%` }}
               >
                 <span
-                  className={`story-node block rounded-full px-3.5 py-2 text-[14px] leading-tight font-bold whitespace-nowrap lg:px-5 lg:py-3 lg:text-lg ${unsure ? "border-2 border-dashed border-cream/70 bg-forest-dark text-cream" : "bg-cream text-forest shadow-lift"}`}
+                  className={`story-node block rounded-full px-3.5 py-2 text-sm leading-tight font-bold whitespace-nowrap lg:px-5 lg:py-3 lg:text-base ${unsure ? "border-2 border-dashed border-cream/70 bg-forest-dark text-cream" : "bg-cream text-forest shadow-lift"}`}
                   style={{ "--at": `${at}%` } as CSSProperties}
                 >
                   {text}{" "}
@@ -59,8 +59,8 @@ export function Story() {
         </div>
 
         <div className="story-text story-b flex flex-col gap-3 px-5 lg:gap-5 lg:px-0">
-          <p className="font-display text-[31px] leading-[1.06] font-extrabold tracking-[-0.015em] text-balance lg:text-6xl">Avec Tripizi, vous cherchez directement sur votre téléphone.</p>
-          <p className="max-w-md text-[16px] leading-relaxed text-white/90 lg:text-xl">Vous réservez votre chambre ou commandez votre repas, puis vous payez par Mobile Money.</p>
+          <p className="font-display text-2xl leading-[1.06] font-extrabold tracking-[-0.015em] text-balance lg:text-display">Avec Tripizi, vous cherchez directement sur votre téléphone.</p>
+          <p className="max-w-md text-base leading-relaxed text-white">Vous réservez votre chambre ou commandez votre repas, puis vous payez par Mobile Money.</p>
         </div>
 
         <div className="story-draw story-b relative mx-auto aspect-[400/370] w-full max-w-[430px] lg:max-w-[560px]">
@@ -84,7 +84,7 @@ export function Story() {
 function End({ href, Icon, className, children }: { href: string; Icon: typeof BedIcon; className: string; children: string }) {
   return (
     <span className={`story-end absolute ${className}`}>
-      <Link href={href as Route} transitionTypes={FORWARD} className="press flex h-11 items-center gap-2 rounded-full bg-sun px-4 text-[15px] font-extrabold whitespace-nowrap text-night shadow-lift hover:text-night lg:h-13 lg:px-6 lg:text-lg">
+      <Link href={href as Route} transitionTypes={FORWARD} className="press flex h-11 items-center gap-2 rounded-full bg-sun px-4 text-base font-extrabold whitespace-nowrap text-night shadow-lift hover:text-night lg:h-13 lg:px-6">
         <Icon size={19} /> {children}
       </Link>
     </span>

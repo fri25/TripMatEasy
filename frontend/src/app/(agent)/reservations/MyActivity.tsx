@@ -51,7 +51,7 @@ export function MyActivity() {
   return (
     <div className="flex flex-col gap-3 px-4 pt-6 lg:mx-auto lg:w-full lg:max-w-3xl lg:px-8 lg:pt-12">
       {/* Repas d'abord : pendant les Vodun Days, on vient surtout chercher son numéro de retrait */}
-      <h2 className="flex items-center gap-2.5 px-1 font-display text-[22px] lg:text-3xl"><ForkIcon className="text-clay" /> Repas</h2>
+      <h2 className="flex items-center gap-2.5 px-1 font-display text-xl lg:text-2xl"><ForkIcon className="text-clay" /> Repas</h2>
       {orders.length === 0 && <EmptyState>Aucune commande pour l&apos;instant.</EmptyState>}
       {orders.map((o, i) => {
         const over = ["delivered", "cancelled", "refunded"].includes(o.status);
@@ -67,8 +67,8 @@ export function MyActivity() {
             <span className={`flex w-[104px] shrink-0 flex-col items-center justify-center gap-1 rounded-l-[28px] px-2 text-center ${hot ? "bg-clay text-white" : over ? "bg-sand-deep text-muted" : "bg-forest text-white"}`}>
               {o.pickup_code ? (
                 <>
-                  <span className="text-[12px] opacity-85">Numéro</span>
-                  <span className="font-display text-[25px] leading-none font-black whitespace-nowrap">{o.pickup_code}</span>
+                  <span className="text-sm">Numéro</span>
+                  <span className="font-display text-xl leading-none font-black whitespace-nowrap">{o.pickup_code}</span>
                 </>
               ) : (
                 <ForkIcon size={26} />
@@ -76,14 +76,14 @@ export function MyActivity() {
             </span>
             <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 border-l-2 border-dashed border-sand py-4 pr-4 pl-5">
               <Status label={o.status === "delivered" && o.fulfillment === "delivery" ? "Livrée" : ORDER_LABEL[o.status]} tone={o.status === "pending_payment" ? "due" : hot ? "hot" : over ? "over" : "live"} />
-              <span className="truncate font-display text-[17px] font-extrabold">{o.partner.name}</span>
-              <span className="line-clamp-2 text-[14px] leading-snug text-muted">{o.items.map((x) => `${x.quantity} ${x.name}`).join(", ")} · {money(o.total_amount)} F</span>
+              <span className="truncate font-display text-base font-extrabold">{o.partner.name}</span>
+              <span className="line-clamp-2 text-sm leading-snug text-muted">{o.items.map((x) => `${x.quantity} ${x.name}`).join(", ")} · {money(o.total_amount)} F</span>
             </span>
           </Link>
         );
       })}
 
-      <h2 className="flex items-center gap-2.5 px-1 pt-8 font-display text-[22px] lg:text-3xl"><BedIcon className="text-clay" /> Hébergement</h2>
+      <h2 className="flex items-center gap-2.5 px-1 pt-8 font-display text-xl lg:text-2xl"><BedIcon className="text-clay" /> Hébergement</h2>
       {bookings.length === 0 && <EmptyState>Aucune réservation pour l&apos;instant.</EmptyState>}
       {bookings.map((b, i) => {
         const due = b.status === "pending_payment";
@@ -91,16 +91,16 @@ export function MyActivity() {
         const content = (
           <>
             <span className={`flex w-[104px] shrink-0 flex-col items-center justify-center rounded-l-[28px] px-2 text-center ${over ? "bg-sand-deep text-muted" : "bg-forest text-white"}`}>
-              <span className="font-display text-[34px] leading-none font-black">{new Date(b.check_in).getDate()}</span>
-              <span className="text-[14px] font-bold">{MONTH.format(new Date(b.check_in))}</span>
+              <span className="font-display text-2xl leading-none font-black">{new Date(b.check_in).getDate()}</span>
+              <span className="text-sm font-bold">{MONTH.format(new Date(b.check_in))}</span>
             </span>
             <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 border-l-2 border-dashed border-sand py-4 pr-4 pl-5">
               <Status label={BOOKING_LABEL[b.status]} tone={due ? "due" : over ? "over" : "live"} />
-              <span className="truncate font-display text-[17px] font-extrabold">{b.partner.name}</span>
-              <span className="text-[14px] leading-snug text-muted">{b.room_type.name} · {day(b.check_in)} au {day(b.check_out)} · {money(b.total_amount)} F</span>
-              <span className="flex flex-wrap items-center justify-between gap-x-3 text-[13px] text-muted">
+              <span className="truncate font-display text-base font-extrabold">{b.partner.name}</span>
+              <span className="text-sm leading-snug text-muted">{b.room_type.name} · {day(b.check_in)} au {day(b.check_out)} · {money(b.total_amount)} F</span>
+              <span className="flex flex-wrap items-center justify-between gap-x-3 text-sm text-muted">
                 Réf. {b.reference}
-                {!due && <span className="flex items-center gap-1 text-[14px] font-bold text-clay">Afficher pour l&apos;hôtel <ArrowIcon size={14} /></span>}
+                {!due && <span className="flex items-center gap-1 text-sm font-bold text-clay">Afficher pour l&apos;hôtel <ArrowIcon size={14} /></span>}
               </span>
             </span>
           </>
@@ -121,5 +121,5 @@ const MONTH = new Intl.DateTimeFormat("fr-FR", { month: "short" });
 const TONE = { due: "bg-sun text-night", hot: "bg-clay text-white", live: "bg-mint text-forest", over: "bg-sand text-muted" };
 
 function Status({ label, tone }: { label: string; tone: keyof typeof TONE }) {
-  return <span className={`self-start rounded-full px-3 py-1 text-[13px] leading-tight font-bold ${TONE[tone]}`}>{label}</span>;
+  return <span className={`self-start rounded-full px-3 py-1 text-sm leading-tight font-bold ${TONE[tone]}`}>{label}</span>;
 }

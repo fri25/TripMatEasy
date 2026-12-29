@@ -7,7 +7,7 @@ import { ArrowIcon, BedIcon, ClockIcon, ForkIcon, UserIcon } from "@/components/
 import { Logo } from "@/components/Logo";
 import { FORWARD } from "@/components/motion/Screen";
 import { DOTS, ringBox, THREAD } from "@/components/motion/Thread";
-import { money } from "@/lib/format";
+import { inPlace, money } from "@/lib/format";
 import { openState, skyAt, timeOf, type Clock, type Opening } from "@/lib/hours";
 import { useClock } from "@/lib/useClock";
 import { Landscape, MAX_HOUSES } from "./Landscape";
@@ -64,7 +64,7 @@ export function HomeStage({ scene, facts, children }: { scene: ReactNode; facts:
         <div className="lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:items-center lg:gap-6">
           <div className="flex flex-col gap-3 pt-5 lg:gap-4 lg:pt-0">
             <h1 className="rise font-display">
-              <span className="block text-[min(14.4vw,62px)] leading-[0.98] tracking-[-0.03em] lg:text-[clamp(68px,6.6vw,96px)] lg:leading-[0.94]">
+              <span className="block text-display leading-[0.98] tracking-[-0.03em] lg:leading-[0.94]">
                 Trouvez où{" "}
                 <span className="swap">
                   {MODES.map((m, i) => (
@@ -74,9 +74,9 @@ export function HomeStage({ scene, facts, children }: { scene: ReactNode; facts:
                   ))}
                 </span>
               </span>
-              <span className="mt-2.5 block max-w-[17em] text-[min(5.6vw,24px)] leading-[1.22] font-bold tracking-normal text-balance text-white/92 lg:mt-4 lg:text-[clamp(26px,2.2vw,32px)]">même dans une ville que vous ne connaissez pas.</span>
+              <span className="mt-2.5 block max-w-[17em] text-lg leading-[1.22] font-bold tracking-normal text-balance text-white lg:mt-4 lg:text-2xl">même dans une ville que vous ne connaissez pas.</span>
             </h1>
-            <p key={mode} className="rise hidden max-w-[36rem] text-lg leading-relaxed text-white [--i:2] lg:block">
+            <p key={mode} className="rise max-w-[36rem] text-base leading-relaxed text-balance text-white [--i:2]">
               {VIEWS[mode].text}
             </p>
           </div>
@@ -150,10 +150,10 @@ export function HomeFacts({ city }: { city: HomeCity }) {
 
   return (
     <>
-      <span className="pop absolute top-[17%] left-0 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-forest shadow-lift [--wait:900ms] lg:px-4 lg:py-2.5 lg:text-[15px]">
+      <span className="pop absolute top-[17%] left-0 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-forest shadow-lift [--wait:900ms] lg:px-4 lg:py-2.5 lg:text-base">
         <ClockIcon size={16} className="text-clay" />
         <span>
-          <span className="tabular-nums">{timeOf(clock)}</span> à {city.name}
+          <span className="tabular-nums">{timeOf(clock)}</span> {inPlace(city.name)}
         </span>
       </span>
       {label && (
@@ -163,7 +163,7 @@ export function HomeFacts({ city }: { city: HomeCity }) {
           transitionTypes={FORWARD}
           className="press group absolute top-[76%] right-0 text-forest after:absolute after:-inset-2 hover:text-forest"
         >
-          <span className="pop flex items-center gap-1.5 rounded-full bg-sun py-2 pr-2.5 pl-3 text-[13px] font-extrabold shadow-lift [--wait:420ms] lg:py-2.5 lg:pr-3.5 lg:pl-4 lg:text-[15px]">
+          <span className="pop flex items-center gap-1.5 rounded-full bg-sun py-2 pr-2.5 pl-3 text-sm font-extrabold shadow-lift [--wait:420ms] lg:py-2.5 lg:pr-3.5 lg:pl-4 lg:text-base">
             {eating ? <ForkIcon size={16} /> : <BedIcon size={16} />}
             {label}
             <ArrowIcon size={14} className="transition-transform duration-300 ease-soft group-hover:translate-x-0.5" />

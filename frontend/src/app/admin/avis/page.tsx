@@ -37,7 +37,7 @@ export default function ReviewsPage() {
               <div className="flex items-start justify-between gap-3">
                 <span className="flex flex-col">
                   <span className="font-semibold">{r.partner.name}</span>
-                  <span className="text-xs text-muted">{r.user?.name ?? "Agent"} · {when(r.created_at)}</span>
+                  <span className="text-sm text-muted">{r.user?.name ?? "Agent"} · {when(r.created_at)}</span>
                 </span>
                 <span role="img" aria-label={`${r.rating} sur 5`} className="flex shrink-0 gap-0.5">
                   {[1, 2, 3, 4, 5].map((n) => <StarIcon key={n} size={15} className={n <= r.rating ? "text-sun" : "text-sand-deep"} />)}
