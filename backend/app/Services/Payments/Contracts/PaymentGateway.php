@@ -2,10 +2,10 @@
 
 namespace App\Services\Payments\Contracts;
 
+use App\Enums\PayoutStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\Payment;
 use App\Models\Payout;
-use App\Services\Payments\GatewayInitiation;
 use App\Services\Payments\TransactionState;
 use App\Services\Payments\WebhookPayload;
 use Illuminate\Http\Request;
@@ -19,11 +19,22 @@ interface PaymentGateway
     public function name(): string;
 
     /**
-     * Crée la transaction chez l'agrégateur et déclenche la demande de confirmation
-     * sur le téléphone du payeur (Mobile Money), ou renvoie l'adresse de la page de paiement
-     * sécurisée vers laquelle rediriger le client (carte).
+     * Crée la transaction et renvoie son identifiant. Rien n'est encore demandé au client :
+     * aucun débit n'est possible à ce stade.
+     *
+     * @throws PaymentGatewayException
      */
-    public function initiate(Payment $payment): GatewayInitiation;
+    public function createTransaction(Payment $payment): string;
+
+    /**
+     * Sollicite le client : demande de confirmation sur son téléphone (Mobile Money, renvoie null)
+     * ou adresse de la page de paiement sécurisée (carte). provider_transaction_id doit déjà être
+     * ENREGISTRÉ : à partir d'ici, le client peut être débité.
+     *
+     * Une demande restée sans réponse est peut-être arrivée sur le téléphone : ce n'est pas une
+     * erreur, le paiement reste en attente. Une exception signifie que rien n'a pu être débité.
+     */
+    public function requestPayment(Payment $payment): ?string;
 
     /** Vérifie la signature du webhook (CDC 5.4 et 6 : sécurité). */
     public function verifyWebhookSignature(Request $request): bool;
@@ -39,8 +50,16 @@ interface PaymentGateway
     public function fetchTransaction(string $transactionId): TransactionState;
 
     /**
-     * Transfert sortant vers le Mobile Money du partenaire. Doit être idempotent côté
-     * agrégateur via la clé fournie. Retourne l'identifiant du transfert.
+     * Crée le transfert vers le Mobile Money du partenaire, ou retrouve celui d'un essai précédent
+     * resté sans réponse. Renvoie son identifiant. L'argent ne part pas encore.
      */
-    public function sendPayout(Payout $payout): string;
+    public function createPayout(Payout $payout): string;
+
+    /**
+     * Fait partir le transfert provider_payout_id (déjà ENREGISTRÉ), sauf s'il est déjà parti.
+     * Peut donc être rappelé sans risque après une coupure.
+     *
+     * @return PayoutStatus Sent (accepté par l'agrégateur) ou Failed (transfert refusé, rien n'est parti)
+     */
+    public function startPayout(Payout $payout): PayoutStatus;
 }

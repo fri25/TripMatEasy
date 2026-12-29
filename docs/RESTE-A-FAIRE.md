@@ -61,6 +61,20 @@ Ils ne se règlent pas dans le code seul : il faut des comptes, des décisions o
 
 ---
 
+## Avant d'activer FedaPay en réel
+
+Les deux risques trouvés à la relecture du 29 décembre (client débité sans commande, double versement) sont corrigés dans le code et testés contre un FedaPay simulé (`FedaPayReliabilityTest`), **jamais contre le vrai**. À valider en sandbox, dans cet ordre :
+
+1. **Paiement** : demande reçue sur le téléphone, commande confirmée. La documentation donne deux adresses différentes pour cette demande (`POST /mtn_open`, utilisée ici, ou `POST /transactions/mtn_open`), et la sandbox a un mode à part, `momo_test`.
+2. **Référence déjà utilisée** : une seconde création avec la même `merchant_reference` doit être refusée, pour une transaction comme pour un transfert.
+3. **Transfert** : création, lecture par `GET /payouts/{id}` et `GET /payouts/merchant/{référence}`, puis départ par `PUT /payouts/start`. La documentation exige aussi un nom de famille (`lastname`) à la création : à vérifier.
+4. **Deux départs du même transfert** : un seul versement doit partir. FedaPay ne documente pas ce cas ; notre code l'évite en relisant l'état avant chaque départ.
+5. **Transfert qui échoue après son départ** : FedaPay n'annonce aucun webhook pour les transferts. Aujourd'hui, un reversement est « Versé » dès que FedaPay l'accepte ; un échec ultérieur ne se voit que dans le tableau de bord FedaPay.
+
+Avec `WHATSAPP_DRIVER=log` et un vrai fournisseur SMS, les vendeurs ne reçoivent rien : le message est seulement écrit dans les journaux. Activer WhatsApp, ou décider de tout envoyer par SMS (payant).
+
+---
+
 ## 3. Après le festival (pilote Atacora)
 
 ### Bloquants du CDC encore ouverts

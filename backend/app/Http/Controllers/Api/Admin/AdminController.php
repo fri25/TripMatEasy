@@ -201,7 +201,9 @@ class AdminController extends Controller
             'reason' => ['required', 'string', 'max:1000'],
         ]);
         $sent = $booking->hasMany(Payout::class, 'source_id')->where('source_type', $booking->getMorphClass())
-            ->whereIn('status', [PayoutStatus::Processing, PayoutStatus::Sent])->exists();
+            // En file, en cours, ou essai interrompu dont le transfert a pu partir : trop tard pour l'annuler
+            ->where(fn ($q) => $q->whereIn('status', [PayoutStatus::Pending, PayoutStatus::Processing, PayoutStatus::Sent])->orWhereNotNull('provider_payout_id'))
+            ->exists();
 
         switch ($data['action']) {
             case 'hold':

@@ -22,7 +22,8 @@ use Throwable;
 
 /**
  * Cycle de vie d'un paiement (CDC 5) :
- * 1. initiate()        → transaction créée chez l'agrégateur, demande envoyée au téléphone
+ * 1. initiate()        → transaction créée chez l'agrégateur, identifiant ENREGISTRÉ, puis demande
+ *    envoyée au téléphone : une confirmation retrouve donc toujours son paiement
  * 2. webhook signé     → file « webhooks » → syncWithGateway() : l'état est RELU chez
  *    l'agrégateur (statut + montant) avant handleStatus(). Le contenu du webhook ne suffit
  *    jamais à confirmer un paiement. Même chemin pour la réconciliation (payments:reconcile).
@@ -57,11 +58,13 @@ class PaymentService
         ]);
 
         try {
-            $started = $this->gateway->initiate($payment);
-            $payment->update(['provider_transaction_id' => $started->transactionId, 'checkout_url' => $started->checkoutUrl]);
+            // L'identifiant d'abord : dès la demande suivante, le client peut être débité
+            $payment->update(['provider_transaction_id' => $this->gateway->createTransaction($payment)]);
+            $payment->update(['checkout_url' => $this->gateway->requestPayment($payment)]);
         } catch (Throwable $e) {
-            // Agrégateur injoignable ou en erreur : rien n'a été débité. Le paiement est marqué en
-            // échec technique (il ne compte pas dans les essais du client) et l'admin est prévenu.
+            // Agrégateur injoignable avant la demande, ou demande refusée : rien n'a été débité (une
+            // demande sans réponse, elle, reste en attente). Le paiement est marqué en échec technique
+            // (il ne compte pas dans les essais du client) et l'admin est prévenu.
             $payment->update(['status' => PaymentStatus::Failed, 'provider_payload' => ['error' => mb_substr($e->getMessage(), 0, 500)]]);
             $failures = Payment::where('status', PaymentStatus::Failed)->where('created_at', '>=', now()->subHour())->count();
             app(NotificationService::class)->alertAdmin(
@@ -84,16 +87,17 @@ class PaymentService
     public function syncWithGateway(string $transactionId, array $raw = []): ?Payment
     {
         $payment = Payment::where('provider_transaction_id', $transactionId)->first();
-        if (! $payment) {
-            Log::warning('Paiement : transaction inconnue', ['transaction_id' => $transactionId]);
-
-            return null;
-        }
-        if ($payment->status === PaymentStatus::Approved) {
+        if ($payment?->status === PaymentStatus::Approved) {
             return null; // déjà confirmé : pas besoin d'interroger l'agrégateur
         }
 
         $state = $this->gateway->fetchTransaction($transactionId);
+        $payment ??= $this->claimByReference($transactionId, $state->merchantReference);
+        if (! $payment) {
+            Log::warning('Paiement : transaction inconnue', ['transaction_id' => $transactionId, 'reference' => $state->merchantReference]);
+
+            return null;
+        }
         if ($state->status === null) {
             return null; // toujours en attente chez l'agrégateur
         }
@@ -110,6 +114,18 @@ class PaymentService
         }
 
         return $this->handleStatus($transactionId, $state->status, $state->fee, $raw ?: $state->raw);
+    }
+
+    /**
+     * Transaction dont la réponse à la création s'est perdue : le paiement n'a pas d'identifiant,
+     * mais sa référence, relue chez l'agrégateur, le désigne sans ambiguïté.
+     */
+    private function claimByReference(string $transactionId, ?string $reference): ?Payment
+    {
+        $claimed = $reference ? Payment::where('reference', $reference)->where('provider', $this->gateway->name())
+            ->whereNull('provider_transaction_id')->update(['provider_transaction_id' => $transactionId]) : 0;
+
+        return $claimed ? Payment::where('provider_transaction_id', $transactionId)->first() : null;
     }
 
     public function handleStatus(string $transactionId, PaymentStatus $status, int $fee, array $raw): ?Payment
