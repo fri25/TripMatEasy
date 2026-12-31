@@ -1,6 +1,6 @@
 # Mise en ligne : Ouidah et les fiches d'hôtels
 
-À faire **une fois**, après le déploiement de cette version. Les commandes se lancent sur le serveur, dans le dossier du projet.
+L'étape 1 se fait **toute seule** au déploiement. Les étapes 0 et 2 se lancent **une fois**, sur le serveur, dans le dossier du projet.
 
 Elles ont été essayées le 27 décembre 2026 sur une copie PostgreSQL remise dans l'état de la production (9 villes, 21 hôtels). Les relancer ne crée aucun doublon.
 
@@ -20,17 +20,15 @@ Rien n'est supprimé.
 docker compose exec backup backup.sh once avant-ouidah
 ```
 
-## 1. Ouidah et ses 13 adresses
+## 1. Ouidah et ses 13 adresses : automatique
+
+Rien à lancer : la migration `2026_12_31_000001_import_ouidah` s'en charge au déploiement, après la sauvegarde automatique. À la moindre erreur, rien n'est enregistré, la migration échoue dans les journaux et sera réessayée au déploiement suivant.
+
+Avec un terminal, on peut contrôler le résultat. La commande doit annoncer « Bilan : 13 inchangé. » :
 
 ```sh
-# Simulation : doit annoncer « Bilan : 14 créé. »
 docker compose exec api php artisan tripmateasy:import-data etablissements_ouidah.csv --dry-run
-
-# Enregistrement
-docker compose exec api php artisan tripmateasy:import-data etablissements_ouidah.csv
 ```
-
-À la moindre ligne en erreur, rien n'est enregistré.
 
 ## 2. Texte des 21 fiches d'hôtels
 
