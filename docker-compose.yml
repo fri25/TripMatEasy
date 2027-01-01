@@ -86,7 +86,9 @@ services:
 
   # API REST : réservations, commandes, paiements, répartition 10 % / 90 %
   # /p/ : liens signés envoyés par WhatsApp (écran vendeur, confirmations) servis par Laravel.
-  # APP_URL doit valoir https://tripmateasy.eflex.app pour que ces liens soient valides.
+  # APP_URL et FRONTEND_URL (variables EFLEX) doivent valoir https://tripizi229.com.
+  # Un routeur par domaine : chacun a son certificat, un DNS en panne ne bloque pas les autres.
+  # L'ancienne adresse reste servie : liens WhatsApp déjà envoyés, webhooks, applications installées.
   api:
     <<: *api
     expose: ["8000"]
@@ -98,6 +100,12 @@ services:
       - traefik.http.routers.tripmateasy-api.tls.certresolver=letsencrypt
       - traefik.http.routers.tripmateasy-api.service=tripmateasy-api
       - traefik.http.routers.tripmateasy-api.priority=100
+      - traefik.http.routers.tripizi229-api.rule=Host(`tripizi229.com`) && (PathPrefix(`/api`) || PathPrefix(`/storage`) || PathPrefix(`/p/`))
+      - traefik.http.routers.tripizi229-api.entrypoints=websecure
+      - traefik.http.routers.tripizi229-api.tls=true
+      - traefik.http.routers.tripizi229-api.tls.certresolver=letsencrypt
+      - traefik.http.routers.tripizi229-api.service=tripmateasy-api
+      - traefik.http.routers.tripizi229-api.priority=100
       - traefik.http.services.tripmateasy-api.loadbalancer.server.port=8000
 
   # Migrations à chaque déploiement (service ponctuel), et RIEN d'autre :
@@ -134,7 +142,7 @@ services:
     build:
       context: ./frontend
       args:
-        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-https://tripmateasy.eflex.app/api/v1}
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-https://tripizi229.com/api/v1}
         # WhatsApp de l'équipe, au format international sans « + ». SUPPORT_WHATSAPP permet d'en changer.
         NEXT_PUBLIC_SUPPORT_WHATSAPP: ${SUPPORT_WHATSAPP:-2290160767698}
     environment:
@@ -148,6 +156,19 @@ services:
       - traefik.http.routers.tripmateasy-web.tls.certresolver=letsencrypt
       - traefik.http.routers.tripmateasy-web.service=tripmateasy-web
       - traefik.http.routers.tripmateasy-web.priority=10
+      # www et l'ancienne adresse sont redirigés vers tripizi229.com par frontend/next.config.ts
+      - traefik.http.routers.tripizi229-web.rule=Host(`tripizi229.com`)
+      - traefik.http.routers.tripizi229-web.entrypoints=websecure
+      - traefik.http.routers.tripizi229-web.tls=true
+      - traefik.http.routers.tripizi229-web.tls.certresolver=letsencrypt
+      - traefik.http.routers.tripizi229-web.service=tripmateasy-web
+      - traefik.http.routers.tripizi229-web.priority=10
+      - traefik.http.routers.tripizi229-www.rule=Host(`www.tripizi229.com`)
+      - traefik.http.routers.tripizi229-www.entrypoints=websecure
+      - traefik.http.routers.tripizi229-www.tls=true
+      - traefik.http.routers.tripizi229-www.tls.certresolver=letsencrypt
+      - traefik.http.routers.tripizi229-www.service=tripmateasy-web
+      - traefik.http.routers.tripizi229-www.priority=10
       - traefik.http.services.tripmateasy-web.loadbalancer.server.port=3000
     depends_on: [api]
     restart: unless-stopped

@@ -42,9 +42,9 @@ docker compose exec api php artisan tripmateasy:refresh-prospect-notes --apply
 
 ## 3. Vérifier
 
-- `https://tripmateasy.eflex.app/hotels?city=ouidah` s'ouvre avec le nom « Ouidah ».
+- `https://tripizi229.com/hotels?city=ouidah` s'ouvre avec le nom « Ouidah ».
 - Une fiche d'hôtel de Natitingou affiche le nouveau texte.
-- `https://tripmateasy.eflex.app/api/v1/adresse-inexistante` affiche seulement un court message, sans « trace » ni « file ».
+- `https://tripizi229.com/api/v1/adresse-inexistante` affiche seulement un court message, sans « trace » ni « file ».
 - Aide → « Écrire à l'équipe » ouvre WhatsApp sur le bon numéro.
 
 Le catalogue est gardé en cache : attendre quelques minutes avant de conclure qu'une page n'a pas changé.

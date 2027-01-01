@@ -23,6 +23,15 @@ const nextConfig: NextConfig = {
     // Photos servies par l'API Laravel (stockage public)
     remotePatterns: [{ protocol: "http", hostname: "localhost", port: "8000" }],
   },
+  async redirects() {
+    // Une seule adresse officielle. Redirection temporaire : un retour en arrière reste possible.
+    return ["www.tripizi229.com", "tripmateasy.eflex.app"].map((host) => ({
+      source: "/:path((?!sw\\.js$).*)",
+      has: [{ type: "host" as const, value: host.replaceAll(".", "\\.") }],
+      destination: "https://tripizi229.com/:path",
+      permanent: false,
+    }));
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

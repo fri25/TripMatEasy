@@ -1,6 +1,6 @@
 # Présenter Tripizi
 
-La démo tourne **en local**, avec des données fictives à Ouidah. Le site en ligne (https://tripmateasy.eflex.app) n'a encore ni chambre ni plat : y montrer le site, pas une réservation.
+La démo tourne **en local**, avec des données fictives à Ouidah. Le site en ligne (https://tripizi229.com) n'a encore ni chambre ni plat : y montrer le site, pas une réservation.
 
 ## Lancer
 

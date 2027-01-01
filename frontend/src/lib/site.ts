@@ -1,5 +1,5 @@
 /** Adresse publique du site, pour les liens partagés (WhatsApp, QR code). */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://tripmateasy.eflex.app").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://tripizi229.com").replace(/\/$/, "");
 
 /** Numéro WhatsApp de l'équipe (SUPPORT_WHATSAPP au déploiement), au format international, chiffres seuls. */
 const SUPPORT_WHATSAPP = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "").replace(/\D/g, "");

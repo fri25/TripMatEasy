@@ -31,7 +31,7 @@ La carte n'est proposée que si `FEDAPAY_CARD_ENABLED=true`. Par défaut, elle e
 6. **Remboursements** : comment rembourser un paiement carte (litige, paiement en double). Un
    remboursement sur carte ne se fait pas comme un renvoi Mobile Money.
 7. **Adresse de retour** : `FEDAPAY_CALLBACK_URL` vaut l'adresse publique suivie de
-   `/paiement/retour`, par exemple `https://tripmateasy.eflex.app/paiement/retour`. L'application y
+   `/paiement/retour`, par exemple `https://tripizi229.com/paiement/retour`. L'application y
    ajoute elle-même `/<référence>`.
 
 ## Tester en sandbox, puis activer
