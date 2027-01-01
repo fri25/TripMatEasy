@@ -86,7 +86,7 @@ return [
     ],
 
     'sms' => [
-        'driver' => env('SMS_DRIVER', 'log'), // log | brevo | http
+        'driver' => env('SMS_DRIVER', 'log'), // log | mail (réglages MAIL_*) | brevo | http
         'endpoint' => env('SMS_ENDPOINT'), // brevo : laisser vide (adresse par défaut de l'API)
         'api_key' => env('SMS_API_KEY'),
         'sender' => env('SMS_SENDER', 'Tripizi'),

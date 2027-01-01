@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
 
     // --- Public ---------------------------------------------------------------
+    Route::get('auth/options', [AuthController::class, 'options']);
     Route::post('auth/otp', [AuthController::class, 'requestOtp'])->middleware('throttle:otp');
     Route::post('auth/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:otp-verify');
 

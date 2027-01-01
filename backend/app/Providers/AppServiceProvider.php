@@ -12,6 +12,7 @@ use App\Models\RoomType;
 use App\Services\Notifications\Channels\BrevoSmsChannel;
 use App\Services\Notifications\Channels\HttpSmsChannel;
 use App\Services\Notifications\Channels\LogChannel;
+use App\Services\Notifications\Channels\MailChannel;
 use App\Services\Notifications\Channels\WhatsAppCloudChannel;
 use App\Services\Notifications\NotificationService;
 use App\Services\Payments\Contracts\PaymentGateway;
@@ -39,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
                 : new LogChannel('WhatsApp'),
             sms: match (config('services.sms.driver')) {
                 'brevo' => new BrevoSmsChannel(config('services.sms')),
+                'mail' => new MailChannel,
                 'http' => new HttpSmsChannel(config('services.sms')),
                 default => new LogChannel('SMS'),
             },
@@ -70,6 +72,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(3)->by('minute:'.$request->string('phone')),
             Limit::perHour(10)->by('heure:'.$request->string('phone')),
             Limit::perHour(150)->by('ip:'.$request->ip()),
+            // Une même boîte mail ne peut pas être inondée en changeant de numéro
+            ...($request->filled('email') ? [Limit::perHour(10)->by('mail:'.mb_strtolower($request->string('email')))] : []),
         ]);
         RateLimiter::for('otp-verify', fn (Request $request) => [
             Limit::perMinute(10)->by('numero:'.$request->string('phone')),

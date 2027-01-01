@@ -64,6 +64,8 @@ return [
     // Compte administrateur créé par ProductionSeeder (connexion par code SMS)
     'admin' => [
         'phone' => env('ADMIN_PHONE'),
+        // Seule adresse admise pour ce numéro quand les codes partent par e-mail
+        'email' => env('ADMIN_EMAIL'),
         'name' => env('ADMIN_NAME', 'Administrateur'),
     ],
 ];

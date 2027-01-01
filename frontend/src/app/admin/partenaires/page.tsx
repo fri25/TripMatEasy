@@ -24,7 +24,7 @@ interface AdminPartner {
   rating_avg: string;
   reviews_count: number;
   verified_at: string | null;
-  owner: { id: number; name: string | null; phone: string };
+  owner: { id: number; name: string | null; phone: string; email?: string | null };
   city: { id: number; name: string };
 }
 
@@ -156,6 +156,7 @@ function OwnerForm({ partner, onDone, onCancel }: { partner: AdminPartner; onDon
   const [form, setForm] = useState({
     owner_name: prospect ? "" : partner.owner.name ?? "",
     owner_phone: prospect ? "+229" : partner.owner.phone,
+    owner_email: prospect ? "" : partner.owner.email ?? "",
     phone: partner.phone || "+229",
     whatsapp: "+229",
     payout_phone: partner.payout_phone || "+229",
@@ -177,6 +178,7 @@ function OwnerForm({ partner, onDone, onCancel }: { partner: AdminPartner; onDon
         json: {
           owner_name: form.owner_name,
           owner_phone: clean(form.owner_phone),
+          owner_email: form.owner_email.trim() || undefined,
           phone: optional(form.phone),
           whatsapp: optional(form.whatsapp),
           payout_phone: clean(form.payout_phone),
@@ -195,11 +197,12 @@ function OwnerForm({ partner, onDone, onCancel }: { partner: AdminPartner; onDon
     <Panel title={`${prospect ? "Rattacher au gérant" : "Changer de gérant"} : ${partner.name}`} className="mb-5">
       <form onSubmit={submit} className="grid gap-4 p-4 lg:grid-cols-3 lg:p-5">
         <p className="text-sm text-muted lg:col-span-3">
-          Le gérant se connectera à l&apos;espace partenaire avec son numéro (code SMS), puis complétera ses chambres, tarifs et photos.
+          Le gérant se connectera à l&apos;espace partenaire avec son numéro et son e-mail, puis complétera ses chambres, tarifs et photos.
           Le statut de la fiche ne change pas.
         </p>
         <Field label="Nom du gérant"><input required className={inputCls} value={form.owner_name} onChange={set("owner_name")} /></Field>
-        <Field label="Téléphone du gérant" hint="Sert à se connecter (code SMS)."><input required className={inputCls} value={form.owner_phone} onChange={set("owner_phone")} /></Field>
+        <Field label="Téléphone du gérant" hint="Sert à se connecter."><input required className={inputCls} value={form.owner_phone} onChange={set("owner_phone")} /></Field>
+        <Field label="E-mail du gérant" hint="Reçoit le code de connexion et les commandes."><input type="email" maxLength={190} className={inputCls} value={form.owner_email} onChange={set("owner_email")} /></Field>
         <Field label="Téléphone de l'établissement"><input className={inputCls} value={form.phone} onChange={set("phone")} /></Field>
         <Field label="WhatsApp (notifications)"><input className={inputCls} value={form.whatsapp} onChange={set("whatsapp")} /></Field>
         <Field label="Numéro Mobile Money de versement"><input required className={inputCls} value={form.payout_phone} onChange={set("payout_phone")} /></Field>
@@ -222,7 +225,7 @@ function OwnerForm({ partner, onDone, onCancel }: { partner: AdminPartner; onDon
 function NewPartnerForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
   const cities = useResource(useCallback(() => apiFetch<{ id: number; name: string; is_active: boolean }[]>("/admin/cities"), []));
   const [form, setForm] = useState({
-    owner_name: "", owner_phone: "+229", type: "hotel", name: "", city_id: "", district: "",
+    owner_name: "", owner_phone: "+229", owner_email: "", type: "hotel", name: "", city_id: "", district: "",
     phone: "+229", whatsapp: "+229", payout_phone: "+229", payout_method: "mtn_momo", commission_rate: "",
   });
   const [error, setError] = useState<string | null>(null);
@@ -263,7 +266,8 @@ function NewPartnerForm({ onDone, onCancel }: { onDone: () => void; onCancel: ()
         </Field>
         <Field label="Quartier"><input className={inputCls} value={form.district} onChange={set("district")} /></Field>
         <Field label="Propriétaire"><input required className={inputCls} value={form.owner_name} onChange={set("owner_name")} /></Field>
-        <Field label="Téléphone du propriétaire" hint="Sert à se connecter (code SMS)."><input required className={inputCls} value={form.owner_phone} onChange={set("owner_phone")} /></Field>
+        <Field label="Téléphone du propriétaire" hint="Sert à se connecter."><input required className={inputCls} value={form.owner_phone} onChange={set("owner_phone")} /></Field>
+        <Field label="E-mail du gérant" hint="Reçoit le code de connexion et les commandes."><input type="email" maxLength={190} className={inputCls} value={form.owner_email} onChange={set("owner_email")} /></Field>
         <Field label="Téléphone de l'établissement"><input required className={inputCls} value={form.phone} onChange={set("phone")} /></Field>
         <Field label="WhatsApp (notifications)"><input className={inputCls} value={form.whatsapp} onChange={set("whatsapp")} /></Field>
         <Field label="Commission spécifique (%)" hint="Vide = taux global. 0 pour les premiers partenaires.">

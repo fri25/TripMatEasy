@@ -25,6 +25,7 @@ final class Message
         public readonly ?string $link = null,
         public readonly ?string $notifiableType = null,
         public readonly ?int $notifiableId = null,
+        public readonly ?string $email = null,
     ) {}
 
     public static function make(string $template, string $body, ?Model $about = null, array $params = [], array $buttons = [], ?string $link = null): self

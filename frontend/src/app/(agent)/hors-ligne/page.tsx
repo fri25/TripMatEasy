@@ -34,7 +34,7 @@ export default function OfflinePage() {
           <Link href="/reservations" className={CTA}>Mes commandes et réservations</Link>
           <Link href="/recus" className={CTA_SOFT}>Mes reçus</Link>
         </div>
-        <p className="rise text-base text-muted [--i:3]">Un paiement confirmé vous est aussi envoyé par SMS.</p>
+        <p className="rise text-base text-muted [--i:3]">Un paiement confirmé vous est aussi envoyé par message.</p>
       </main>
       <BottomNav />
     </>

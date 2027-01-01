@@ -152,7 +152,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
       </Outcome>
     ) : (
       <Outcome state="done" title={t("Paiement confirmé", "Payment confirmed")}>
-        <p>{t("Vous recevez une confirmation par WhatsApp ou SMS. Votre reçu PDF est disponible.", "You will get a confirmation by WhatsApp or SMS. Your PDF receipt is available.")}</p>
+        <p>{t("Vous recevez une confirmation par message. Votre reçu PDF est disponible.", "You will get a confirmation by message. Your PDF receipt is available.")}</p>
         <Link href="/recus" className={CTA}>{t("Voir mes reçus", "See my receipts")}</Link>
         <Link href="/" className="flex min-h-11 items-center font-bold text-forest underline underline-offset-4">{t("Retour à l'accueil", "Back to home")}</Link>
       </Outcome>
@@ -165,8 +165,8 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
       <Outcome state="waiting" title={t("Validez sur votre téléphone", "Approve on your phone")}>
         <p role="status">
           {t(
-            "Tapez votre code Mobile Money quand la demande s'affiche. Vous pouvez quitter cette page : la confirmation arrivera aussi par SMS.",
-            "Enter your Mobile Money code when the request appears. You can leave this page: the confirmation will also come by SMS.",
+            "Tapez votre code Mobile Money quand la demande s'affiche. Vous pouvez quitter cette page : la confirmation arrivera aussi par message.",
+            "Enter your Mobile Money code when the request appears. You can leave this page: the confirmation will also come by message.",
           )}
         </p>
         {summary && <span className="rounded-full bg-mint px-5 py-2.5 font-display text-lg font-black text-forest">{money(summary.total)} F</span>}
@@ -175,7 +175,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
   }
 
   const message = error ?? (timedOut
-    ? t("Toujours pas de réponse de l'opérateur. Si votre compte a été débité, vous recevrez la confirmation par SMS.", "Still no answer from the operator. If your account was charged, you will get the confirmation by SMS.")
+    ? t("Toujours pas de réponse de l'opérateur. Si votre compte a été débité, vous recevrez la confirmation par message.", "Still no answer from the operator. If your account was charged, you will get the confirmation by message.")
     : null);
 
   return (
@@ -231,7 +231,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
       </fieldset>
 
       <div className="flex flex-col gap-2 px-5 pt-6">
-        <label htmlFor="tel" className="text-base font-bold">{card ? t("Téléphone (facultatif, pour la confirmation par SMS)", "Phone (optional, for SMS confirmation)") : t("Numéro Mobile Money", "Mobile Money number")}</label>
+        <label htmlFor="tel" className="text-base font-bold">{card ? t("Téléphone (facultatif, pour la confirmation par message)", "Phone (optional, for the confirmation message)") : t("Numéro Mobile Money", "Mobile Money number")}</label>
         <input
           id="tel"
           type="tel"

@@ -28,7 +28,7 @@ export function Receipts() {
     const ok = await downloadDocument(path, filename);
     setOpening(null);
     if (!ok) {
-      setError("Ce reçu n'a pas encore été ouvert sur ce téléphone : il faut du réseau la première fois. Il vous a aussi été envoyé par SMS.");
+      setError("Ce reçu n'a pas encore été ouvert sur ce téléphone : il faut du réseau la première fois. Il vous a aussi été envoyé par message.");
     }
   }
 

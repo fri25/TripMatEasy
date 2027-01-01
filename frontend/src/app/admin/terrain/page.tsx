@@ -16,7 +16,7 @@ const empty = (key: number): Line => ({ key, name: "", price: "", photo: null })
  * Le vendeur est actif tout de suite et reçoit le lien de son écran sur WhatsApp.
  */
 export default function FieldSignupPage() {
-  const [form, setForm] = useState({ name: "", type: "maquis", district: "", owner_name: "", whatsapp: "+229", payout_phone: "+229", payout_method: "mtn_momo" });
+  const [form, setForm] = useState({ name: "", type: "maquis", district: "", owner_name: "", owner_email: "", whatsapp: "+229", payout_phone: "+229", payout_method: "mtn_momo" });
   const [photo, setPhoto] = useState<File | null>(null);
   const [lines, setLines] = useState<Line[]>([empty(1)]);
   const [gps, setGps] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
@@ -73,7 +73,7 @@ export default function FieldSignupPage() {
   }
 
   function reset() {
-    setForm({ name: "", type: "maquis", district: "", owner_name: "", whatsapp: "+229", payout_phone: "+229", payout_method: "mtn_momo" });
+    setForm({ name: "", type: "maquis", district: "", owner_name: "", owner_email: "", whatsapp: "+229", payout_phone: "+229", payout_method: "mtn_momo" });
     setPhoto(null);
     setLines([empty(1)]);
     setGps(null);
@@ -87,7 +87,7 @@ export default function FieldSignupPage() {
         <Panel className="max-w-xl">
           <div className="flex flex-col gap-3 p-5 text-sm">
             <p className="flex items-start gap-2 text-base font-semibold"><CheckIcon size={18} className="mt-0.5 shrink-0 text-forest" /><span>{done.name} est en ligne : les visiteurs le voient dans « Autour de moi ».</span></p>
-            <p>Il vient de recevoir sur WhatsApp le lien de son écran. Montrez-lui maintenant comment l&apos;utiliser :</p>
+            <p>Ouvrez son écran avec lui et montrez-lui comment l&apos;utiliser. Gardez ce lien ou envoyez-le-lui vous-même :</p>
             <a href={done.link} target="_blank" className="font-semibold text-clay underline">Ouvrir son écran vendeur</a>
             <p className="text-muted">Il peut écrire « LIEN » sur WhatsApp à tout moment pour recevoir un nouveau lien (valable 24 h).</p>
             <Button onClick={reset} className="self-start">Inscrire un autre vendeur</Button>
@@ -115,6 +115,9 @@ export default function FieldSignupPage() {
             </Field>
             <Field label="Prénom et nom du vendeur (facultatif)">
               <input maxLength={120} className={inputCls} value={form.owner_name} onChange={set("owner_name")} />
+            </Field>
+            <Field label="E-mail du vendeur" hint="Pour recevoir ses commandes par e-mail et se connecter. Sans adresse, l'équipe est prévenue et l'appelle.">
+              <input type="email" maxLength={190} className={inputCls} value={form.owner_email} onChange={set("owner_email")} />
             </Field>
             <Field label="Quartier ou repère (facultatif)">
               <input maxLength={120} className={inputCls} value={form.district} onChange={set("district")} placeholder="Marché, près de la basilique…" />

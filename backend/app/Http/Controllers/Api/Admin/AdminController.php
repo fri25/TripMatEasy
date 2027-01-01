@@ -10,7 +10,6 @@ use App\Enums\PaymentStatus;
 use App\Enums\PayoutStatus;
 use App\Enums\PayoutTrigger;
 use App\Enums\ReviewStatus;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessPayout;
 use App\Models\Booking;
@@ -21,7 +20,7 @@ use App\Models\Payment;
 use App\Models\Payout;
 use App\Models\Review;
 use App\Models\Setting;
-use App\Models\User;
+use App\Services\Auth\LoginEmail;
 use App\Services\Payments\PayoutRelease;
 use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
@@ -46,6 +45,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'owner_name' => ['required', 'string', 'max:120'],
             'owner_phone' => ['required', ...$phone],
+            'owner_email' => ['nullable', 'email', 'max:190'],
             'phone' => ['nullable', ...$phone],
             'whatsapp' => ['nullable', ...$phone],
             'payout_phone' => ['required', ...$phone],
@@ -53,32 +53,18 @@ class AdminController extends Controller
         ], ['regex' => 'Numéro au format +229 01 suivi de 8 chiffres.']);
 
         DB::transaction(function () use ($data, $partner) {
-            $partner->owner_id = $this->partnerOwner($data['owner_name'], $data['owner_phone'])->id;
+            $partner->owner_id = LoginEmail::owner($data['owner_name'], $data['owner_phone'], $data['owner_email'] ?? null)->id;
             $partner->fill(collect($data)->only('phone', 'whatsapp', 'payout_phone', 'payout_method')->filter()->all());
             $partner->save();
         });
 
-        return response()->json($partner->load('owner:id,name,phone', 'city:id,name')->makeVisible(Partner::PRIVATE_FIELDS));
-    }
-
-    /** Compte du propriétaire, créé au besoin, avec le rôle partenaire. */
-    private function partnerOwner(string $name, string $phone): User
-    {
-        $owner = User::firstOrCreate(['phone' => $phone], ['name' => $name, 'role' => UserRole::Partner]);
-        if ($owner->role !== UserRole::Partner && $owner->role !== UserRole::Admin) {
-            $owner->update(['role' => UserRole::Partner]);
-        }
-        if (! $owner->is_active) {
-            $owner->update(['is_active' => true]);
-        }
-
-        return $owner;
+        return response()->json($partner->load('owner:id,name,phone,email', 'city:id,name')->makeVisible(Partner::PRIVATE_FIELDS));
     }
 
     public function partners(Request $request): JsonResponse
     {
         return response()->json(
-            Partner::with('owner:id,name,phone', 'city:id,name')
+            Partner::with('owner:id,name,phone,email', 'city:id,name')
                 ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
                 ->latest()->paginate(50)
                 ->through(fn (Partner $p) => $p->makeVisible(Partner::PRIVATE_FIELDS))
@@ -94,6 +80,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'owner_name' => ['required', 'string', 'max:120'],
             'owner_phone' => ['required', Phone::RULE],
+            'owner_email' => ['nullable', 'email', 'max:190'],
             'type' => ['required', Rule::enum(PartnerType::class)],
             'name' => ['required', 'string', 'max:150'],
             'city_id' => ['required', 'exists:cities,id'],
@@ -106,9 +93,9 @@ class AdminController extends Controller
         ]);
 
         $partner = DB::transaction(function () use ($data) {
-            $owner = $this->partnerOwner($data['owner_name'], $data['owner_phone']);
+            $owner = LoginEmail::owner($data['owner_name'], $data['owner_phone'], $data['owner_email'] ?? null);
 
-            $partner = new Partner(collect($data)->except('owner_name', 'owner_phone')->all());
+            $partner = new Partner(collect($data)->except('owner_name', 'owner_phone', 'owner_email')->all());
             $partner->owner_id = $owner->id;
             $partner->slug = Str::slug($data['name']).'-'.Str::lower(Str::random(4));
             $partner->status = PartnerStatus::Pending;
@@ -117,7 +104,7 @@ class AdminController extends Controller
             return $partner;
         });
 
-        return response()->json($partner->load('owner:id,name,phone', 'city:id,name')->makeVisible(Partner::PRIVATE_FIELDS), 201);
+        return response()->json($partner->load('owner:id,name,phone,email', 'city:id,name')->makeVisible(Partner::PRIVATE_FIELDS), 201);
     }
 
     /** Commission propre à un vendeur (null : taux global). Ex. 0 % pendant le festival. */

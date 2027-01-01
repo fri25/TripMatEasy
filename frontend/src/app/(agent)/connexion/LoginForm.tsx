@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { HeaderThread } from "@/components/motion/Thread";
 import { CTA } from "@/components/ui";
@@ -10,17 +10,24 @@ import { ApiError, apiFetch, session } from "@/lib/api";
 import { LangSwitch, useT } from "@/lib/lang";
 import type { User } from "@/lib/types";
 
-/** Connexion par numéro de téléphone + code OTP (CDC 4.1.1). */
+/** Connexion par numéro de téléphone + code OTP (CDC 4.1.1), reçu par SMS ou par e-mail selon le serveur. */
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
   const t = useT();
   const [phone, setPhone] = useState("+229");
+  const [byEmail, setByEmail] = useState(true);
+  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"phone" | "code" | "profile" | "guide">("phone");
   const [profile, setProfile] = useState({ name: "", job_title: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const cleanPhone = phone.replace(/\s/g, "");
+  const who = { phone: cleanPhone, ...(byEmail && { email: email.trim() }) };
+
+  useEffect(() => {
+    apiFetch<{ email: boolean }>("/auth/options").then((o) => setByEmail(o.email), () => {});
+  }, []);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -36,7 +43,7 @@ export function LoginForm({ next }: { next: string }) {
 
   const verify = (typed: string) =>
     run(async () => {
-      const res = await apiFetch<{ token: string; user: User; profile_complete: boolean }>("/auth/verify", { method: "POST", json: { phone: cleanPhone, code: typed } });
+      const res = await apiFetch<{ token: string; user: User; profile_complete: boolean }>("/auth/verify", { method: "POST", json: { ...who, code: typed } });
       session.set(res.token);
       if (!res.profile_complete) setStep("profile");
       else if (!guideSeen()) setStep("guide");
@@ -47,7 +54,7 @@ export function LoginForm({ next }: { next: string }) {
     e.preventDefault();
     if (step === "phone") {
       run(async () => {
-        await apiFetch("/auth/otp", { method: "POST", json: { phone: cleanPhone } });
+        await apiFetch("/auth/otp", { method: "POST", json: who });
         setCode("");
         setStep("code");
       });
@@ -88,8 +95,12 @@ export function LoginForm({ next }: { next: string }) {
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-2xl leading-tight lg:text-display">{title}</h1>
             <p className="text-base leading-relaxed text-muted">
-              {step === "phone" && t("Saisissez votre numéro : vous recevrez un code par SMS.", "Enter your phone number: you will get a code by SMS.")}
-              {step === "code" && `${t("Code envoyé au", "Code sent to")} ${phone}.`}
+              {step === "phone" && (byEmail
+                ? t("Saisissez votre numéro et votre e-mail : vous recevrez un code par e-mail.", "Enter your phone number and email: you will get a code by email.")
+                : t("Saisissez votre numéro : vous recevrez un code par SMS.", "Enter your phone number: you will get a code by SMS."))}
+              {step === "code" && (byEmail
+                ? t(`Code envoyé à ${email.trim()}. Regardez aussi dans les indésirables (spam).`, `Code sent to ${email.trim()}. Check your spam folder too.`)
+                : `${t("Code envoyé au", "Code sent to")} ${phone}.`)}
               {step === "profile" && t("Votre nom figure sur vos reçus et aide le vendeur à vous reconnaître.", "Your name appears on your receipts and helps the seller recognise you.")}
             </p>
           </div>
@@ -98,6 +109,12 @@ export function LoginForm({ next }: { next: string }) {
             <label className="flex flex-col gap-2">
               <span className="text-base font-bold">{t("Numéro de téléphone", "Phone number")}</span>
               <input type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className={`${field} tabular-nums`} />
+            </label>
+          )}
+          {step === "phone" && byEmail && (
+            <label className="flex flex-col gap-2">
+              <span className="text-base font-bold">{t("Adresse e-mail", "Email address")}</span>
+              <input type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
             </label>
           )}
           {step === "code" && <CodeInput value={code} onChange={typeCode} label={t("Code reçu", "Code received")} wrong={!!error} />}
@@ -121,7 +138,7 @@ export function LoginForm({ next }: { next: string }) {
           </button>
           {step === "code" && (
             <button type="button" onClick={() => (setError(null), setStep("phone"))} className="press min-h-11 text-base font-bold text-forest underline underline-offset-4">
-              {t("Changer de numéro", "Change number")}
+              {byEmail ? t("Changer de numéro ou d'adresse", "Change number or address") : t("Changer de numéro", "Change number")}
             </button>
           )}
         </div>

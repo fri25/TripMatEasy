@@ -18,6 +18,7 @@ use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Payout;
 use App\Services\Notifications\Channels\LogChannel;
+use App\Services\Notifications\Channels\MailChannel;
 use App\Services\Notifications\Channels\MessageChannel;
 use App\Support\Phone;
 use Illuminate\Support\Facades\Log;
@@ -43,10 +44,10 @@ class NotificationService
 
     // --- Agents ----------------------------------------------------------------
 
-    public function otp(string $phone, string $code): void
+    public function otp(string $phone, string $code, ?string $email = null): void
     {
-        // SMS et envoi immédiat : l'agent attend le code à l'écran
-        $this->send($phone, Message::make('otp', "Votre code Tripizi : {$code}. Valable 10 minutes.", params: [$code]), preferSms: true, now: true);
+        // SMS (ou e-mail) et envoi immédiat : l'agent attend le code à l'écran
+        $this->send($phone, new Message('otp', "Votre code Tripizi : {$code}. Valable 10 minutes.", [$code], email: $email), preferSms: true, now: true);
     }
 
     public function bookingPaid(Booking $booking): void
@@ -323,6 +324,12 @@ class NotificationService
         $order = $preferSms
             ? [[NotificationChannel::Sms, $this->sms], [NotificationChannel::WhatsApp, $this->whatsapp]]
             : [[NotificationChannel::WhatsApp, $this->whatsapp], [NotificationChannel::Sms, $this->sms]];
+        // WhatsApp pas encore activé : il ne fait qu'écrire dans les journaux, l'e-mail part vraiment
+        if ($this->sms instanceof MailChannel) {
+            $order = $this->whatsapp instanceof LogChannel
+                ? [[NotificationChannel::Email, $this->sms]]
+                : array_map(fn ($o) => $o[1] === $this->sms ? [NotificationChannel::Email, $this->sms] : $o, $order);
+        }
         $last = null;
 
         foreach ($order as [$channel, $driver]) {
@@ -348,6 +355,10 @@ class NotificationService
                 $log->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 1000)]);
                 $last = $e;
             }
+        }
+
+        if ($last instanceof UndeliverableException) {
+            return; // noté dans notification_logs : réessayer ne donnerait pas d'adresse
         }
 
         throw $last; // aucun vrai canal n'a abouti : la file réessaiera

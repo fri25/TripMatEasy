@@ -5,12 +5,11 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Enums\PartnerStatus;
 use App\Enums\PartnerType;
 use App\Enums\PaymentMethod;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\VendorScreenController;
 use App\Models\City;
 use App\Models\Partner;
-use App\Models\User;
+use App\Services\Auth\LoginEmail;
 use App\Services\Notifications\Message;
 use App\Services\Notifications\NotificationService;
 use App\Services\Partners\PhotoCompressor;
@@ -42,6 +41,7 @@ class FieldSignupController extends Controller
             'city' => ['nullable', 'exists:cities,slug'],
             'district' => ['nullable', 'string', 'max:120'],
             'owner_name' => ['nullable', 'string', 'max:120'],
+            'owner_email' => ['nullable', 'email', 'max:190'],
             'whatsapp' => ['required', ...$phone],
             'payout_phone' => ['required', ...$phone],
             'payout_method' => ['required', Rule::in([PaymentMethod::MtnMomo->value, PaymentMethod::MoovMoney->value])],
@@ -63,7 +63,7 @@ class FieldSignupController extends Controller
 
         try {
             $partner = DB::transaction(function () use ($data, $city, $request, $compressor, &$stored) {
-                $owner = $this->owner($data['owner_name'] ?? $data['name'], $data['whatsapp']);
+                $owner = LoginEmail::owner($data['owner_name'] ?? $data['name'], $data['whatsapp'], $data['owner_email'] ?? null);
 
                 $partner = new Partner([
                     'city_id' => $city->id,
@@ -123,18 +123,5 @@ class FieldSignupController extends Controller
             'partner' => $partner->load('menuItems:id,partner_id,name,price', 'photos')->makeVisible(Partner::PRIVATE_FIELDS),
             'vendor_link' => $link,
         ], 201);
-    }
-
-    private function owner(string $name, string $phone): User
-    {
-        $owner = User::firstOrCreate(['phone' => $phone], ['name' => $name, 'role' => UserRole::Partner]);
-        if ($owner->role !== UserRole::Partner && $owner->role !== UserRole::Admin) {
-            $owner->update(['role' => UserRole::Partner]);
-        }
-        if (! $owner->is_active) {
-            $owner->update(['is_active' => true]);
-        }
-
-        return $owner;
     }
 }
