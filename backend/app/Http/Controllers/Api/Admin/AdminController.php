@@ -108,6 +108,22 @@ class AdminController extends Controller
         return response()->json($partner->load('owner:id,name,phone,email', 'city:id,name')->makeVisible(Partner::PRIVATE_FIELDS), 201);
     }
 
+    /**
+     * Retire une fiche en double ou créée par erreur. Jamais une fiche qui a servi : ses commandes,
+     * réservations et reversements doivent rester consultables. Elle se suspend.
+     */
+    public function deletePartner(Partner $partner): JsonResponse
+    {
+        $used = Booking::where('partner_id', $partner->id)->exists()
+            || Order::where('partner_id', $partner->id)->exists()
+            || $partner->payouts()->exists();
+        abort_if($used, 409, 'Cet établissement a déjà des commandes ou des réservations : passez-le en « Suspendu » au lieu de le supprimer.');
+
+        $partner->delete();
+
+        return response()->json(['message' => 'Établissement supprimé.']);
+    }
+
     /** Commission propre à un vendeur (null : taux global). Ex. 0 % pendant le festival. */
     public function setPartnerCommission(Request $request, Partner $partner): JsonResponse
     {

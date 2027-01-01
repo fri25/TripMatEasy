@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
+import { MenuManager } from "@/components/dashboard/MenuManager";
 import { PhotosPanel, type PhotoFetch } from "@/components/dashboard/PhotosPanel";
 import { Button, Empty, Field, inputCls, Loading, PageTitle, Pager, Panel, StatusBadge, Table, Tabs } from "@/components/dashboard/ui";
 import { CheckIcon, PlusIcon, StarIcon } from "@/components/icons";
@@ -41,7 +42,7 @@ export default function AdminPartnersPage() {
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [assigning, setAssigning] = useState<AdminPartner | null>(null);
-  const [photosOf, setPhotosOf] = useState<Pick<AdminPartner, "id" | "name"> | null>(null);
+  const [photosOf, setPhotosOf] = useState<Pick<AdminPartner, "id" | "name" | "type"> | null>(null);
   const { data, reload } = useResource(useCallback(() => apiFetch<Paginated<AdminPartner>>(`/admin/partners?page=${page}${status ? `&status=${status}` : ""}`), [page, status]));
   /** Commission propre au vendeur (vide = taux global). Ex. 0 % pendant le festival. */
   async function editCommission(p: AdminPartner) {
@@ -70,13 +71,26 @@ export default function AdminPartnersPage() {
     reload();
   }
 
+  async function remove(p: AdminPartner) {
+    if (!confirm(`Supprimer définitivement la fiche « ${p.name} » (${p.owner.name ?? p.owner.phone}) ? Ses photos et ses plats disparaîtront aussi du site.`)) return;
+    setError(null);
+    try {
+      await apiFetch(`/admin/partners/${p.id}`, { method: "DELETE" });
+      if (photosOf?.id === p.id) setPhotosOf(null);
+      if (assigning?.id === p.id) setAssigning(null);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+    reload();
+  }
+
   return (
     <>
       <PageTitle title="Partenaires" subtitle="Hôtels, restaurants et maquis. Un établissement n'est visible qu'après vérification sur place." action={<Button onClick={() => (setAssigning(null), setPhotosOf(null), setCreating(true))}><PlusIcon size={15} /> Inscrire un partenaire</Button>} />
 
       {assigning && <OwnerForm key={assigning.id} partner={assigning} onDone={() => (setAssigning(null), reload())} onCancel={() => setAssigning(null)} />}
       {creating && <NewPartnerForm onDone={(p) => (setCreating(false), setPhotosOf(p), setStatus("pending"), reload())} onCancel={() => setCreating(false)} />}
-      {photosOf && <AdminPhotos key={photosOf.id} partner={photosOf} onClose={() => setPhotosOf(null)} />}
+      {photosOf && <CompleteSheet key={photosOf.id} partner={photosOf} onClose={() => setPhotosOf(null)} />}
 
       {error && <p role="alert" className="mb-3 text-sm font-medium text-clay-dark">{error}</p>}
       <Tabs value={status} onChange={(v) => (setStatus(v), setPage(1))} options={[["", "Tous"], ["prospect", "Prospects"], ["pending", "À vérifier"], ["active", "Actifs"], ["suspended", "Suspendus"]]} />
@@ -90,7 +104,8 @@ export default function AdminPartnersPage() {
                     <span className="flex flex-col">
                       <Link href={`/${p.type === "hotel" ? "hotels" : "restaurants"}/${p.slug}`} className="font-semibold text-ink hover:underline">{p.name}</Link>
                       <span className="text-sm text-muted">{PARTNER_TYPE[p.type]} · {p.city.name}{p.district ? ` · ${p.district}` : ""}</span>
-                      <button type="button" onClick={() => (setCreating(false), setAssigning(null), setPhotosOf(p), window.scrollTo({ top: 0, behavior: "smooth" }))} className="self-start text-sm font-semibold text-clay hover:underline">Photos</button>
+                      <button type="button" onClick={() => (setCreating(false), setAssigning(null), setPhotosOf(p), window.scrollTo({ top: 0, behavior: "smooth" }))} className="self-start text-left text-sm font-semibold text-clay hover:underline">Photos, plats et position</button>
+                      <button type="button" onClick={() => remove(p)} aria-label={`Supprimer ${p.name}`} className="self-start text-sm text-muted hover:text-clay-dark hover:underline">Supprimer</button>
                     </span>
                   </td>
                   <td>
@@ -155,19 +170,68 @@ export default function AdminPartnersPage() {
   );
 }
 
-/** L'équipe ajoute les photos à la place du gérant. */
-function AdminPhotos({ partner, onClose }: { partner: { id: number; name: string }; onClose: () => void }) {
+/** L'équipe complète la fiche à la place du gérant : photos, position GPS et plats. */
+function CompleteSheet({ partner, onClose }: { partner: { id: number; name: string; type: string }; onClose: () => void }) {
   const pfetch: PhotoFetch = useCallback((path, init) => {
     const headers = new Headers(init?.headers);
     headers.set("X-Partner-Id", String(partner.id));
     return apiFetch(`/admin${path}`, { ...init, headers });
   }, [partner.id]);
-  const { data } = useResource(useCallback(() => pfetch<Photo[]>("/photos"), [pfetch]));
+  const { data } = useResource(useCallback(() => pfetch<{ photos: Photo[]; latitude: string | null; longitude: string | null }>("/profile"), [pfetch]));
+  if (!data) return <Loading />;
 
   return (
-    <div className="mb-5">
-      {data ? <PhotosPanel initial={data} pfetch={pfetch} title={`Photos : ${partner.name}`} onClose={onClose} /> : <Loading />}
-    </div>
+    <section className="mb-8 flex flex-col gap-5 border-b-2 border-sand-deep pb-8">
+      <PhotosPanel initial={data.photos} pfetch={pfetch} title={`Photos : ${partner.name}`} onClose={onClose} />
+      <PositionForm initial={data.latitude && data.longitude ? `${Number(data.latitude)}, ${Number(data.longitude)}` : ""} pfetch={pfetch} />
+      <div><MenuManager hotel={partner.type === "hotel"} pfetch={pfetch} title={`Plats : ${partner.name}`} extra={<Button variant="ghost" onClick={onClose}>Fermer</Button>} /></div>
+    </section>
+  );
+}
+
+/** Sans position, l'établissement n'apparaît pas dans « Autour de moi ». */
+function PositionForm({ initial, pfetch }: { initial: string; pfetch: PhotoFetch }) {
+  const [value, setValue] = useState(initial);
+  const [saved, setSaved] = useState(!!initial);
+  const [message, setMessage] = useState<string | null>(null);
+
+  function locate() {
+    if (!navigator.geolocation) return setMessage("Cet appareil ne donne pas sa position.");
+    setMessage("Recherche de la position…");
+    navigator.geolocation.getCurrentPosition(
+      (p) => (setValue(`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`), setMessage(`Position trouvée à ${Math.round(p.coords.accuracy)} m près : enregistrez-la.`)),
+      () => setMessage("Position refusée ou introuvable : collez-la depuis Google Maps."),
+      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
+    );
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const found = value.trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+    if (!found) return setMessage("Écrivez la latitude puis la longitude, par exemple : 6.3628, 2.0857");
+    try {
+      await pfetch("/profile", { method: "PUT", json: { latitude: Number(found[1]), longitude: Number(found[2]) } });
+      setSaved(true);
+      setMessage("Position enregistrée.");
+    } catch (err) {
+      setMessage(errorMessage(err));
+    }
+  }
+
+  return (
+    <Panel title="Position GPS">
+      <form onSubmit={save} className="flex flex-col gap-3 p-4 lg:p-5">
+        {!saved && <p className="rounded-2xl bg-blush px-3.5 py-2.5 text-sm text-clay-dark">Position manquante : l&apos;établissement n&apos;apparaît pas dans « Autour de moi ».</p>}
+        <Field label="Latitude, longitude" hint="Dans Google Maps, appuyez longtemps sur l'établissement, puis copiez les deux nombres affichés.">
+          <input required className={inputCls} placeholder="6.3628, 2.0857" value={value} onChange={(e) => setValue(e.target.value)} />
+        </Field>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit">Enregistrer la position</Button>
+          <Button type="button" variant="ghost" onClick={locate}>Je suis sur place : prendre ma position</Button>
+        </div>
+        {message && <p role="status" className="text-sm font-medium text-forest">{message}</p>}
+      </form>
+    </Panel>
   );
 }
 
@@ -243,7 +307,7 @@ function OwnerForm({ partner, onDone, onCancel }: { partner: AdminPartner; onDon
   );
 }
 
-function NewPartnerForm({ onDone, onCancel }: { onDone: (created: { id: number; name: string }) => void; onCancel: () => void }) {
+function NewPartnerForm({ onDone, onCancel }: { onDone: (created: { id: number; name: string; type: string }) => void; onCancel: () => void }) {
   const cities = useResource(useCallback(() => apiFetch<{ id: number; name: string; is_active: boolean }[]>("/admin/cities"), []));
   const [form, setForm] = useState({
     owner_name: "", owner_phone: "+229", owner_email: "", type: "hotel", name: "", city_id: "", district: "",
@@ -262,7 +326,7 @@ function NewPartnerForm({ onDone, onCancel }: { onDone: (created: { id: number; 
     setBusy(true);
     setError(null);
     try {
-      const created = await apiFetch<{ id: number; name: string }>("/admin/partners", {
+      const created = await apiFetch<{ id: number; name: string; type: string }>("/admin/partners", {
         method: "POST",
         json: {
           ...form,
@@ -312,7 +376,7 @@ function NewPartnerForm({ onDone, onCancel }: { onDone: (created: { id: number; 
         </Field>
         {error && <p role="alert" className="text-sm font-medium text-clay-dark lg:col-span-3">{error}</p>}
         <div className="flex gap-2 lg:col-span-3">
-          <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Inscrire, puis ajouter les photos"}</Button>
+          <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Inscrire, puis ajouter photos et plats"}</Button>
           <Button type="button" variant="ghost" onClick={onCancel}>Annuler</Button>
         </div>
       </form>

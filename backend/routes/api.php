@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\FestivalController;
 use App\Http\Controllers\Api\Admin\FieldSignupController;
 use App\Http\Controllers\Api\Admin\LandmarkController;
 use App\Http\Controllers\Api\Admin\PartnerPhotoController;
+use App\Http\Controllers\Api\Admin\PartnerProfileController;
 use App\Http\Controllers\Api\Admin\TodoController;
 use App\Http\Controllers\Api\Agent\BookingController;
 use App\Http\Controllers\Api\Agent\DocumentController;
@@ -113,10 +114,17 @@ Route::prefix('v1')->group(function () {
             Route::post('partners', [AdminController::class, 'storePartner']);
             // Vodun Days : inscription d'un vendeur sur le terrain (GPS du téléphone de l'agent)
             Route::post('vendors/field-signup', [FieldSignupController::class, 'store']);
+            // Fiche complétée par l'équipe à la place du gérant (en-tête X-Partner-Id)
+            Route::get('profile', [PartnerProfileController::class, 'show']);
+            Route::put('profile', [PartnerProfileController::class, 'update']);
+            Route::post('menu-categories', [PartnerProfileController::class, 'storeMenuCategory']);
+            Route::post('menu-items', [PartnerProfileController::class, 'upsertMenuItem']);
+            Route::put('menu-items/{menuItem}', [PartnerProfileController::class, 'upsertMenuItem']);
             Route::get('photos', [PartnerPhotoController::class, 'index']);
             Route::post('photos', [PartnerPhotoController::class, 'store']);
             Route::put('photos/{photo}/cover', [PartnerPhotoController::class, 'cover'])->whereNumber('photo');
             Route::delete('photos/{photo}', [PartnerPhotoController::class, 'destroy'])->whereNumber('photo');
+            Route::delete('partners/{partner}', [AdminController::class, 'deletePartner']);
             Route::put('partners/{partner}/status', [AdminController::class, 'setPartnerStatus']);
             Route::put('partners/{partner}/owner', [AdminController::class, 'assignOwner']);
             Route::put('partners/{partner}/commission', [AdminController::class, 'setPartnerCommission']);

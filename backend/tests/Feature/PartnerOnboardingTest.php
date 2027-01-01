@@ -154,4 +154,43 @@ class PartnerOnboardingTest extends TestCase
         $this->deleteJson("/api/v1/admin/photos/{$first}", [], $headers)->assertOk()->assertJsonCount(1);
         $this->getJson('/api/v1/admin/photos')->assertNotFound();
     }
+
+    public function test_admin_completes_a_restaurant_until_it_shows_up_nearby(): void
+    {
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
+        $id = $this->postJson('/api/v1/admin/partners', ['owner_name' => 'Awa', 'owner_phone' => '+2290197000011', 'type' => 'restaurant', 'name' => 'Chez Awa',
+            'city_id' => $this->hotel->city_id, 'phone' => '+2290197000011', 'payout_phone' => '+2290197000011', 'payout_method' => 'mtn_momo'])->json('id');
+        $headers = ['X-Partner-Id' => $id];
+
+        $category = $this->postJson('/api/v1/admin/menu-categories', ['name' => 'Plats'], $headers)->assertCreated()->json('id');
+        $item = $this->postJson('/api/v1/admin/menu-items', ['name' => 'Akassa', 'price' => 1000, 'menu_category_id' => $category, 'is_available' => true], $headers)->assertSuccessful()->json('id');
+        $this->putJson("/api/v1/admin/menu-items/{$item}", ['name' => 'Akassa poisson', 'price' => 1200], $headers)->assertOk();
+        $this->putJson("/api/v1/admin/menu-items/{$item}", ['name' => 'X', 'price' => 1], ['X-Partner-Id' => $this->hotel->id])->assertNotFound();
+        $this->putJson('/api/v1/admin/profile', ['latitude' => 6.3628, 'longitude' => 2.0857], $headers)->assertOk();
+        $this->putJson("/api/v1/admin/partners/{$id}/status", ['status' => 'active', 'verified' => true])->assertOk();
+
+        $this->getJson('/api/v1/admin/profile', $headers)->assertOk()->assertJsonPath('menu_categories.0.items.0.name', 'Akassa poisson');
+        $this->assertContains('Chez Awa', array_column($this->getJson('/api/v1/nearby?lat=6.363&lng=2.086')->json('partners'), 'name'));
+
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
+        $this->postJson('/api/v1/admin/menu-items', ['name' => 'Y', 'price' => 1], $headers)->assertForbidden();
+        $this->deleteJson("/api/v1/admin/partners/{$id}")->assertForbidden();
+    }
+
+    public function test_admin_deletes_a_duplicate_but_never_an_establishment_with_history(): void
+    {
+        $agent = User::where('phone', '+2290190000001')->first();
+        $copy = $this->hotel->replicate()->fill(['slug' => 'copie']);
+        $copy->save();
+        \App\Models\Order::forceCreate(['reference' => 'CMD-TEST', 'user_id' => $agent->id, 'partner_id' => $this->hotel->id, 'fulfillment' => 'pickup',
+            'status' => 'pending_payment', 'subtotal' => 1000, 'total_amount' => 1000]);
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
+
+        $this->deleteJson("/api/v1/admin/partners/{$copy->id}")->assertOk();
+        $this->assertSoftDeleted($copy);
+        $this->assertNotContains($copy->id, array_column($this->getJson('/api/v1/admin/partners')->json('data'), 'id'));
+
+        $this->deleteJson("/api/v1/admin/partners/{$this->hotel->id}")->assertConflict();
+        $this->assertNotSoftDeleted($this->hotel);
+    }
 }
