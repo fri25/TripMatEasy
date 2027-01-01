@@ -6,7 +6,9 @@ import { PlusIcon } from "@/components/icons";
 import { photoUrl } from "@/lib/api";
 import { errorMessage } from "@/lib/dashboard";
 import type { Photo } from "@/lib/types";
-import { usePartner } from "../PartnerContext";
+
+/** apiFetch vers les photos d'un établissement : /partner (gérant) ou /admin (équipe). */
+export type PhotoFetch = <T>(path: string, init?: RequestInit & { json?: unknown }) => Promise<T>;
 
 const MAX_PHOTOS = 12;
 /** Envoi depuis un téléphone sur réseau lent : délai large par photo. */
@@ -18,8 +20,7 @@ const isIllustration = (p: Photo) => p.path.startsWith("illustrations/");
  * Photos de la fiche : la première est celle que les agents voient dans les résultats.
  * Les photos d'illustration de la prospection disparaissent à la première vraie photo.
  */
-export function PhotosPanel({ initial }: { initial: Photo[] }) {
-  const { pfetch } = usePartner();
+export function PhotosPanel({ initial, pfetch, title = "Photos", onClose }: { initial: Photo[]; pfetch: PhotoFetch; title?: string; onClose?: () => void }) {
   const [photos, setPhotos] = useState<Photo[]>(initial);
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +32,7 @@ export function PhotosPanel({ initial }: { initial: Photo[] }) {
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     setError(null);
+    if (progress) return;
     const list = Array.from(files).slice(0, MAX_PHOTOS - own.length);
     try {
       for (const [i, file] of list.entries()) {
@@ -63,11 +65,14 @@ export function PhotosPanel({ initial }: { initial: Photo[] }) {
 
   return (
     <Panel
-      title="Photos"
+      title={title}
       action={
+        <span className="flex gap-2">
         <Button size="sm" onClick={() => input.current?.click()} disabled={!!progress || own.length >= MAX_PHOTOS}>
           + Ajouter des photos
         </Button>
+        {onClose && <Button size="sm" variant="ghost" onClick={onClose} disabled={!!progress}>Fermer</Button>}
+        </span>
       }
     >
       <div className="flex flex-col gap-4 p-4 lg:p-5">
@@ -75,12 +80,12 @@ export function PhotosPanel({ initial }: { initial: Photo[] }) {
 
         {onlyIllustrations ? (
           <p className="rounded-2xl bg-blush px-3.5 py-2.5 text-sm text-clay-dark">
-            Ces images sont des <strong>illustrations provisoires</strong>, pas votre établissement. Ajoutez vos vraies photos : elles les remplaceront
+            Ces images sont des <strong>illustrations provisoires</strong>, pas l&apos;établissement. Ajoutez de vraies photos : elles les remplaceront
             automatiquement.
           </p>
         ) : (
           <p className="text-sm text-muted">
-            Façade, chambres, salle de bain : des photos nettes, prises de jour. La première est celle que les agents voient dans les résultats.
+            Façade, salle, chambres, plats : des photos nettes, prises de jour. La première est celle que les agents voient dans les résultats.
           </p>
         )}
 
@@ -91,7 +96,7 @@ export function PhotosPanel({ initial }: { initial: Photo[] }) {
             className="flex h-36 flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed border-sand-deep text-sm text-muted hover:border-clay hover:text-clay"
           >
             <PlusIcon size={24} />
-            Ajouter vos premières photos
+            Ajouter les premières photos
           </button>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

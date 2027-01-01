@@ -121,4 +121,37 @@ class PartnerOnboardingTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('photo');
         $this->assertSame('illustrations/room-1.jpg', $this->hotel->photos()->value('path'));
     }
+
+    public function test_pressing_save_several_times_creates_one_establishment(): void
+    {
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
+        $form = ['owner_name' => 'Awa', 'owner_phone' => '+2290197000011', 'type' => 'restaurant', 'name' => 'Chez Awa', 'city_id' => $this->hotel->city_id,
+            'phone' => '+2290197000011', 'payout_phone' => '+2290197000011', 'payout_method' => 'mtn_momo'];
+
+        $this->postJson('/api/v1/admin/partners', $form)->assertCreated();
+        $this->postJson('/api/v1/admin/partners', $form)->assertJsonValidationErrors('name');
+        $this->postJson('/api/v1/admin/partners', ['name' => ' chez  AWA '] + $form)->assertJsonValidationErrors('name');
+        $this->assertSame(1, Partner::where('name', 'Chez Awa')->count());
+
+        // Le même gérant peut avoir un autre établissement
+        $this->postJson('/api/v1/admin/partners', ['name' => 'Chez Awa 2'] + $form)->assertCreated();
+        $this->postJson('/api/v1/admin/partners', ['type' => 'hotel'] + $form)->assertCreated();
+    }
+
+    public function test_admin_manages_the_photos_of_any_establishment(): void
+    {
+        $headers = ['X-Partner-Id' => $this->hotel->id, 'Accept' => 'application/json'];
+        $send = fn (string $name) => $this->post('/api/v1/admin/photos', ['photo' => UploadedFile::fake()->image($name, 800, 600)], $headers);
+
+        Sanctum::actingAs(User::where('phone', '+2290190000001')->first());
+        $send('intrus.jpg')->assertForbidden();
+
+        Sanctum::actingAs(User::where('phone', '+2290190000000')->first());
+        $first = $send('facade.jpg')->assertCreated()->json('id');
+        $second = $send('salle.jpg')->assertCreated()->json('id');
+        $this->getJson('/api/v1/admin/photos', $headers)->assertOk()->assertJsonCount(2);
+        $this->putJson("/api/v1/admin/photos/{$second}/cover", [], $headers)->assertOk()->assertJsonPath('0.id', $second);
+        $this->deleteJson("/api/v1/admin/photos/{$first}", [], $headers)->assertOk()->assertJsonCount(1);
+        $this->getJson('/api/v1/admin/photos')->assertNotFound();
+    }
 }

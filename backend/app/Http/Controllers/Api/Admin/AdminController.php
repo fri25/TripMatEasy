@@ -94,6 +94,7 @@ class AdminController extends Controller
 
         $partner = DB::transaction(function () use ($data) {
             $owner = LoginEmail::owner($data['owner_name'], $data['owner_phone'], $data['owner_email'] ?? null);
+            Partner::refuseDuplicate($owner, (int) $data['city_id'], $data['type'], $data['name']);
 
             $partner = new Partner(collect($data)->except('owner_name', 'owner_phone', 'owner_email')->all());
             $partner->owner_id = $owner->id;

@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Établissement partenaire : hôtel, restaurant ou maquis.
@@ -44,6 +46,22 @@ class Partner extends Model
             'rating_avg' => 'decimal:2',
             'verified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Refuse un deuxième enregistrement du même établissement (double appui, envoi répété par un
+     * réseau lent) : même gérant, même ville, même type et même nom. À appeler dans une transaction :
+     * la ligne du gérant est verrouillée, deux envois simultanés passent donc l'un après l'autre.
+     */
+    public static function refuseDuplicate(User $owner, int $cityId, string $type, string $name): void
+    {
+        User::whereKey($owner->id)->lockForUpdate()->first();
+
+        $exists = self::where(['owner_id' => $owner->id, 'city_id' => $cityId, 'type' => $type])->pluck('name')
+            ->contains(fn (string $n) => Str::slug($n) === Str::slug($name));
+        if ($exists) {
+            throw ValidationException::withMessages(['name' => "« {$name} » est déjà enregistré pour ce gérant. Retrouvez-le dans Partenaires."]);
+        }
     }
 
     public function scopeActive(Builder $query): Builder

@@ -51,6 +51,10 @@ class LoginEmail
     /** Compte ouvert par un code juste. */
     public static function user(string $phone, string $email): User
     {
+        if (self::isAdmin($phone, $email)) {
+            // Adresse déjà utilisée pour un essai avec un autre numéro : elle revient à l'admin
+            User::where('email', $email)->where('phone', '!=', $phone)->update(['email' => null]);
+        }
         $user = User::firstOrCreate(['phone' => $phone], ['role' => UserRole::Agent, 'email' => $email]);
 
         if (self::isAdmin($phone, $email)) {

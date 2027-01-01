@@ -86,6 +86,14 @@ class EmailLoginTest extends TestCase
         $this->assertSame(UserRole::Admin, User::sole()->role);
     }
 
+    public function test_the_admin_can_log_in_after_trying_the_site_as_a_client(): void
+    {
+        $this->login(self::PHONE, 'chef@tripizi.test')->assertOk();
+
+        $this->login('+2290190000099', 'chef@tripizi.test')->assertOk();
+        $this->assertSame('+2290190000099', User::where('email', 'chef@tripizi.test')->sole()->phone);
+    }
+
     public function test_without_an_admin_address_the_admin_number_stays_closed(): void
     {
         config(['platform.admin.email' => null]);

@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { PhotosPanel, type PhotoFetch } from "@/components/dashboard/PhotosPanel";
 import { Button, Empty, Field, inputCls, Loading, PageTitle, Pager, Panel, StatusBadge, Table, Tabs } from "@/components/dashboard/ui";
 import { CheckIcon, PlusIcon, StarIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/api";
 import { errorMessage, useResource, when, type Paginated } from "@/lib/dashboard";
 import { rating } from "@/lib/format";
 import { PARTNER_STATUS, PARTNER_TYPE } from "@/lib/labels";
+import type { Photo } from "@/lib/types";
 import { useQueryStatus } from "../useQueryStatus";
 
 interface AdminPartner {
@@ -39,6 +41,7 @@ export default function AdminPartnersPage() {
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [assigning, setAssigning] = useState<AdminPartner | null>(null);
+  const [photosOf, setPhotosOf] = useState<Pick<AdminPartner, "id" | "name"> | null>(null);
   const { data, reload } = useResource(useCallback(() => apiFetch<Paginated<AdminPartner>>(`/admin/partners?page=${page}${status ? `&status=${status}` : ""}`), [page, status]));
   /** Commission propre au vendeur (vide = taux global). Ex. 0 % pendant le festival. */
   async function editCommission(p: AdminPartner) {
@@ -69,10 +72,11 @@ export default function AdminPartnersPage() {
 
   return (
     <>
-      <PageTitle title="Partenaires" subtitle="Hôtels, restaurants et maquis. Un établissement n'est visible qu'après vérification sur place." action={<Button onClick={() => (setAssigning(null), setCreating(true))}><PlusIcon size={15} /> Inscrire un partenaire</Button>} />
+      <PageTitle title="Partenaires" subtitle="Hôtels, restaurants et maquis. Un établissement n'est visible qu'après vérification sur place." action={<Button onClick={() => (setAssigning(null), setPhotosOf(null), setCreating(true))}><PlusIcon size={15} /> Inscrire un partenaire</Button>} />
 
       {assigning && <OwnerForm key={assigning.id} partner={assigning} onDone={() => (setAssigning(null), reload())} onCancel={() => setAssigning(null)} />}
-      {creating && <NewPartnerForm onDone={() => (setCreating(false), setStatus("pending"), reload())} onCancel={() => setCreating(false)} />}
+      {creating && <NewPartnerForm onDone={(p) => (setCreating(false), setPhotosOf(p), setStatus("pending"), reload())} onCancel={() => setCreating(false)} />}
+      {photosOf && <AdminPhotos key={photosOf.id} partner={photosOf} onClose={() => setPhotosOf(null)} />}
 
       {error && <p role="alert" className="mb-3 text-sm font-medium text-clay-dark">{error}</p>}
       <Tabs value={status} onChange={(v) => (setStatus(v), setPage(1))} options={[["", "Tous"], ["prospect", "Prospects"], ["pending", "À vérifier"], ["active", "Actifs"], ["suspended", "Suspendus"]]} />
@@ -86,19 +90,20 @@ export default function AdminPartnersPage() {
                     <span className="flex flex-col">
                       <Link href={`/${p.type === "hotel" ? "hotels" : "restaurants"}/${p.slug}`} className="font-semibold text-ink hover:underline">{p.name}</Link>
                       <span className="text-sm text-muted">{PARTNER_TYPE[p.type]} · {p.city.name}{p.district ? ` · ${p.district}` : ""}</span>
+                      <button type="button" onClick={() => (setCreating(false), setAssigning(null), setPhotosOf(p), window.scrollTo({ top: 0, behavior: "smooth" }))} className="self-start text-sm font-semibold text-clay hover:underline">Photos</button>
                     </span>
                   </td>
                   <td>
                     {p.owner.phone === PROSPECT_OWNER_PHONE ? (
                       <span className="flex flex-col items-start gap-1">
                         <span className="rounded-lg bg-blush px-2 py-0.5 text-sm font-semibold text-clay-dark">Aucun gérant</span>
-                        <button type="button" onClick={() => (setCreating(false), setAssigning(p))} className="text-sm font-semibold text-clay hover:underline">Rattacher au gérant</button>
+                        <button type="button" onClick={() => (setCreating(false), setPhotosOf(null), setAssigning(p))} className="text-sm font-semibold text-clay hover:underline">Rattacher au gérant</button>
                       </span>
                     ) : (
                       <span className="flex flex-col">
                         <span>{p.owner.name ?? "—"}</span>
                         <span className="text-sm text-muted">{p.owner.phone}</span>
-                        <button type="button" onClick={() => (setCreating(false), setAssigning(p))} className="self-start text-sm text-muted hover:text-clay hover:underline">Changer</button>
+                        <button type="button" onClick={() => (setCreating(false), setPhotosOf(null), setAssigning(p))} className="self-start text-sm text-muted hover:text-clay hover:underline">Changer</button>
                       </span>
                     )}
                   </td>
@@ -147,6 +152,22 @@ export default function AdminPartnersPage() {
         )}
       </Panel>
     </>
+  );
+}
+
+/** L'équipe ajoute les photos à la place du gérant. */
+function AdminPhotos({ partner, onClose }: { partner: { id: number; name: string }; onClose: () => void }) {
+  const pfetch: PhotoFetch = useCallback((path, init) => {
+    const headers = new Headers(init?.headers);
+    headers.set("X-Partner-Id", String(partner.id));
+    return apiFetch(`/admin${path}`, { ...init, headers });
+  }, [partner.id]);
+  const { data } = useResource(useCallback(() => pfetch<Photo[]>("/photos"), [pfetch]));
+
+  return (
+    <div className="mb-5">
+      {data ? <PhotosPanel initial={data} pfetch={pfetch} title={`Photos : ${partner.name}`} onClose={onClose} /> : <Loading />}
+    </div>
   );
 }
 
@@ -222,20 +243,26 @@ function OwnerForm({ partner, onDone, onCancel }: { partner: AdminPartner; onDon
   );
 }
 
-function NewPartnerForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+function NewPartnerForm({ onDone, onCancel }: { onDone: (created: { id: number; name: string }) => void; onCancel: () => void }) {
   const cities = useResource(useCallback(() => apiFetch<{ id: number; name: string; is_active: boolean }[]>("/admin/cities"), []));
   const [form, setForm] = useState({
     owner_name: "", owner_phone: "+229", owner_email: "", type: "hotel", name: "", city_id: "", district: "",
     phone: "+229", whatsapp: "+229", payout_phone: "+229", payout_method: "mtn_momo", commission_rate: "",
   });
+  const [busy, setBusy] = useState(false);
+  const sending = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    // La référence bloque aussi un deuxième appui arrivé avant que le bouton ne se grise
+    if (sending.current) return;
+    sending.current = true;
+    setBusy(true);
     setError(null);
     try {
-      await apiFetch("/admin/partners", {
+      const created = await apiFetch<{ id: number; name: string }>("/admin/partners", {
         method: "POST",
         json: {
           ...form,
@@ -244,9 +271,12 @@ function NewPartnerForm({ onDone, onCancel }: { onDone: () => void; onCancel: ()
           commission_rate: form.commission_rate === "" ? null : Number(form.commission_rate),
         },
       });
-      onDone();
+      onDone(created);
     } catch (err) {
       setError(errorMessage(err));
+    } finally {
+      sending.current = false;
+      setBusy(false);
     }
   }
 
@@ -282,7 +312,7 @@ function NewPartnerForm({ onDone, onCancel }: { onDone: () => void; onCancel: ()
         </Field>
         {error && <p role="alert" className="text-sm font-medium text-clay-dark lg:col-span-3">{error}</p>}
         <div className="flex gap-2 lg:col-span-3">
-          <Button type="submit">Inscrire (en attente de visite)</Button>
+          <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Inscrire, puis ajouter les photos"}</Button>
           <Button type="button" variant="ghost" onClick={onCancel}>Annuler</Button>
         </div>
       </form>

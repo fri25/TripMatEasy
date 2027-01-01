@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\AdminController;
 use App\Http\Controllers\Api\Admin\FestivalController;
 use App\Http\Controllers\Api\Admin\FieldSignupController;
 use App\Http\Controllers\Api\Admin\LandmarkController;
+use App\Http\Controllers\Api\Admin\PartnerPhotoController;
 use App\Http\Controllers\Api\Admin\TodoController;
 use App\Http\Controllers\Api\Agent\BookingController;
 use App\Http\Controllers\Api\Agent\DocumentController;
@@ -112,6 +113,10 @@ Route::prefix('v1')->group(function () {
             Route::post('partners', [AdminController::class, 'storePartner']);
             // Vodun Days : inscription d'un vendeur sur le terrain (GPS du téléphone de l'agent)
             Route::post('vendors/field-signup', [FieldSignupController::class, 'store']);
+            Route::get('photos', [PartnerPhotoController::class, 'index']);
+            Route::post('photos', [PartnerPhotoController::class, 'store']);
+            Route::put('photos/{photo}/cover', [PartnerPhotoController::class, 'cover'])->whereNumber('photo');
+            Route::delete('photos/{photo}', [PartnerPhotoController::class, 'destroy'])->whereNumber('photo');
             Route::put('partners/{partner}/status', [AdminController::class, 'setPartnerStatus']);
             Route::put('partners/{partner}/owner', [AdminController::class, 'assignOwner']);
             Route::put('partners/{partner}/commission', [AdminController::class, 'setPartnerCommission']);

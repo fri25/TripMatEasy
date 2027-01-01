@@ -7,7 +7,7 @@ import { ArrowIcon } from "@/components/icons";
 import { errorMessage, useResource } from "@/lib/dashboard";
 import type { Photo } from "@/lib/types";
 import { isHotel, usePartner } from "../PartnerContext";
-import { PhotosPanel } from "./PhotosPanel";
+import { PhotosPanel } from "@/components/dashboard/PhotosPanel";
 
 interface Profile {
   slug: string;
@@ -34,7 +34,7 @@ export default function ProfilePage() {
     <>
       <ProfileForm key={JSON.stringify(data)} initial={data} hotel={isHotel(current)} pfetch={pfetch} onSaved={reload} />
       <div className="mt-5">
-        <PhotosPanel key={current?.id} initial={data.photos} />
+        <PhotosPanel key={current?.id} initial={data.photos} pfetch={pfetch} />
       </div>
     </>
   );

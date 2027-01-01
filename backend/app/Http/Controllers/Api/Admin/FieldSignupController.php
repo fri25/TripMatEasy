@@ -64,6 +64,7 @@ class FieldSignupController extends Controller
         try {
             $partner = DB::transaction(function () use ($data, $city, $request, $compressor, &$stored) {
                 $owner = LoginEmail::owner($data['owner_name'] ?? $data['name'], $data['whatsapp'], $data['owner_email'] ?? null);
+                Partner::refuseDuplicate($owner, $city->id, $data['type'], $data['name']);
 
                 $partner = new Partner([
                     'city_id' => $city->id,

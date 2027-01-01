@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button, Field, inputCls, PageTitle, Panel } from "@/components/dashboard/ui";
 import { AlertIcon, CheckIcon } from "@/components/icons";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -23,6 +23,7 @@ export default function FieldSignupPage() {
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const sending = useRef(false);
   const [done, setDone] = useState<Done | null>(null);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
@@ -50,6 +51,8 @@ export default function FieldSignupPage() {
     if (!gps) return setError("Prenez d'abord la position GPS, à côté du vendeur.");
     const items = lines.filter((l) => l.name.trim() && l.price);
     if (!items.length) return setError("Ajoutez au moins un plat avec son prix.");
+    if (sending.current) return; // deuxième appui avant que le bouton ne se grise
+    sending.current = true;
     setBusy(true);
     setError(null);
     const body = new FormData();
@@ -68,6 +71,7 @@ export default function FieldSignupPage() {
     } catch (err) {
       setError(err instanceof ApiError ? Object.values(err.errors)[0]?.[0] ?? err.message : "Connexion impossible. Réessayez.");
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }
