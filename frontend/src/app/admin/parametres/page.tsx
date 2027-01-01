@@ -7,6 +7,7 @@ import { errorMessage, useResource } from "@/lib/dashboard";
 import { money } from "@/lib/format";
 
 type Settings = {
+  online_payment: boolean;
   commission_rate: number;
   booking_hold_minutes: number;
   payout_trigger: PayoutTrigger;
@@ -26,6 +27,7 @@ export default function SettingsPage() {
   return (
     <>
       <SettingsForm key={data.commission_rate} initial={data.commission_rate} onSaved={reload} />
+      <OnlinePaymentForm online={data.online_payment} onSaved={reload} />
       <OrdersForm
         key={`o-${data.service_fee}-${data.order_expiry_minutes}-${data.payout_after_ready_hours}-${data.max_pay_on_site_orders}`}
         initial={data}
@@ -34,6 +36,42 @@ export default function SettingsPage() {
       <HoldForm key={`hold-${data.booking_hold_minutes}`} initial={data.booking_hold_minutes} onSaved={reload} />
       <PayoutForm key={`payout-${data.payout_trigger}-${data.payout_delay_hours}`} trigger={data.payout_trigger} delay={data.payout_delay_hours} onSaved={reload} />
     </>
+  );
+}
+
+/** Ouvre ou ferme le paiement en ligne sur tout le site, sans redéploiement. */
+function OnlinePaymentForm({ online, onSaved }: { online: boolean; onSaved: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function toggle() {
+    if (!online && !confirm("Ouvrir le paiement en ligne ? À faire seulement après un essai réussi avec votre compte de paiement (MTN et Moov).")) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await apiFetch("/admin/settings", { method: "PUT", json: { online_payment: !online } });
+      onSaved();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Panel title="Paiement en ligne" className="mt-4 max-w-2xl">
+      <div className="flex flex-col gap-4 p-4 lg:p-5">
+        <p className={`rounded-2xl px-4 py-3 text-sm ${online ? "bg-sand" : "bg-blush text-clay-dark"}`}>
+          {online ? (
+            <><strong>Ouvert.</strong> Les clients paient par Mobile Money, ou sur place pour les commandes à emporter.</>
+          ) : (
+            <><strong>Fermé : paiement sur place seulement.</strong> Les repas sont à emporter et payés au vendeur, sans frais de service ni commission prélevée par le site. Les chambres se réservent en appelant l&apos;hôtel.</>
+          )}
+        </p>
+        {error && <p role="alert" className="text-sm font-medium text-clay-dark">{error}</p>}
+        <Button type="button" variant={online ? "ghost" : "primary"} disabled={busy} onClick={toggle} className="self-start">{online ? "Fermer le paiement en ligne" : "Ouvrir le paiement en ligne"}</Button>
+      </div>
+    </Panel>
   );
 }
 

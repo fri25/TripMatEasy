@@ -13,6 +13,7 @@ import { ApiError, apiFetch, photoUrl, session } from "@/lib/api";
 import { money } from "@/lib/format";
 import { useT } from "@/lib/lang";
 import type { MenuCategory, Order } from "@/lib/types";
+import { useOnlinePayment } from "@/lib/useOnlinePayment";
 import { ensureLoggedIn } from "@/lib/useSession";
 
 /**
@@ -37,8 +38,12 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
   }, []);
   const [cart, setCart] = useState<Record<number, number>>({});
   // Vodun Days : le retrait est privilégié (foule, centre-ville piéton)
-  const [mode, setMode] = useState<"delivery" | "pickup">("pickup");
-  const [payment, setPayment] = useState<"online" | "on_site">("online");
+  const online = useOnlinePayment();
+  const [wantedMode, setMode] = useState<"delivery" | "pickup">("pickup");
+  const [wantedPayment, setPayment] = useState<"online" | "on_site">("online");
+  // Paiement en ligne fermé : à emporter, payé au vendeur (une livraison se paie en ligne)
+  const mode = online ? wantedMode : "pickup";
+  const payment = online ? wantedPayment : "on_site";
   const [serviceFee, setServiceFee] = useState(0);
 
   // Frais de service (réglage admin), affichés avant la commande. L'API les donne aux clients
@@ -180,7 +185,7 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
           <p className="text-base text-muted">{t("Ajoutez des plats depuis le menu.", "Add dishes from the menu.")}</p>
         )}
 
-        {delivers ? (
+        {delivers && online ? (
           <Segmented
             label={t("Comment récupérer le repas", "How to get your meal")}
             value={mode}
@@ -194,7 +199,13 @@ export function MenuCart({ partnerId, categories, delivers, deliveryFee, isOpen 
           <p className="text-base text-muted">{t("À retirer chez le vendeur avec votre numéro.", "Pick up at the seller with your number.")}</p>
         )}
 
-        {mode === "pickup" && (
+        {!online && (
+          <p className="rounded-[24px] bg-forest p-4 text-base font-bold text-white">
+            {t("Paiement sur place", "Pay at pickup")}
+            <span className="block text-sm leading-snug font-normal">{t("Vous payez le vendeur au retrait, sans frais.", "You pay the seller when you collect, no fee.")}</span>
+          </p>
+        )}
+        {online && mode === "pickup" && (
           <fieldset className="rise grid grid-cols-2 gap-2">
             <legend className="sr-only">{t("Paiement", "Payment")}</legend>
             {(["online", "on_site"] as const).map((p) => (

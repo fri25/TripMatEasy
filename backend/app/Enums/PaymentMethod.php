@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Support\Settings;
+
 enum PaymentMethod: string
 {
     case MtnMomo = 'mtn_momo';
@@ -28,6 +30,10 @@ enum PaymentMethod: string
      */
     public static function forCustomers(): array
     {
+        if (! Settings::onlinePayment()) {
+            return [];
+        }
+
         return array_values(array_filter([
             self::MtnMomo,
             self::MoovMoney,

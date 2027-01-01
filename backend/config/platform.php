@@ -37,6 +37,10 @@ return [
         'backoff_seconds' => [60, 300, 900, 3600],
     ],
 
+    // Paiement en ligne (Mobile Money, carte). En production, fermé tant que l'admin ne l'ouvre pas dans
+    // Paramètres : sans compte FedaPay validé, le client attendrait une demande qui n'arrive jamais.
+    'online_payment' => env('ONLINE_PAYMENT', env('APP_ENV') !== 'production'),
+
     // Commandes de repas à emporter (réglages admin du même nom)
     'orders' => [
         'expiry_minutes' => (int) env('ORDER_EXPIRY_MINUTES', 10),

@@ -8,6 +8,8 @@ import { FORWARD } from "@/components/motion/Screen";
 import { ApiError, apiFetch } from "@/lib/api";
 import { money, nightsBetween } from "@/lib/format";
 import type { Booking, RoomType } from "@/lib/types";
+import { supportLink } from "@/lib/site";
+import { useOnlinePayment } from "@/lib/useOnlinePayment";
 import { ensureLoggedIn } from "@/lib/useSession";
 import { useToday } from "@/lib/useToday";
 
@@ -15,8 +17,9 @@ import { useToday } from "@/lib/useToday";
  * Chambres libres : les dates, reliées par un fil qui compte les nuits, puis une carte par type
  * de chambre. Récapitulatif « Je réserve » à droite sur PC, en barre collée en bas sur téléphone.
  */
-export function RoomPicker({ rooms, initialCheckIn = "", initialCheckOut = "" }: { rooms: RoomType[]; initialCheckIn?: string; initialCheckOut?: string }) {
+export function RoomPicker({ hotel, rooms, initialCheckIn = "", initialCheckOut = "" }: { hotel: { name: string; phone?: string | null }; rooms: RoomType[]; initialCheckIn?: string; initialCheckOut?: string }) {
   const router = useRouter();
+  const online = useOnlinePayment();
   const bookable = rooms.filter((r) => r.available_rooms !== 0);
   const [roomId, setRoomId] = useState(bookable[0]?.id);
   const [checkIn, setCheckIn] = useState(initialCheckIn);
@@ -52,7 +55,13 @@ export function RoomPicker({ rooms, initialCheckIn = "", initialCheckOut = "" }:
 
   const stay = nights ? `${nights} nuit${nights > 1 ? "s" : ""}` : "";
   const errorLine = error && <p key={error} role="alert" className="shake text-base font-bold text-flame">{error}</p>;
-  const bookButton = (
+  // Paiement en ligne fermé : la chambre se réserve et se paie directement auprès de l'hôtel
+  const wanted = `Bonjour, je souhaite réserver${room ? ` une chambre « ${room.name} »` : " une chambre"} à ${hotel.name}${nights ? ` du ${checkIn.split("-").reverse().join("/")} au ${checkOut.split("-").reverse().join("/")}` : ""}.`;
+  const bookButton = !online ? (
+    <a href={hotel.phone ? `tel:${hotel.phone}` : supportLink(wanted)} className="press flex h-14 shrink-0 items-center justify-center rounded-full bg-clay px-7 text-base font-bold text-white hover:bg-clay-dark">
+      {hotel.phone ? "Appeler l'hôtel" : "Nous écrire"}
+    </a>
+  ) : (
     <button onClick={book} disabled={busy} className="press flex h-14 shrink-0 items-center justify-center rounded-full bg-clay px-7 text-base font-bold text-white hover:bg-clay-dark disabled:opacity-60">
       {busy ? "Un instant…" : "Je réserve"}
     </button>
@@ -116,9 +125,18 @@ export function RoomPicker({ rooms, initialCheckIn = "", initialCheckOut = "" }:
         {bookButton}
         {errorLine}
         <ul className="flex flex-col gap-1.5 text-base text-muted">
-          <li>Paiement MTN MoMo ou Moov Money à l&apos;étape suivante</li>
-          <li>Chambre bloquée pendant le paiement</li>
-          <li>Reçu PDF envoyé après paiement</li>
+          {online ? (
+            <>
+              <li>Paiement MTN MoMo ou Moov Money à l&apos;étape suivante</li>
+              <li>Chambre bloquée pendant le paiement</li>
+              <li>Reçu PDF envoyé après paiement</li>
+            </>
+          ) : (
+            <>
+              {hotel.phone && <li className="font-bold text-ink">{hotel.phone}</li>}
+              <li>Vous réservez et payez directement auprès de l&apos;hôtel</li>
+            </>
+          )}
         </ul>
       </aside>
 

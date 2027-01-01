@@ -7,7 +7,7 @@ import { LangSwitch, T } from "@/lib/lang";
 
 export const metadata: Metadata = {
   title: "Manger autour de moi",
-  description: "Les restaurants, maquis et stands les plus proches de vous, avec le temps à pied et les prix. Commandez et payez par Mobile Money ou sur place.",
+  description: "Les restaurants, maquis et stands les plus proches de vous, avec le temps à pied et les prix. Commandez et payez sur place.",
 };
 
 /** Vendeurs de repas autour du visiteur, partout au Bénin. La page des Vodun Days reste à part (/vodun-days). */
@@ -18,8 +18,8 @@ export default function AroundPage() {
         title={<T fr="Manger autour de moi" en="Food around me" />}
         subtitle={
           <T
-            fr="Commandez, payez en Mobile Money ou sur place, et récupérez votre plat avec votre numéro de retrait."
-            en="Order, pay by Mobile Money or cash at pickup, and collect your meal with your pickup number."
+            fr="Commandez, récupérez votre plat avec votre numéro de retrait et payez sur place."
+            en="Order, collect your meal with your pickup number and pay at pickup."
           />
         }
         aside={<LangSwitch tone="light" />}

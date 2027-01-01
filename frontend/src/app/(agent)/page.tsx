@@ -72,7 +72,7 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
 
       <footer className="mt-16 flex flex-col items-center gap-4 px-6 pb-8 text-center text-sm text-muted lg:mt-28 lg:pb-14">
         <Logo className="reveal h-16 w-auto lg:h-24" />
-        <span className="max-w-xs text-balance lg:max-w-none">Paiement Mobile Money sécurisé · Reçus automatiques</span>
+        <span className="max-w-xs text-balance lg:max-w-none">Commandez en ligne, payez sur place</span>
         <Link href="/credits-photos" className="flex h-11 items-center underline underline-offset-4">Crédits photos</Link>
       </footer>
       <BottomNav />

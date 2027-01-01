@@ -21,7 +21,7 @@ export const useHomeMode = () => use(HomeModeContext);
 const VIEWS: Record<HomeMode, { photo: string; text: string }> = {
   manger: {
     photo: "/images/accueil-manger.webp",
-    text: "Payez par Mobile Money, ou directement sur place.",
+    text: "Commandez en ligne, payez directement sur place.",
   },
   dormir: {
     photo: "/images/accueil-dormir.webp",

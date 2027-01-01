@@ -37,7 +37,10 @@ class OrderController extends Controller
 
         $partner = Partner::active()->eateries()->findOrFail($data['partner_id']);
         $fulfillment = FulfillmentMode::from($data['fulfillment'] ?? FulfillmentMode::Pickup->value);
-        $mode = OrderPaymentMode::from($data['payment_mode'] ?? OrderPaymentMode::Online->value);
+        $mode = OrderPaymentMode::from($data['payment_mode'] ?? (Settings::onlinePayment() ? OrderPaymentMode::Online : OrderPaymentMode::OnSite)->value);
+        if ($mode === OrderPaymentMode::Online && ! Settings::onlinePayment()) {
+            throw ValidationException::withMessages(['payment_mode' => 'Le paiement en ligne n\'est pas disponible : choisissez « À emporter » et payez le vendeur sur place. Rechargez la page si besoin.']);
+        }
         if ($fulfillment === FulfillmentMode::Delivery && ! $partner->delivers_to_hotel) {
             throw ValidationException::withMessages(['fulfillment' => 'Cet établissement ne livre pas.']);
         }

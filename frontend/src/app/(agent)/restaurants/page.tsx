@@ -54,7 +54,7 @@ async function List({ searchParams }: Pick<PageProps<"/restaurants">, "searchPar
   return (
     <ResultsShell
       title={`Restos et maquis ${inPlace(name)}`}
-      subtitle="Commandez en ligne, à emporter ou livré à votre hôtel. Paiement Mobile Money."
+      subtitle="Commandez en ligne, récupérez votre repas et payez sur place."
       search={<SearchBar key={city} path="/restaurants" city={city} cities={cities} />}
       activeFilters={activeFilters}
       sorted={!!sort}

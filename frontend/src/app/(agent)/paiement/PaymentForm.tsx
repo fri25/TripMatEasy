@@ -72,6 +72,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("mtn_momo");
   const [methods, setMethods] = useState(OPERATORS);
+  const closed = methods.length === 0;
   const card = method === "card";
   const [phone, setPhone] = useState("+229");
   const [payment, setPayment] = useState<Payment | null>(null);
@@ -85,7 +86,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
   }, [ready, type, id]);
 
   useEffect(() => {
-    if (ready) apiFetch<{ value: PaymentMethod; label: string }[]>("/payment-methods").then(setMethods, () => {});
+    if (ready) apiFetch<{ value: PaymentMethod; label: string }[]>("/payment-methods").then(setMethods, () => {}); // liste vide : paiement en ligne fermé par l'admin
   }, [ready]);
 
   // La confirmation arrive par webhook côté serveur : on interroge l'état, de plus en plus espacé
@@ -203,6 +204,11 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
         ))}
       </div>
 
+      {closed && (
+        <p role="alert" className="mx-4 mt-6 rounded-[24px] bg-blush px-4 py-3.5 text-base font-bold text-clay-dark">
+          {t("Le paiement en ligne n'est pas disponible pour le moment. Commandez « À emporter » et payez sur place, ou contactez l'hôtel.", "Online payment is not available right now. Order takeaway and pay at pickup, or contact the hotel.")}
+        </p>
+      )}
       <fieldset className="mt-7 px-4">
         <legend className="px-1 pb-3 font-display text-lg font-extrabold">{t("Payer avec", "Pay with")}</legend>
         <div className="grid grid-cols-2 gap-2.5">
@@ -266,7 +272,7 @@ export function PaymentForm({ type, id }: { type: PayableType; id: string }) {
 
       <div className="flex-1" />
       <div className="sticky bottom-0 flex flex-col items-center gap-2 bg-[linear-gradient(transparent,var(--color-sand)_22px)] px-4 pt-7 pb-[max(16px,env(safe-area-inset-bottom))]">
-        <button type="submit" disabled={!summary || busy} className={`${CTA} w-full h-16! text-lg!`}>
+        <button type="submit" disabled={!summary || busy || closed} className={`${CTA} w-full h-16! text-lg!`}>
           <LockIcon size={18} />
           {busy ? t("Un instant…", "One moment…") : `${t("Payer", "Pay")} ${summary ? money(summary.total) : ""} F`}
         </button>

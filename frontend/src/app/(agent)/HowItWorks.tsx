@@ -3,7 +3,7 @@ import { ArrowIcon, PinIcon, PhoneIcon, TicketIcon, BagIcon } from "@/components
 
 const STEPS = [
   { Icon: PinIcon, title: "Trouvez", text: "Les vendeurs les plus proches, avec le temps à pied et les plats du jour." },
-  { Icon: PhoneIcon, title: "Commandez", text: "Payez par MTN MoMo ou Moov Money, ou réglez le vendeur au retrait, sans frais." },
+  { Icon: PhoneIcon, title: "Commandez", text: "Choisissez vos plats et réglez le vendeur au retrait, sans frais." },
   { Icon: TicketIcon, title: "Gardez votre numéro", text: "Votre numéro s'affiche même sans réseau." },
   { Icon: BagIcon, title: "Retirez", text: "Un message vous prévient quand c'est prêt. Montrez le numéro, c'est à vous." },
 ];

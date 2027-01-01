@@ -36,10 +36,10 @@ const STEPS: Step[] = [
     scene: <NearbyScene />,
   },
   {
-    title: ["Commandez, payez comme vous voulez", "Order and pay your way"],
+    title: ["Commandez, payez sur place", "Order, pay at pickup"],
     text: [
-      "Payez tout de suite par MTN MoMo ou Moov Money, ou choisissez « Payer sur place » : vous réglez le vendeur au retrait, sans frais.",
-      "Pay right away with MTN MoMo or Moov Money, or choose “Pay at pickup”: you pay the seller in cash, with no fee.",
+      "Vous réglez le vendeur au retrait, sans frais.",
+      "You pay the seller when you collect your order, with no fee.",
     ],
     scene: <PayScene />,
   },
@@ -246,7 +246,7 @@ function PayScene() {
       <span className="absolute inset-0 -rotate-6">
         <span className="rise absolute top-4 left-3 flex h-[204px] w-[116px] flex-col items-center gap-3 rounded-[26px] border-[6px] border-night bg-cream px-2 pt-6 text-ink shadow-lift">
           <PhoneIcon size={26} className="text-clay" />
-          <span className="text-center text-sm leading-tight font-bold">MoMo<br />Moov</span>
+          <span className="text-center text-sm leading-tight font-bold">Payé<br />sur place</span>
           <span className="pop flex size-13 items-center justify-center rounded-full bg-forest text-white [--wait:1000ms]">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" className="draw [--draw:400ms] [--wait:1200ms]" />

@@ -79,8 +79,7 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
             </div>
             <Highlights title="Réservez l'esprit tranquille">
               {hotel.verified_at && <Strong>Visité et vérifié sur place par notre équipe</Strong>}
-              <Strong>Paiement MTN MoMo ou Moov Money</Strong>
-              <Strong>Reçu PDF à chaque paiement, utile pour les frais de mission</Strong>
+              <Strong>Le prix affiché est le prix à payer</Strong>
               {hotel.reviews_count > 0 && (
                 <Strong>
                   Noté {rating(hotel.rating_avg)}/5 par {hotel.reviews_count} client{hotel.reviews_count > 1 ? "s" : ""}
@@ -91,7 +90,7 @@ async function Hotel({ params, searchParams }: PageProps<"/hotels/[slug]">) {
 
           <section id="disponibilites" className="flex scroll-mt-20 flex-col pt-12 lg:scroll-mt-28 lg:pt-4">
             <h2 className="px-5 pb-4 font-display text-xl lg:px-0 lg:pb-6 lg:text-2xl">Choisissez votre chambre</h2>
-            <RoomPicker rooms={rooms} initialCheckIn={checkIn} initialCheckOut={checkOut} />
+            <RoomPicker hotel={{ name: hotel.name, phone: hotel.phone }} rooms={rooms} initialCheckIn={checkIn} initialCheckOut={checkOut} />
           </section>
 
           <Suspense fallback={null}>

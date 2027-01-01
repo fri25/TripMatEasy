@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\RoomType;
 use App\Services\Booking\AvailabilityService;
+use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,8 @@ class BookingController extends Controller
             'check_out' => ['required', 'date', 'after:check_in'],
             'rooms' => ['nullable', 'integer', 'min:1', 'max:10'],
         ]);
+        // Une chambre se paie en ligne : sans ce paiement, la réservation expirerait toute seule
+        abort_unless(Settings::onlinePayment(), 409, 'La réservation en ligne n\'est pas disponible pour le moment : contactez directement l\'hôtel.');
         $rooms = $data['rooms'] ?? 1;
         [$in, $out] = [CarbonImmutable::parse($data['check_in']), CarbonImmutable::parse($data['check_out'])];
 

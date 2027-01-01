@@ -30,7 +30,7 @@ export default function PosterPage() {
         <div className="w-[10.5cm] max-w-full rounded-3xl border-[6px] border-lagoon p-2 [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
         <p className="text-lg font-semibold">Scannez avec l&apos;appareil photo de votre téléphone</p>
         <p className={`text-lg tracking-wide sm:text-2xl ${POSTER}`}>{URL.replace(/^https?:\/\//, "")}</p>
-        <p className="text-base text-muted">Restaurants, maquis et stands · Hôtels à réserver aussi · MTN MoMo et Moov Money</p>
+        <p className="text-base text-muted">Restaurants, maquis et stands · Hôtels à réserver aussi · Payez sur place</p>
         <p className="text-sm text-muted">Programme officiel : vodundays.bj · Tripizi n&apos;est pas l&apos;organisateur des Vodun Days.</p>
         <p className="mt-2 text-sm text-muted print:hidden">Imprimez cette page (Ctrl+P), format A4, sans marges, avec les couleurs d&apos;arrière-plan.</p>
       </div>

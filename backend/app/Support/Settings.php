@@ -10,6 +10,12 @@ use App\Models\Setting;
  */
 final class Settings
 {
+    /** Paiement en ligne ouvert. Sinon : commandes à emporter payées au vendeur, hôtels contactés directement. */
+    public static function onlinePayment(): bool
+    {
+        return (bool) Setting::get('online_payment', config('platform.online_payment'));
+    }
+
     /** Délai pour payer en ligne une commande, après quoi elle expire (minutes). */
     public static function orderExpiryMinutes(): int
     {

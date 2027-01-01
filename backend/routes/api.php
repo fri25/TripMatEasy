@@ -36,6 +36,7 @@ Route::prefix('v1')->group(function () {
     Route::post('auth/otp', [AuthController::class, 'requestOtp'])->middleware('throttle:otp');
     Route::post('auth/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:otp-verify');
 
+    Route::get('payment-options', [PaymentController::class, 'options']);
     Route::get('cities', [CatalogController::class, 'cities']);
     Route::get('hotels', [CatalogController::class, 'hotels']);
     Route::get('eateries', [CatalogController::class, 'eateries']);

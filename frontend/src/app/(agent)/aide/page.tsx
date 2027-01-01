@@ -20,8 +20,8 @@ const QUESTIONS = [
     a: "Oui, pour les repas à emporter. Choisissez « Payer sur place » au moment de commander : vous réglez au retrait, sans frais.",
   },
   {
-    q: "Je n'ai pas reçu la demande de paiement",
-    a: "Vérifiez que le téléphone est allumé et que le numéro est le bon, puis relancez le paiement depuis la commande ou la réservation. Vous n'êtes débité qu'après avoir saisi votre code secret.",
+    q: "Comment payer ma commande ?",
+    a: "Vous payez le vendeur quand vous récupérez votre repas : le prix est celui affiché sur votre commande, sans frais. Montrez-lui votre numéro de retrait.",
   },
   {
     q: "Où retrouver mes reçus ?",

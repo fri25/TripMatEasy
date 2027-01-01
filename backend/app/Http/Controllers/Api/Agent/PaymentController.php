@@ -109,6 +109,12 @@ class PaymentController extends Controller
     }
 
     /** Moyens de paiement proposés (la carte seulement si elle est activée). */
+    /** Public : le site propose ou non le paiement en ligne. */
+    public function options(): JsonResponse
+    {
+        return response()->json(['online' => Settings::onlinePayment()]);
+    }
+
     public function methods(): JsonResponse
     {
         return response()->json(array_map(fn (PaymentMethod $m) => ['value' => $m->value, 'label' => $m->label()], PaymentMethod::forCustomers()));

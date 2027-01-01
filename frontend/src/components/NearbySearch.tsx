@@ -152,8 +152,8 @@ export function NearbySearch({ city: fixed }: { city?: string }) {
           </h2>
           <p className="max-w-2xl text-base leading-relaxed text-muted">
             {t(
-              "Commandez, payez en Mobile Money ou sur place, et récupérez votre plat avec votre numéro de retrait.",
-              "Order, pay by Mobile Money or cash at pickup, and collect your meal with your pickup number.",
+              "Commandez, récupérez votre plat avec votre numéro de retrait et payez sur place.",
+              "Order, collect your meal with your pickup number and pay at pickup.",
             )}
           </p>
         </div>

@@ -243,6 +243,7 @@ class AdminController extends Controller
             'payout_trigger' => PayoutRelease::trigger()->value,
             'payout_delay_hours' => PayoutRelease::delayHours(),
             // Commandes à emporter (Vodun Days)
+            'online_payment' => Settings::onlinePayment(),
             'service_fee' => Settings::serviceFee(),
             'order_expiry_minutes' => Settings::orderExpiryMinutes(),
             'payout_after_ready_hours' => Settings::payoutAfterReadyHours(),
@@ -260,6 +261,7 @@ class AdminController extends Controller
             'payout_trigger' => ['sometimes', Rule::enum(PayoutTrigger::class)],
             // Arrivée confirmée automatiquement X heures après le jour d'arrivée, sans litige
             'payout_delay_hours' => ['sometimes', 'integer', 'between:1,168'],
+            'online_payment' => ['sometimes', 'boolean'],
             // Frais de service client, seulement sur les paiements en ligne (FCFA)
             'service_fee' => ['sometimes', 'integer', 'between:0,5000'],
             'order_expiry_minutes' => ['sometimes', 'integer', 'between:3,60'],
@@ -269,7 +271,7 @@ class AdminController extends Controller
         ]);
         abort_if($data === [], 422, 'Aucun réglage à enregistrer.');
         foreach ($data as $key => $value) {
-            Setting::put($key, $value);
+            Setting::put($key, is_bool($value) ? (int) $value : $value);
         }
 
         return $this->settings();

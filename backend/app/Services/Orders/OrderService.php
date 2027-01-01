@@ -172,13 +172,15 @@ class OrderService
     /** Anti-abus : au plus N commandes « payer sur place » en cours par compte (donc par numéro). */
     private function guardPayOnSite(User $user): void
     {
-        $max = Settings::maxPayOnSiteOrders();
+        $online = Settings::onlinePayment();
+        // Seul moyen de commander : au moins une commande reste toujours possible
+        $max = max($online ? 0 : 1, Settings::maxPayOnSiteOrders());
         $open = Order::where('user_id', $user->id)
             ->where('payment_mode', OrderPaymentMode::OnSite)
             ->whereIn('status', [OrderStatus::PayOnSite, OrderStatus::Preparing, OrderStatus::Ready])
             ->count();
         if ($open >= $max) {
-            throw ValidationException::withMessages(['payment_mode' => "Vous avez déjà {$open} commande(s) à payer sur place en cours. Récupérez-les ou payez en ligne."]);
+            throw ValidationException::withMessages(['payment_mode' => "Vous avez déjà {$open} commande(s) à payer sur place en cours. Récupérez-les".($online ? ' ou payez en ligne.' : ' avant d\'en passer une autre.')]);
         }
     }
 }

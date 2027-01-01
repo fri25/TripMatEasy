@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Tripizi : où dormir et manger au Bénin",
     short_name: "Tripizi",
-    description: "Maquis, vendeurs de repas et hôtels autour de vous. Commandez, payez par Mobile Money ou sur place.",
+    description: "Maquis, vendeurs de repas et hôtels autour de vous. Commandez en ligne, payez sur place.",
     lang: "fr",
     start_url: "/",
     display: "standalone",

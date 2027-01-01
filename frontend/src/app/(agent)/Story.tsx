@@ -60,7 +60,7 @@ export function Story() {
 
         <div className="story-text story-b flex flex-col gap-3 px-5 lg:gap-5 lg:px-0">
           <p className="font-display text-2xl leading-[1.06] font-extrabold tracking-[-0.015em] text-balance lg:text-display">Avec Tripizi, vous cherchez directement sur votre téléphone.</p>
-          <p className="max-w-md text-base leading-relaxed text-white">Vous réservez votre chambre ou commandez votre repas, puis vous payez par Mobile Money.</p>
+          <p className="max-w-md text-base leading-relaxed text-white">Vous réservez votre chambre ou commandez votre repas, et vous payez sur place.</p>
         </div>
 
         <div className="story-draw story-b relative mx-auto aspect-[400/370] w-full max-w-[430px] lg:max-w-[560px]">
