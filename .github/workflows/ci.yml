@@ -103,7 +103,7 @@ jobs:
           test "$(docker wait "$(docker compose ps -aq predeploy-backup)")" = 0
           web http://api:8000/up >/dev/null
           web http://api:8000/api/v1/cities
-          for page in / /hotels /restaurants /autour /vodun-days /connexion /aide /sw.js; do web "http://127.0.0.1:3000$page" >/dev/null; done
+          for page in / /hotels /hotels/ouidah /hotels/atacora /restaurants /restaurants/natitingou /robots.txt /sitemap.xml /autour /vodun-days /connexion /aide /sw.js; do web "http://127.0.0.1:3000$page" >/dev/null; done
           # Erreurs sans détail technique, en-têtes de protection, photos de téléphone acceptées
           docker compose exec -T web node -e '
             (async () => {

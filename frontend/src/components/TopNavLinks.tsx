@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DEFAULT_CITY, useRememberedCity } from "@/lib/city";
+import { cityLink } from "@/lib/links";
 
 const links = (city: string) => [
   { href: "/autour", match: "/autour", label: "Autour de moi" },
-  { href: `/hotels?city=${city}`, match: "/hotels", label: "Hôtels" },
-  { href: `/restaurants?city=${city}`, match: "/restaurants", label: "Restos et maquis" },
+  { href: cityLink("/hotels", city), match: "/hotels", label: "Hôtels" },
+  { href: cityLink("/restaurants", city), match: "/restaurants", label: "Restos et maquis" },
   { href: "/reservations", match: "/reservations", label: "Mes commandes" },
   { href: "/recus", match: "/recus", label: "Reçus" },
   { href: "/aide", match: "/aide", label: "Aide" },

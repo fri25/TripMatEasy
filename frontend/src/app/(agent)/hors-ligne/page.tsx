@@ -3,8 +3,9 @@ import Link from "next/link";
 import { BottomNav } from "@/components/BottomNav";
 import { RING, THREAD } from "@/components/motion/Thread";
 import { CTA, CTA_SOFT } from "@/components/ui";
+import { PRIVATE_PAGE } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Hors ligne" };
+export const metadata: Metadata = { title: "Hors ligne", robots: PRIVATE_PAGE };
 
 /**
  * Affichée par le service worker pour une page jamais consultée quand le réseau est coupé.

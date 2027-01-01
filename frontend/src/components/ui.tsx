@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { inPlace } from "@/lib/format";
 import { T } from "@/lib/lang";
+import { cityLink } from "@/lib/links";
 import { ArrowIcon, BackIcon, BedIcon, CheckIcon, ForkIcon } from "./icons";
 import { BACK } from "./motion/Screen";
 import { HeaderThread, RING, THREAD } from "./motion/Thread";
@@ -112,8 +113,17 @@ export function NoHotel({ city }: { city: string }) {
   return (
     <EmptyState>
       Pas encore d&apos;hôtel {inPlace(city)}.{" "}
-      <Link href="/hotels?city=natitingou" className="font-bold text-clay underline underline-offset-4 hover:text-clay-dark">Voir ceux de Natitingou</Link>
+      <Link href={cityLink("/hotels", "natitingou")} className="font-bold text-clay underline underline-offset-4 hover:text-clay-dark">Voir ceux de Natitingou</Link>
     </EmptyState>
+  );
+}
+
+/** Le catalogue ne répond pas : la fiche existe sans doute, on propose de réessayer. */
+export function Unavailable() {
+  return (
+    <div className="flex flex-1 flex-col justify-center py-24">
+      <EmptyState>Cette fiche ne s&apos;affiche pas pour le moment. Réessayez dans quelques minutes.</EmptyState>
+    </div>
   );
 }
 

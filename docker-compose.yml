@@ -145,6 +145,8 @@ services:
         NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-https://tripizi229.com/api/v1}
         # WhatsApp de l'équipe, au format international sans « + ». SUPPORT_WHATSAPP permet d'en changer.
         NEXT_PUBLIC_SUPPORT_WHATSAPP: ${SUPPORT_WHATSAPP:-2290160767698}
+        # Facultatif : code « balise HTML » de Google Search Console, voir docs/referencement.md
+        GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
     environment:
       API_URL: http://api:8000/api/v1
     expose: ["3000"]

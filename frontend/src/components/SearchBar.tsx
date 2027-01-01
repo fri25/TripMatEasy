@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CalendarIcon, PinIcon, SearchIcon } from "@/components/icons";
 import { CityCombobox } from "@/components/CityCombobox";
 import { RememberCity, rememberCity } from "@/lib/city";
+import { cityLink } from "@/lib/links";
 import { useToday } from "@/lib/useToday";
 import type { City } from "@/lib/types";
 
@@ -20,6 +21,7 @@ export function SearchBar({
   cities,
 }: {
   path: "/hotels" | "/restaurants";
+  /** Vide sur les pages de tout l'Atacora */
   city: string;
   checkIn?: string;
   checkOut?: string;
@@ -34,13 +36,10 @@ export function SearchBar({
 
   function search(e: React.FormEvent) {
     e.preventDefault();
+    if (!city) return;
     rememberCity(city);
-    const q = new URLSearchParams({ city });
-    if (withDates && checkIn && checkOut && checkOut > checkIn) {
-      q.set("check_in", checkIn);
-      q.set("check_out", checkOut);
-    }
-    router.push(`${path}?${q}`);
+    const dates = withDates && checkIn && checkOut && checkOut > checkIn;
+    router.push(cityLink(path, city, dates ? { check_in: checkIn, check_out: checkOut } : {}));
   }
 
   return (
@@ -48,7 +47,7 @@ export function SearchBar({
       onSubmit={search}
       className="flex flex-col rounded-[30px] bg-white p-2 shadow-lift lg:flex-row lg:items-center lg:gap-2 lg:rounded-full lg:p-2.5"
     >
-      <RememberCity slug={initialCity} />
+      {initialCity && <RememberCity slug={initialCity} />}
       <label className="flex items-center gap-3 rounded-[22px] px-3.5 py-2.5 transition-colors focus-within:bg-sand lg:flex-1 lg:rounded-full lg:px-5">
         <PinIcon className="shrink-0 text-clay" />
         <span className="flex min-w-0 flex-1 flex-col">

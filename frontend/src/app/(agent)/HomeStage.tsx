@@ -1,6 +1,5 @@
 "use client";
 
-import type { Route } from "next";
 import Link from "next/link";
 import { createContext, use, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowIcon, BedIcon, ClockIcon, ForkIcon, UserIcon } from "@/components/icons";
@@ -9,6 +8,7 @@ import { FORWARD } from "@/components/motion/Screen";
 import { DOTS, ringBox, THREAD } from "@/components/motion/Thread";
 import { inPlace, money } from "@/lib/format";
 import { openState, skyAt, timeOf, type Clock, type Opening } from "@/lib/hours";
+import { cityLink } from "@/lib/links";
 import { useClock } from "@/lib/useClock";
 import { Landscape, MAX_HOUSES } from "./Landscape";
 
@@ -159,7 +159,7 @@ export function HomeFacts({ city }: { city: HomeCity }) {
       {label && (
         <Link
           key={mode}
-          href={`${eating ? "/restaurants" : "/hotels"}?city=${city.slug}${eating && open > 0 ? "&ouvert=1" : ""}` as Route}
+          href={cityLink(eating ? "/restaurants" : "/hotels", city.slug, eating && open > 0 ? { ouvert: "1" } : {})}
           transitionTypes={FORWARD}
           className="press group absolute top-[76%] right-0 text-forest after:absolute after:-inset-2 hover:text-forest"
         >

@@ -1,51 +1,98 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { hoursToday } from "@/components/EateryResult";
 import { Gallery } from "@/components/Gallery";
 import { BagIcon, ClockIcon } from "@/components/icons";
+import { BottomNav } from "@/components/BottomNav";
+import { JsonLd } from "@/components/JsonLd";
 import { Screen } from "@/components/motion/Screen";
 import { Nearby } from "@/components/Nearby";
 import { OpenStatus } from "@/components/OpenStatus";
 import { Address, Crumbs, Highlights, PartnerBar, PartnerSheet, PartnerSkeleton, Reviews, Strong } from "@/components/PartnerParts";
 import { ScoreBadge } from "@/components/ScoreBadge";
-import { VerifiedBadge } from "@/components/ui";
+import { ResultsSkeleton } from "@/components/Results";
+import { Unavailable, VerifiedBadge } from "@/components/ui";
 import { catalog } from "@/lib/api";
 import { fullAddress, mapUrl, money } from "@/lib/format";
 import { beninClock, openingOf } from "@/lib/hours";
 import { LangSwitch, T } from "@/lib/lang";
 import { KIND_TEXT } from "@/lib/texts";
+import { cityLink, isPlace } from "@/lib/links";
+import { crumbsLd, listingMetadata, partnerLd, partnerMetadata } from "@/lib/seo";
+import { EateryResults } from "../EateryResults";
 import { MenuCart } from "./MenuCart";
+
+export async function generateMetadata({ params }: PageProps<"/restaurants/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  if (isPlace(slug)) return listingMetadata("/restaurants", slug);
+  const partner = await catalog.partner(slug);
+  if (partner) return partnerMetadata(partner);
+  // Vraie erreur 404 pour les robots, sauf si c'est l'API qui ne répond pas
+  if (await catalog.cities()) notFound();
+  return {};
+}
 
 /** Fiche restaurant / maquis / stand : photos, nom et note, infos pratiques, menu et commande, avis. */
 export default function RestaurantPage(props: PageProps<"/restaurants/[slug]">) {
   return (
     <Screen>
-      <Suspense fallback={<PartnerSkeleton />}>
-        <Restaurant {...props} />
+      <Suspense fallback={null}>
+        <CityOrPartner {...props} />
       </Suspense>
     </Screen>
   );
 }
 
+/** /restaurants/ouidah : la liste de la ville. Sinon : la fiche d'un établissement. */
+async function CityOrPartner(props: PageProps<"/restaurants/[slug]">) {
+  const { slug } = await props.params;
+  if (!isPlace(slug)) {
+    return (
+      <Suspense fallback={<PartnerSkeleton />}>
+        <Restaurant {...props} />
+      </Suspense>
+    );
+  }
+  return (
+    <>
+      <Suspense fallback={<ResultsSkeleton />}>
+        <City slug={slug} searchParams={props.searchParams} />
+      </Suspense>
+      <div className="h-4 lg:h-16" />
+      <BottomNav />
+    </>
+  );
+}
+
+async function City({ slug, searchParams }: { slug: string } & Pick<PageProps<"/restaurants/[slug]">, "searchParams">) {
+  return <EateryResults city={slug} q={await searchParams} />;
+}
+
 async function Restaurant({ params }: PageProps<"/restaurants/[slug]">) {
   const { slug } = await params;
   const place = await catalog.partner(slug);
+  // Fiche introuvable parce que l'API est en panne : surtout pas « page inexistante », Google l'oublierait
+  if (!place && !(await catalog.cities())) return <Unavailable />;
   if (!place || place.type === "hotel") notFound();
 
   const hours = hoursToday(place.opening_hours);
   await connection();
-  const back = `/restaurants?city=${place.city?.slug ?? "tanguieta"}` as const;
+  const citySlug = place.city?.slug ?? "tanguieta";
+  const back = cityLink("/restaurants", citySlug);
+  const listTitle = `Restos et maquis à ${place.city?.name ?? "Tanguiéta"}`;
   const where = fullAddress(place);
   const map = mapUrl(place.latitude, place.longitude);
 
   return (
     <>
+      <JsonLd data={[partnerLd(place), crumbsLd([["Accueil", "/"], [listTitle, cityLink("/restaurants", citySlug)], [place.name, `/restaurants/${place.slug}`]])]} />
       <PartnerBar back={back} name={place.name}>
         <LangSwitch />
       </PartnerBar>
       <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-6xl lg:px-8 lg:pt-5 lg:pb-20">
-        <Crumbs back={back} label={`Restos et maquis à ${place.city?.name ?? "Tanguiéta"}`} name={place.name} />
+        <Crumbs back={back} label={listTitle} name={place.name} />
         <Gallery slug={place.slug} photos={place.photos ?? []} name={place.name} label="Photo du maquis" />
 
         <PartnerSheet>

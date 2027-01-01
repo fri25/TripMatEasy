@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -5,6 +6,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { eateryKind } from "@/components/EateryResult";
 import { HotelCard } from "@/components/HotelCard";
 import { BedIcon, ForkIcon, StarIcon } from "@/components/icons";
+import { JsonLd } from "@/components/JsonLd";
 import { Logo } from "@/components/Logo";
 import { OpenStatus } from "@/components/OpenStatus";
 import { FORWARD, Screen } from "@/components/motion/Screen";
@@ -15,6 +17,8 @@ import { catalog, cityName, photoUrl } from "@/lib/api";
 import { defaultCity, FESTIVAL_CITY } from "@/lib/festival";
 import { inPlace, rating } from "@/lib/format";
 import { beninClock, momentAt, openingOf, openState, type Clock } from "@/lib/hours";
+import { cityLink, inRegion, REGION } from "@/lib/links";
+import { siteLd, stock } from "@/lib/seo";
 import type { Partner } from "@/lib/types";
 import { Doors } from "./Doors";
 import { HomeFacts, HomeScene, HomeStage, type HomeCity } from "./HomeStage";
@@ -22,6 +26,12 @@ import { HowItWorks } from "./HowItWorks";
 import { MapJourney } from "./MapJourney";
 import { SearchCard } from "./SearchCard";
 import { Story } from "./Story";
+
+export const metadata: Metadata = {
+  title: { absolute: "Tripizi : réserver un hôtel et trouver où manger au Bénin" },
+  description: "Hôtels, restaurants et maquis à Ouidah, Natitingou, Tanguiéta et dans l'Atacora. Comparez les chambres, commandez votre repas et payez sur place.",
+  alternates: { canonical: "/" },
+};
 
 /** Accueil Tripizi : la ville où l'on arrive, ce qui y est ouvert, puis l'histoire, les trois publics et la carte. */
 export default function HomePage({ searchParams }: PageProps<"/">) {
@@ -69,6 +79,11 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
       <Suspense fallback={null}>
         <MapJourney />
       </Suspense>
+
+      <Suspense fallback={null}>
+        <AllCities />
+      </Suspense>
+      <JsonLd data={siteLd()} />
 
       <footer className="mt-16 flex flex-col items-center gap-4 px-6 pb-8 text-center text-sm text-muted lg:mt-28 lg:pb-14">
         <Logo className="reveal h-16 w-auto lg:h-24" />
@@ -137,7 +152,7 @@ async function Eateries({ searchParams }: Search) {
 
   return (
     <section>
-      <SectionTitle href={`/restaurants?city=${city}`}>{rank(places[0]) === 0 ? momentAt(now) : "Où manger"} {inPlace(name)}</SectionTitle>
+      <SectionTitle href={cityLink("/restaurants", city)}>{rank(places[0]) === 0 ? momentAt(now) : "Où manger"} {inPlace(name)}</SectionTitle>
       <ul className="nav-hidden-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10 lg:overflow-visible lg:px-8">
         {places.slice(0, 8).map((p) => (
           <li key={p.id} className="focus-card w-[58%] max-w-[260px] shrink-0 snap-start lg:w-auto lg:max-w-none">
@@ -155,7 +170,7 @@ async function Hotels({ searchParams }: Search) {
 
   return (
     <section>
-      <SectionTitle href={`/hotels?city=${city}`}>Où dormir {inPlace(name)}</SectionTitle>
+      <SectionTitle href={cityLink("/hotels", city)}>Où dormir {inPlace(name)}</SectionTitle>
       {!hotels?.length ? (
         hotels && city !== "natitingou" ? <NoHotel city={name} /> : <EmptyState>Les hôtels partenaires seront bientôt en ligne.</EmptyState>
       ) : (
@@ -168,6 +183,34 @@ async function Hotels({ searchParams }: Search) {
         </ul>
       )}
     </section>
+  );
+}
+
+/** Toutes les listes qui ont au moins une adresse : pour les visiteurs, et pour que Google trouve chaque ville depuis l'accueil. */
+async function AllCities() {
+  await connection();
+  const cities = await stock().catch(() => []);
+  const groups = [
+    { path: "/hotels" as const, title: "Hôtels par ville", filled: cities.filter((c) => c.hotels.length) },
+    { path: "/restaurants" as const, title: "Restaurants et maquis par ville", filled: cities.filter((c) => c.eateries.length) },
+  ].filter((g) => g.filled.length);
+  if (!groups.length) return null;
+
+  return (
+    <nav aria-label="Toutes les villes" className="flex flex-col gap-8 px-5 pt-16 lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-2 lg:gap-16 lg:px-8 lg:pt-28">
+      {groups.map(({ path, title, filled }) => (
+        <div key={path} className="flex flex-col gap-2">
+          <h2 className="font-display text-lg font-extrabold">{title}</h2>
+          <ul className="flex flex-wrap gap-x-5">
+            {[...filled, ...(filled.some((c) => inRegion(c.slug)) ? [{ slug: REGION, name: "Tout l'Atacora" }] : [])].map((c) => (
+              <li key={c.slug}>
+                <Link href={cityLink(path, c.slug)} className="flex min-h-11 items-center text-base font-semibold text-clay underline underline-offset-4 hover:text-clay-dark">{c.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
   );
 }
 
@@ -197,8 +240,8 @@ function EateryCard({ place, now }: { place: Partner; now: Clock }) {
 }
 
 const LINKS = [
-  { href: (city: string) => `/restaurants?city=${city}`, label: "Restos", Icon: ForkIcon, look: "bg-clay text-white" },
-  { href: (city: string) => `/hotels?city=${city}`, label: "Hôtels", Icon: BedIcon, look: "border-2 border-clay bg-white text-clay" },
+  { href: (city: string) => cityLink("/restaurants", city), label: "Restos", Icon: ForkIcon, look: "bg-clay text-white" },
+  { href: (city: string) => cityLink("/hotels", city), label: "Hôtels", Icon: BedIcon, look: "border-2 border-clay bg-white text-clay" },
 ];
 
 /** Raccourcis : deux portes, comme celle de la maison du logo. Les repas en plein, les hôtels en contour. */
@@ -208,7 +251,7 @@ function QuickLinks({ city }: { city: string }) {
       {LINKS.map(({ href, label, Icon, look }, i) => (
         <Link
           key={label}
-          href={href(city) as "/"}
+          href={href(city)}
           transitionTypes={FORWARD}
           className="press rise group flex w-[84px] flex-col items-center gap-2 text-center text-sm leading-tight font-bold text-ink hover:text-ink lg:w-[104px] lg:text-base"
           style={{ "--i": i + 5 } as React.CSSProperties}
